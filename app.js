@@ -750,7 +750,8 @@ const NAV_ITEMS = [
   // individuel (proposer/voter), pas un outil de pilotage d'équipe.
   // Retour du 21/10/2026 : demandes de formation (entreprise ou CPF). Une seule entrée : le manager/RH y voit aussi les demandes de son équipe. Même module que Entretiens (d'où viennent les besoins de formation).
   { key: 'formation', label: 'Formation', icon: ICONS.graduation, roles: ['salarie', 'manager', 'rh', 'comptabilite', 'proprietaire'], group: 'personnel', module: 'entretiens' },
-  { key: 'idees', label: "Boîte à idées", icon: ICONS.lightbulb, roles: ['salarie', 'manager', 'rh', 'comptabilite', 'proprietaire'], group: 'personnel' },
+  // Audit du 26/11/2026 (section 5) : la boîte à idées est un tableau collectif, elle va dans l'espace Entreprise.
+  { key: 'idees', label: "Boîte à idées", icon: ICONS.lightbulb, roles: ['salarie', 'manager', 'rh', 'comptabilite', 'proprietaire'], group: 'administration' },
 
   // ---- Équipe ----
   // §retour du 21/08/2026 : entrée dédiée "Congés à valider" (même écran "absences" que la version
@@ -759,6 +760,8 @@ const NAV_ITEMS = [
   // n'a jamais aucun menu "Équipe", donc jamais les étiquettes Personnel/Équipe (voir showGroups,
   // renderSidebar). Même patron que Planning/Calendrier (2 entrées, même clé, navParams différents,
   // voir isNavItemActive) plutôt qu'un nouvel écran.
+  // Audit du 26/11/2026 (section 5) : le planning d'équipe est un écran d'équipe ; Mon espace garde « Mon planning » (le sien).
+  { key: 'planning', label: 'Planning', icon: ICONS.schedule, roles: ['manager', 'rh', 'proprietaire'], group: 'equipe', navParams: { planningVue: 'equipe' }, module: 'planning' },
   { key: 'absences', label: 'Congés à valider', icon: ICONS.sun, roles: ['manager', 'rh', 'proprietaire'], group: 'equipe', module: ['conges', 'planning'], navParams: NAVPARAMS_CONGES_A_VALIDER },
   // Retour du 05/11/2026 (n° 12 de la Revue Nexus) : le calendrier de l'équipe/de l'entreprise doit s'ouvrir directement depuis la section Équipe, sans repasser par Personnel (qui s'ouvre sur la vue personnelle). Même clé que l'entrée Personnel, navParams différent (voir isNavItemActive).
   { key: 'calendrier', label: 'Calendrier', icon: ICONS.calendar, roles: ['manager', 'rh', 'proprietaire'], group: 'equipe', navParams: { calendrierVue: 'entreprise' }, module: 'conges' },
@@ -818,7 +821,7 @@ const NAV_ITEMS = [
   // (upload + liste + conversion en salarié) — le recrutement/ATS complet reste par ailleurs hors
   // scope de Nexus RH. Rattaché au module "rh" (pas de nouvelle ligne tarifaire) : qui paie déjà
   // pour la gestion des salariés a accès à l'embauche, cohérent avec creerSalarie.
-  { key: 'embauche', label: 'Embauche', icon: ICONS.personPlus, roles: ['rh', 'proprietaire'], permissions: [PERMISSIONS.CREER_SALARIE], group: 'administration', module: 'embauche' },
+  { key: 'embauche', label: 'Embauche', roles: ['rh', 'proprietaire'], permissions: [PERMISSIONS.CREER_SALARIE], group: 'administration', module: 'embauche' },
 
   // §retour du 21/08/2026 : retirées de la barre latérale (mobile ET desktop) — restent accessibles
   // uniquement via le menu utilisateur en haut à droite (renderUserMenuPanel), qui les propose déjà
@@ -837,7 +840,9 @@ const NAV_ITEMS = [
   // `permissions`, `roles.includes(user.role)` s'applique (voir baseNavItemsForRole) — Object.values
   // couvre bien tous les rôles présents et futurs. Même exclusion de la barre latérale (par key, voir
   // renderSidebar) que les deux entrées ci-dessus — accessible uniquement via le menu utilisateur.
-  { key: 'parametres', label: 'Mon compte', icon: ICONS.gear, roles: Object.values(ROLES), navParams: { parametresTab: 'mon-compte' } }
+  { key: 'parametres', label: 'Mon compte', icon: ICONS.gear, roles: Object.values(ROLES), navParams: { parametresTab: 'mon-compte' } },
+  // Audit du 26/11/2026 (section 5) : le registre du personnel sort des Paramètres (l'onglet y reste aussi) et devient une entrée de l'espace Entreprise.
+  { key: 'parametres', label: 'Registre du personnel', icon: ICONS.orgchart, roles: ['rh', 'proprietaire'], permissions: [PERMISSIONS.GERER_PARAMETRES], group: 'administration', navParams: { parametresTab: 'registre-personnel' }, module: 'rh' }
 ];
 
 /** §correctif retour QA du 27/08/2026 (point 2) : table de correspondance préfixe de sourceKey ->
@@ -2736,13 +2741,14 @@ function openAboutModal() {
 /** Numéro de la version de l'application, affiché dans le menu du compte, le guide et les Nouveautés. À changer À CHAQUE mise en ligne,
  * en même temps que le ?v= d'index.html et la première entrée de CHANGELOG_ENTRIES : le test version-application-26-10 vérifie qu'ils
  * restent alignés. */
-const APP_VERSION = '2026.11.30.2';
+const APP_VERSION = '2026.11.30.3';
 
 const CHANGELOG_ENTRIES = [
   {
     date: 'Novembre 2026',
     version: APP_VERSION,
     items: [
+      "Menu en trois espaces : des onglets en haut du menu de gauche (Mon espace, Équipe, Entreprise) ; seul le menu de l'espace choisi s'affiche, et il suit l'écran ouvert. Paramètres et Aide et support restent en bas. Le planning de l'équipe est dans Équipe (Mon espace garde « Mon planning »), la boîte à idées et le registre du personnel sont dans Entreprise.",
       "Valeurs légales : une carte « Valeurs légales » (Paramètres > Congés et absences) liste chaque valeur codée dans Nexus (SMIC, plafond des IJ, entretiens, seuils d'effectif, carences...) avec sa source, sa date d'effet, sa dernière vérification et son statut (« valeur par défaut non validée » ou « validée par ... le ... »). Une alerte apparaît sur le tableau de bord quand une vérification a plus de 12 mois (délai réglable) ou n'a jamais eu lieu.",
       "Logo : un petit « RH » est ajouté sous le logo (écrans de connexion, page publique, barre du haut, icône de l'application installée) et à côté du nom, pour montrer qu'il s'agit de Nexus RH.",
       "Mon espace : « Mes notes de frais » ne montre plus que vos propres notes, quel que soit votre profil (RH, comptabilité, propriétaire). Les notes des autres sont dans une entrée « Notes de frais de l'équipe » du menu Équipe, et les rappels « à valider » y mènent directement.",
@@ -8190,6 +8196,7 @@ function bindNotifItemEvents() {
 }
 
 function navigateTo(view, params = {}) {
+  espaceMenuApercu = null;
   // Les Paramètres s'ouvrent sur toute la page (sans le menu de gauche) : on retient l'écran d'où l'on vient pour le bouton « Retour à l'application ».
   if (view !== 'parametres' && view !== 'abonnement') state.derniereVueHorsParametres = { view, params: { ...params } };
   const user = authRepository.getCurrentUser();
@@ -8249,6 +8256,18 @@ const MOBILE_NAV_QUERY = window.matchMedia('(max-width: 860px)');
 
 const CLE_STOCKAGE_SECTIONS_REPLIEES = 'nexusMenuSectionsReplieesV1';
 
+/** Audit du 26/11/2026 (section 5) : les trois espaces du menu. « administration » est la clé historique de l'espace Entreprise. */
+const ESPACES_MENU = [['personnel', 'Mon espace'], ['equipe', 'Équipe'], ['administration', 'Entreprise']];
+const CLE_STOCKAGE_ESPACE_MENU = 'nexusMenuEspaceV1';
+/** Espace regardé dans le menu sans avoir changé d'écran (clic sur un onglet) ; oublié à la prochaine navigation, le menu suit alors l'écran. */
+let espaceMenuApercu = null;
+function espaceMenuMemorise() {
+  try { return window.localStorage.getItem(CLE_STOCKAGE_ESPACE_MENU) || 'personnel'; } catch (err) { return 'personnel'; }
+}
+function espaceMenuMemoriser(cle) {
+  try { window.localStorage.setItem(CLE_STOCKAGE_ESPACE_MENU, cle); } catch (err) { /* stockage indisponible : le choix ne survit pas au rechargement */ }
+}
+
 /** Sections du menu de gauche repliées par cet utilisateur sur cet appareil (simple confort d'affichage, jamais une donnée métier). */
 function sectionsMenuReplieesLire() {
   try {
@@ -8306,6 +8325,7 @@ function renderSidebar() {
     let label = item.key === 'employees' && user.role === 'manager' ? 'Mon équipe' : item.label;
     if (item.key === 'calendrier' && aSectionEquipe) label = item.group === 'equipe' ? "Calendrier de l'équipe" : 'Mon calendrier';
     if (item.key === 'tickets' && aSectionEquipe) label = item.group === 'equipe' ? "Tickets de l'équipe" : 'Mes tickets restaurant';
+    if (item.key === 'planning' && aSectionEquipe) label = item.group === 'equipe' ? "Planning de l'équipe" : 'Mon planning';
     return `
     <button class="nav-item ${isNavItemActive(item, items) ? 'active' : ''}" data-nav-index="${index}" aria-label="${escapeHtml(label)}">
       <span class="nav-icon">${item.icon}</span>
@@ -8322,12 +8342,13 @@ function renderSidebar() {
   // jamais défiler avec le reste, quelle que soit la longueur du menu au-dessus (desktop). Sur
   // mobile, #sidebar-nav-pinned reste vide (voir plus bas) : le panneau déroulant y est temporaire,
   // pas besoin d'une zone fixe séparée — ces deux menus sont simplement ajoutés en fin de liste.
-  const PINNED_KEYS = ['mes-tickets', 'idees'];
-  const pinned = PINNED_KEYS.map(key => withIndex.find(x => x.item.key === key)).filter(Boolean);
+  // Audit du 26/11/2026 (section 5) : trois espaces (Mon espace, Équipe, Entreprise) choisis par des onglets en haut du menu ; seul le menu de l'espace choisi s'affiche.
+  // Paramètres reste en bas, hors des espaces ; « Aide et support » aussi.
+  const PINNED_KEYS = ['mes-tickets'];
+  const paramItem = withIndex.find(x => x.item.key === 'parametres' && x.item.group === 'administration' && !x.item.navParams);
+  const pinned = [...PINNED_KEYS.map(key => withIndex.find(x => x.item.key === key)), paramItem].filter(Boolean);
   const pinnedHtml = pinned.map(x => renderItem(x.item, x.index)).join('');
-  const scrollable = withIndex.filter(x => !PINNED_KEYS.includes(x.item.key));
-
-  const showGroups = scrollable.some(x => x.item.group === 'personnel') && scrollable.some(x => x.item.group === 'equipe');
+  const scrollable = withIndex.filter(x => !PINNED_KEYS.includes(x.item.key) && x !== paramItem);
 
   // Retour du 20/11/2026 : « Ma retraite » et « Formation » servent rarement ; rangées sous « Plus » (replié par défaut, ouvert si l'écran courant en fait partie).
   const CLES_RARES = ['retraite', 'formation'];
@@ -8340,32 +8361,22 @@ function renderSidebar() {
       (ouvert ? rares.map(x => renderItem(x.item, x.index)).join('') : '');
   };
 
+  const espacesDispo = ESPACES_MENU.filter(([cle]) => scrollable.some(x => x.item.group === cle));
+  const dashboard = scrollable.filter(x => !x.item.group && x.item.key === 'dashboard');
+  const reste = scrollable.filter(x => !x.item.group && x.item.key !== 'dashboard');
   let scrollableHtml;
-  if (showGroups) {
-    const dashboard = scrollable.filter(x => !x.item.group && x.item.key === 'dashboard');
-    const personnelTous = scrollable.filter(x => x.item.group === 'personnel');
-    const personnel = personnelTous.filter(x => !CLES_RARES.includes(x.item.key));
-    const personnelRares = personnelTous.filter(x => CLES_RARES.includes(x.item.key));
-    const equipe = scrollable.filter(x => x.item.group === 'equipe');
-    const administration = scrollable.filter(x => x.item.group === 'administration');
-    const reste = scrollable.filter(x => !x.item.group && x.item.key !== 'dashboard');
-    // Retour du 05/11/2026 (n° 15 de la Revue Nexus) : un clic sur « Personnel » ou « Équipe » replie/déplie ses sous-menus.
-    // Replié, la section garde visible l'entrée de l'écran courant (on ne perd jamais « où on est »).
-    const replies = sectionsMenuReplieesLire();
-    const sectionHtml = (cle, libelle, entrees) => {
-      const replie = replies.has(cle);
-      const courante = entrees.find(x => isNavItemActive(x.item, items));
-      const visibles = replie ? (courante ? [courante] : []) : entrees;
-      return `<button type="button" class="nav-section-label nav-section-toggle" data-nav-section="${cle}" data-espace="${cle}" aria-expanded="${replie ? 'false' : 'true'}"><span>${libelle}</span><span class="nav-section-chevron" aria-hidden="true"></span></button>` +
-        visibles.map(x => renderItem(x.item, x.index)).join('');
-    };
-    scrollableHtml =
-      dashboard.map(x => renderItem(x.item, x.index)).join('') +
-      sectionHtml('personnel', 'Mon espace', personnel) +
-      (replies.has('personnel') ? '' : plusHtml(personnelRares)) +
-      sectionHtml('equipe', 'Mon équipe', equipe) +
-      (administration.length ? sectionHtml('administration', 'Administration', administration) : '') +
-      reste.map(x => renderItem(x.item, x.index)).join('');
+  if (espacesDispo.length >= 2) {
+    const courant = espaceCourant();
+    const dispo = (cle) => espacesDispo.some(e => e[0] === cle);
+    let espaceActif = dispo(espaceMenuApercu) ? espaceMenuApercu : (dispo(courant) ? courant : espaceMenuMemorise());
+    if (!dispo(espaceActif)) espaceActif = espacesDispo[0][0];
+    if (!espaceMenuApercu && dispo(courant)) espaceMenuMemoriser(courant);
+    const onglets = `<div class="nav-espaces" role="tablist" aria-label="Espaces">` +
+      espacesDispo.map(([cle, libelle]) => `<button type="button" role="tab" class="nav-espace-tab${cle === espaceActif ? ' active' : ''}" data-nav-espace="${cle}" data-espace="${cle}" aria-selected="${cle === espaceActif ? 'true' : 'false'}">${libelle}</button>`).join('') + '</div>';
+    const duEspace = scrollable.filter(x => x.item.group === espaceActif);
+    const principaux = duEspace.filter(x => !CLES_RARES.includes(x.item.key));
+    const rares = duEspace.filter(x => CLES_RARES.includes(x.item.key));
+    scrollableHtml = onglets + dashboard.map(x => renderItem(x.item, x.index)).join('') + principaux.map(x => renderItem(x.item, x.index)).join('') + plusHtml(rares) + reste.map(x => renderItem(x.item, x.index)).join('');
   } else {
     const principaux = scrollable.filter(x => !CLES_RARES.includes(x.item.key));
     scrollableHtml = principaux.map(x => renderItem(x.item, x.index)).join('') + plusHtml(scrollable.filter(x => CLES_RARES.includes(x.item.key)));
@@ -8379,12 +8390,10 @@ function renderSidebar() {
     pinnedNav.innerHTML = pinnedHtml;
   }
 
-  nav.querySelectorAll('.nav-section-toggle').forEach(btn => {
+  nav.querySelectorAll('[data-nav-espace]').forEach(btn => {
     btn.addEventListener('click', () => {
-      const replies = sectionsMenuReplieesLire();
-      const cle = btn.dataset.navSection;
-      if (replies.has(cle)) replies.delete(cle); else replies.add(cle);
-      sectionsMenuReplieesEcrire(replies);
+      espaceMenuApercu = btn.dataset.navEspace;
+      espaceMenuMemoriser(espaceMenuApercu);
       // Sur téléphone, renderSidebar() referme le panneau ☰ : on le rouvre, l'utilisateur est en train de s'en servir.
       const etaitOuvert = nav.classList.contains('open');
       renderSidebar();
