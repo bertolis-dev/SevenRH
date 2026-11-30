@@ -4797,3 +4797,6 @@ textarea.input { resize: vertical; font-family: inherit; }
 .mention-reserve { margin: 6px 0; font-size: 12px; color: var(--color-text-muted, #6b7280); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .mention-reserve-info { display: inline-flex; cursor: help; color: var(--color-text-muted, #6b7280); }
 .mention-reserve-info:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; border-radius: 50%; }
+
+/* Petit « RH » à côté du nom Nexus (27/11/2026) */
+.logo-rh { font-size: 0.55em; font-weight: 800; letter-spacing: 0.1em; color: var(--color-gold, #c9a063); margin-left: 2px; vertical-align: 0.35em; }

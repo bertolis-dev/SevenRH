@@ -24,7 +24,9 @@ function computePasswordStrengthLevel(password) {
 
 /** Marque "Nexus" (logo.png) — réutilisée partout où le logo apparaît (écrans de connexion,
  * console BERTOLIS) pour n'avoir qu'un seul endroit à modifier. */
-const NEXUS_LOGO_MARK = `<span class="logo-mark"><img class="logo-icon" src="logo.png" alt="Nexus"></span>`;
+/** Petit « RH » à côté du nom, pour distinguer ce produit (Nexus RH) des autres produits Nexus. */
+const NEXUS_RH_TAG = ` <small class="logo-rh">RH</small>`;
+const NEXUS_LOGO_MARK = `<span class="logo-mark"><img class="logo-icon" src="logo.png?v=rh" alt="Nexus RH"></span>`;
 
 /** Vrai quand le site est ouvert comme une application déjà installée — l'appli de bureau
  * Electron (voir desktop-app/main.js, qui ouvre https://nexus-rh.com/?desktop=1) ET la PWA
@@ -1231,7 +1233,7 @@ function renderCandidatureForm(companyId) {
   root.style.display = 'flex';
   root.innerHTML = `
     <div class="login-card">
-      <div class="login-logo" id="candidature-company-header">${NEXUS_LOGO_MARK} Nexus</div>
+      <div class="login-logo" id="candidature-company-header">${NEXUS_LOGO_MARK} Nexus${NEXUS_RH_TAG}</div>
       <h1>Déposer ma candidature</h1>
       <p class="text-muted">Renseignez vos coordonnées et joignez votre CV, l'entreprise recevra votre candidature directement.</p>
       <p class="login-error" id="candidature-error" role="alert" style="display: none;"></p>
@@ -1324,7 +1326,7 @@ async function renderCarrierePage(companyId) {
   root.style.display = 'flex';
   root.innerHTML = `
     <div class="login-card">
-      <div class="login-logo" id="carriere-company-header">${NEXUS_LOGO_MARK} Nexus</div>
+      <div class="login-logo" id="carriere-company-header">${NEXUS_LOGO_MARK} Nexus${NEXUS_RH_TAG}</div>
       <h1>Nos postes ouverts</h1>
       <p class="text-muted" id="carriere-postes-intro">Chargement des offres...</p>
       <div id="carriere-postes-list"></div>
@@ -1551,7 +1553,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.getElementById('login-root').style.display = 'flex';
     document.getElementById('login-root').innerHTML = `
       <div class="login-card">
-        <div class="login-logo">${NEXUS_LOGO_MARK} Nexus</div>
+        <div class="login-logo">${NEXUS_LOGO_MARK} Nexus${NEXUS_RH_TAG}</div>
         <p class="login-error" role="alert">Impossible de charger le module de connexion (problème réseau ou extension de navigateur). Rechargez la page ; si le problème persiste, essayez sans bloqueur de publicité/traqueurs.</p>
         <button type="button" class="btn btn-primary" style="width: 100%;" onclick="location.reload()">Recharger la page</button>
       </div>
@@ -2567,7 +2569,7 @@ function renderFeatureDetailPage(index) {
     <div class="landing-page">
       <header class="landing-topbar">
         <div class="landing-topbar-left">
-          <div class="landing-brand">${NEXUS_LOGO_MARK} Nexus</div>
+          <div class="landing-brand">${NEXUS_LOGO_MARK} Nexus${NEXUS_RH_TAG}</div>
           <button type="button" class="btn btn-secondary btn-sm feature-page-back-btn" data-feature-page-back aria-label="Retour à toutes les fonctionnalités">
             <span class="feature-page-back-full">← Toutes les fonctionnalités</span>
             <span class="feature-page-back-short" aria-hidden="true">←</span>
@@ -2663,7 +2665,7 @@ function renderFeatureDetailPage(index) {
 
       <footer class="landing-footer">
         <div class="landing-footer-top">
-          <div class="landing-brand">${NEXUS_LOGO_MARK} Nexus</div>
+          <div class="landing-brand">${NEXUS_LOGO_MARK} Nexus${NEXUS_RH_TAG}</div>
           <nav class="landing-footer-links">
             <button type="button" class="btn-link" data-landing-action="login">Se connecter</button>
             <button type="button" class="btn-link" data-landing-action="signup">Créer mon entreprise</button>
@@ -2734,13 +2736,14 @@ function openAboutModal() {
 /** Numéro de la version de l'application, affiché dans le menu du compte, le guide et les Nouveautés. À changer À CHAQUE mise en ligne,
  * en même temps que le ?v= d'index.html et la première entrée de CHANGELOG_ENTRIES : le test version-application-26-10 vérifie qu'ils
  * restent alignés. */
-const APP_VERSION = '2026.11.27.4';
+const APP_VERSION = '2026.11.30.1';
 
 const CHANGELOG_ENTRIES = [
   {
     date: 'Novembre 2026',
     version: APP_VERSION,
     items: [
+      "Logo : un petit « RH » est ajouté sous le logo (écrans de connexion, page publique, barre du haut, icône de l'application installée) et à côté du nom, pour montrer qu'il s'agit de Nexus RH.",
       "Mon espace : « Mes notes de frais » ne montre plus que vos propres notes, quel que soit votre profil (RH, comptabilité, propriétaire). Les notes des autres sont dans une entrée « Notes de frais de l'équipe » du menu Équipe, et les rappels « à valider » y mènent directement.",
       "Inscription : une case d'acceptation obligatoire (conditions générales, politique de confidentialité, engagement à vérifier les paramètres légaux) ; la version acceptée et la date sont conservées avec le compte.",
       "Politique de confidentialité : la liste des sous-traitants est complète (hébergement, paiement, e-mails, IA, intégrations selon votre activation) et ne promet plus ce que le contrat ou le serveur ne garantit pas.",
@@ -2911,7 +2914,7 @@ function renderLandingScreen() {
     <div class="landing-page">
       <header class="landing-topbar">
         <div class="landing-topbar-left">
-          <div class="landing-brand">${NEXUS_LOGO_MARK} Nexus</div>
+          <div class="landing-brand">${NEXUS_LOGO_MARK} Nexus${NEXUS_RH_TAG}</div>
           ${renderLandingNavMenu()}
         </div>
         <nav class="landing-topbar-nav">
@@ -3154,7 +3157,7 @@ function renderLandingScreen() {
 
       <footer class="landing-footer">
         <div class="landing-footer-top">
-          <div class="landing-brand">${NEXUS_LOGO_MARK} Nexus</div>
+          <div class="landing-brand">${NEXUS_LOGO_MARK} Nexus${NEXUS_RH_TAG}</div>
           <nav class="landing-footer-links">
             <button type="button" class="btn-link" data-landing-action="login">Se connecter</button>
             <button type="button" class="btn-link" data-landing-action="signup">Créer mon entreprise</button>
@@ -3694,7 +3697,7 @@ function renderBertolisConsole() {
 
   root.innerHTML = `
     <header class="bertolis-topbar">
-      <div class="login-logo">${NEXUS_LOGO_MARK} Nexus <span class="badge badge-info">Console BERTOLIS</span></div>
+      <div class="login-logo">${NEXUS_LOGO_MARK} Nexus${NEXUS_RH_TAG} <span class="badge badge-info">Console BERTOLIS</span></div>
       <div>
         <span class="text-muted">${personNameHtml(admin)}</span>
         <button type="button" class="btn btn-secondary btn-sm" id="btn-bertolis-logout" style="margin-left: 10px;">Déconnexion</button>
@@ -4061,7 +4064,7 @@ function renderLoginScreen() {
 function renderLoginView() {
   return `
     <div class="login-card">
-      <div class="login-logo">${NEXUS_LOGO_MARK} Nexus</div>
+      <div class="login-logo">${NEXUS_LOGO_MARK} Nexus${NEXUS_RH_TAG}</div>
       <h1>${state.authContext === 'add-account' ? 'Ajouter un compte' : 'Connexion'}</h1>
       <form id="login-form">
         <div class="form-field">
@@ -4110,7 +4113,7 @@ function renderSignupCompanyView() {
   if (state.pendingSignupConfirmation) {
     return `
       <div class="login-card">
-        <div class="login-logo">${NEXUS_LOGO_MARK} Nexus</div>
+        <div class="login-logo">${NEXUS_LOGO_MARK} Nexus${NEXUS_RH_TAG}</div>
         <h1>Créer mon entreprise</h1>
         <p class="text-muted">
           Compte créé pour <strong>${escapeHtml(state.pendingSignupConfirmation)}</strong>.
@@ -4124,7 +4127,7 @@ function renderSignupCompanyView() {
 
   return `
     <div class="login-card">
-      <div class="login-logo">${NEXUS_LOGO_MARK} Nexus</div>
+      <div class="login-logo">${NEXUS_LOGO_MARK} Nexus${NEXUS_RH_TAG}</div>
       <h1>Créer mon entreprise</h1>
       <p class="text-muted">Vous démarrez avec un accès d'essai limité à 1 salarié (vous-même). Souscrivez une offre depuis Paramètres → Abonnement pour ajouter votre équipe.</p>
       <form id="signup-company-form">
@@ -4184,7 +4187,7 @@ function renderResendConfirmationView() {
   if (state.resendConfirmationSent) {
     return `
       <div class="login-card">
-        <div class="login-logo">${NEXUS_LOGO_MARK} Nexus</div>
+        <div class="login-logo">${NEXUS_LOGO_MARK} Nexus${NEXUS_RH_TAG}</div>
         <h1>Email de confirmation</h1>
         <p class="text-muted">
           Si un compte en attente de confirmation existe pour <strong>${escapeHtml(state.resendConfirmationSent)}</strong>,
@@ -4197,7 +4200,7 @@ function renderResendConfirmationView() {
 
   return `
     <div class="login-card">
-      <div class="login-logo">${NEXUS_LOGO_MARK} Nexus</div>
+      <div class="login-logo">${NEXUS_LOGO_MARK} Nexus${NEXUS_RH_TAG}</div>
       <h1>Renvoyer l'email de confirmation</h1>
       <p class="text-muted">Vous vous êtes déjà inscrit mais n'avez jamais reçu l'email de confirmation ? Indiquez votre adresse ci-dessous pour qu'un nouvel envoi soit tenté.</p>
       <form id="resend-confirmation-form">
@@ -4218,7 +4221,7 @@ function renderResendConfirmationView() {
 function renderBertolisLoginView() {
   return `
     <div class="login-card">
-      <div class="login-logo">${NEXUS_LOGO_MARK} Nexus <span class="badge badge-info">BERTOLIS</span></div>
+      <div class="login-logo">${NEXUS_LOGO_MARK} Nexus${NEXUS_RH_TAG} <span class="badge badge-info">BERTOLIS</span></div>
       <h1>Accès éditeur</h1>
       <p class="text-muted">Réservé à l'équipe BERTOLIS : gestion des entreprises clientes et des abonnements (§9.6). Ce n'est pas un compte salarié.</p>
       <form id="bertolis-login-form">
@@ -4250,7 +4253,7 @@ function renderForgotPasswordView() {
   if (state.pendingReset) {
     return `
       <div class="login-card">
-        <div class="login-logo">${NEXUS_LOGO_MARK} Nexus</div>
+        <div class="login-logo">${NEXUS_LOGO_MARK} Nexus${NEXUS_RH_TAG}</div>
         <h1>Mot de passe oublié</h1>
         <p class="text-muted">
           Si un compte existe pour cet email, un lien de réinitialisation vient de lui être envoyé.
@@ -4263,7 +4266,7 @@ function renderForgotPasswordView() {
 
   return `
     <div class="login-card">
-      <div class="login-logo">${NEXUS_LOGO_MARK} Nexus</div>
+      <div class="login-logo">${NEXUS_LOGO_MARK} Nexus${NEXUS_RH_TAG}</div>
       <h1>Mot de passe oublié</h1>
       <form id="forgot-password-form">
         <div class="form-field">
@@ -4281,7 +4284,7 @@ function renderForgotPasswordView() {
 function renderResetPasswordView() {
   return `
     <div class="login-card">
-      <div class="login-logo">${NEXUS_LOGO_MARK} Nexus</div>
+      <div class="login-logo">${NEXUS_LOGO_MARK} Nexus${NEXUS_RH_TAG}</div>
       <h1>Nouveau mot de passe</h1>
       <form id="reset-password-form">
         <div class="form-field">
