@@ -2736,13 +2736,14 @@ function openAboutModal() {
 /** Numéro de la version de l'application, affiché dans le menu du compte, le guide et les Nouveautés. À changer À CHAQUE mise en ligne,
  * en même temps que le ?v= d'index.html et la première entrée de CHANGELOG_ENTRIES : le test version-application-26-10 vérifie qu'ils
  * restent alignés. */
-const APP_VERSION = '2026.11.30.1';
+const APP_VERSION = '2026.11.30.2';
 
 const CHANGELOG_ENTRIES = [
   {
     date: 'Novembre 2026',
     version: APP_VERSION,
     items: [
+      "Valeurs légales : une carte « Valeurs légales » (Paramètres > Congés et absences) liste chaque valeur codée dans Nexus (SMIC, plafond des IJ, entretiens, seuils d'effectif, carences...) avec sa source, sa date d'effet, sa dernière vérification et son statut (« valeur par défaut non validée » ou « validée par ... le ... »). Une alerte apparaît sur le tableau de bord quand une vérification a plus de 12 mois (délai réglable) ou n'a jamais eu lieu.",
       "Logo : un petit « RH » est ajouté sous le logo (écrans de connexion, page publique, barre du haut, icône de l'application installée) et à côté du nom, pour montrer qu'il s'agit de Nexus RH.",
       "Mon espace : « Mes notes de frais » ne montre plus que vos propres notes, quel que soit votre profil (RH, comptabilité, propriétaire). Les notes des autres sont dans une entrée « Notes de frais de l'équipe » du menu Équipe, et les rappels « à valider » y mènent directement.",
       "Inscription : une case d'acceptation obligatoire (conditions générales, politique de confidentialité, engagement à vérifier les paramètres légaux) ; la version acceptée et la date sont conservées avec le compte.",
@@ -9019,6 +9020,12 @@ function renderDashboardActionCenter(employees, employeeIds) {
       const contractEnds = getUpcomingContractEnds(60, employees, Infinity);
       if (contractEnds.length) items.push({ icon: ICONS.document, label: `${contractEnds.length} contrat${contractEnds.length > 1 ? 's' : ''} arrivant à échéance (60 jours)`, nav: 'employees', navParams: {} });
     }
+  }
+
+  // Audit du 26/11/2026 (lot B) : alerte quand une valeur légale n'a pas été vérifiée depuis plus de 12 mois (ou jamais).
+  if (hasPermission(user, PERMISSIONS.GERER_PARAMETRES)) {
+    const aVerifier = getValeursLegalesStatus(settingsRepository.getSettings(), new Date()).filter(v => v.aVerifier);
+    if (aVerifier.length) items.push({ icon: ICONS.warningTriangle, label: `${aVerifier.length} valeur${aVerifier.length > 1 ? 's' : ''} légale${aVerifier.length > 1 ? 's' : ''} à vérifier`, nav: 'parametres', navParams: { parametresTab: 'types-absences' } });
   }
 
   // §correctif audit du 23/08/2026 (§6.6) : "Comptes salariés" n'est plus un onglet Paramètres
@@ -22553,6 +22560,25 @@ function openPhotoCropModal(file, onConfirm) {
  * onglet "Vacances scolaires" (retiré, devenu un sous-onglet de plus) et la carte "Chaînes de
  * validation" de "Référentiels" (dont seule la ligne Congés concernait ce module) — un seul endroit
  * pour tout ce qui concerne Congés et absences. */
+/** Audit du 26/11/2026 (lot B) : carte « Valeurs légales » : source, date d'effet, dernière vérification et statut de chaque valeur, validation par l'entreprise. */
+function renderValeursLegalesCard(settings) {
+  const valeurs = getValeursLegalesStatus(settings, new Date());
+  const nbAVerifier = valeurs.filter(v => v.aVerifier).length;
+  return `
+    <div class="card" style="margin-bottom: 16px;">
+      <h2>Valeurs légales</h2>
+      <p class="text-muted">Chaque valeur légale codée dans Nexus porte sa source, sa date d'effet et la date de sa dernière vérification. Tant que vous ne l'avez pas confirmée (expert-comptable, juriste), c'est une « valeur par défaut non validée ». Une alerte apparaît quand une vérification a plus de ${escapeHtml(settings.valeursLegalesAlerteMois || 12)} mois.${nbAVerifier ? ` <strong>${nbAVerifier} à vérifier.</strong>` : ''}</p>
+      <div style="overflow-x:auto;"><table class="table"><thead><tr><th>Valeur</th><th>Source</th><th>Effet</th><th>Dernière vérification</th><th>Statut</th><th></th></tr></thead><tbody>
+      ${valeurs.map(v => `<tr>
+        <td>${escapeHtml(v.libelle)}</td><td>${escapeHtml(v.source)}</td><td>${v.dateEffet ? formatDate(v.dateEffet) : '—'}</td>
+        <td>${v.dateVerification ? formatDate(v.dateVerification) : 'jamais'}${v.aVerifier ? ' <span class="badge badge-warning">à vérifier</span>' : ''}</td>
+        <td>${v.statut === 'validee' ? `<span class="badge badge-success" title="Validée par ${escapeHtml(v.validePar)} le ${formatDate(v.valideLe)}">validée</span>` : '<span class="badge badge-muted">valeur par défaut non validée</span>'}</td>
+        <td style="white-space:nowrap;"><button type="button" class="btn btn-secondary btn-sm" data-valeur-legale-verifiee="${v.id}">Vérifiée aujourd'hui</button> <button type="button" class="btn btn-secondary btn-sm" data-valeur-legale-validee="${v.id}">${v.statut === 'validee' ? 'Retirer la validation' : 'Marquer validée'}</button></td>
+      </tr>`).join('')}
+      </tbody></table></div>
+    </div>`;
+}
+
 function renderParametresTypesAbsences() {
   const categorie = state.parametresTypesCategorie || 'conge';
   const settings = settingsRepository.getSettings();
@@ -22606,6 +22632,7 @@ function renderParametresTypesAbsences() {
       <label class="checkbox-label"><input type="checkbox" id="f-solde-sans-double-decompte" ${settings.soldeCongesSansDoubleDecompte ? 'checked' : ''}> Appliquer le calcul corrigé</label>
       <div style="margin-top: 8px;"><button type="button" class="btn btn-secondary" id="btn-comparatif-double-decompte">Télécharger le comparatif avant / après (Excel)</button></div>
     </div>
+    ${renderValeursLegalesCard(settings)}
     <div class="card" style="margin-bottom: 16px;">
       <h2>Mentions de réserve</h2>
       <p class="text-muted">Une seule mention, affichée partout où Nexus donne une information juridique ou un calcul indicatif (arrêts, indemnité compensatrice, seuils d'effectif, barème kilométrique, Ma retraite...). La ligne courte rappelle la date de mise à jour ; la bulle « i » affiche le texte complet.</p>
@@ -22659,6 +22686,24 @@ function bindParametresTypesAbsencesEvents() {
   bindNumberField('f-rappel-perte-conges', 'delaiRappelPerteCongesJours', 60, 'Délai de rappel mis à jour.');
   bindNumberField('f-carence-maintien-maladie', 'carenceMaintienMaladieJours', 7, 'Carence du maintien de salaire mise à jour.');
   bindNumberField('f-smic-mensuel', 'smicMensuelBrut', 1823.03, 'SMIC mis à jour.');
+  document.querySelectorAll('[data-valeur-legale-verifiee], [data-valeur-legale-validee]').forEach(bouton => {
+    bouton.addEventListener('click', () => {
+      const verifiee = bouton.dataset.valeurLegaleVerifiee;
+      const id = verifiee || bouton.dataset.valeurLegaleValidee;
+      const reglages = settingsRepository.getSettings();
+      const suivi = Object.assign({}, reglages.valeursLegalesSuivi);
+      const entree = Object.assign({}, suivi[id]);
+      const user = authRepository.getCurrentUser();
+      if (verifiee) entree.verifieLe = toISODate(new Date());
+      else if (entree.valideLe) { delete entree.valideLe; delete entree.validePar; }
+      else { entree.valideLe = toISODate(new Date()); entree.validePar = nomCompletAffiche(user); entree.verifieLe = toISODate(new Date()); }
+      suivi[id] = entree;
+      reglages.valeursLegalesSuivi = suivi;
+      settingsRepository.saveSettings(reglages);
+      auditLogRepository.logAudit('Modification', 'Valeur légale', id, verifiee ? 'vérifiée' : (entree.valideLe ? 'validée' : 'validation retirée'));
+      render();
+    });
+  });
   [['f-mention-reserve-date', 'mentionReserveDate'], ['f-mention-reserve-texte', 'mentionReserveTexte']].forEach(([id, cle]) => {
     const champ = document.getElementById(id);
     if (champ) champ.addEventListener('change', () => {

@@ -558,6 +558,9 @@ const DEFAULT_SETTINGS = {
   priseEnMainEtapes: {},
   // Revue du 13/10/2026 : carence du maintien de salaire par l'employeur en maladie ordinaire (jours). 7 = à partir du 8e jour (D1226-3) ; distinct des 3 jours de carence des IJ Sécurité sociale. Valeur à valider (docs/regles-a-valider.md).
   carenceMaintienMaladieJours: 7,
+  // Audit du 26/11/2026 (lot B) : validation des valeurs légales par l'entreprise ({ [id]: { validePar, valideLe, verifieLe } }) et délai d'alerte quand une vérification est ancienne.
+  valeursLegalesSuivi: {},
+  valeursLegalesAlerteMois: 12,
   // Audit du 26/11/2026 : mention de réserve unique, affichée partout où Nexus donne une information juridique ou un calcul indicatif (Paramètres, Mentions de réserve).
   mentionReserveTexte: '',
   mentionReserveDate: '2026-11-27',
@@ -9084,6 +9087,37 @@ function motifAbsenceConfidentiel(leaveType) {
 /** Libellé d'un type d'absence pour un canal partagé : « Absence » si le motif est confidentiel. */
 function libelleAbsencePartage(leaveType) {
   return motifAbsenceConfidentiel(leaveType) ? 'Absence' : (leaveType ? leaveType.nom : '—');
+}
+
+/** Audit du 26/11/2026 (lot B) : valeurs légales codées dans Nexus ou réglées dans les paramètres, chacune avec sa source, sa date d'effet et la date de dernière vérification.
+ * dateVerification vide = jamais vérifiée (traitée comme à vérifier). Une valeur est « validée » seulement quand l'entreprise l'a confirmée (expert-comptable, juriste) dans Paramètres ;
+ * sinon elle porte la mention « valeur par défaut non validée ». La date de vérification est celle où la source a été relue pour la dernière fois, pas la date de validation. */
+const VALEURS_LEGALES = [
+  { id: 'smic', libelle: 'SMIC brut mensuel (35 h)', source: 'Décret annuel de revalorisation du SMIC', dateEffet: '2026-01-01', dateVerification: '2026-11-27', reglage: 'smicMensuelBrut' },
+  { id: 'ij-plafond', libelle: 'Plafond des IJ maladie : 1,4 SMIC (1,8 avant le 01/04/2025)', source: 'Décret n° 2025-160 du 20/02/2025, art. R323-4 du Code de la sécurité sociale', dateEffet: '2025-04-01', dateVerification: '2026-11-26' },
+  { id: 'entretien-4-8', libelle: 'Entretien de parcours tous les 4 ans, bilan récapitulatif tous les 8 ans', source: 'Loi n° 2025-989 du 24/10/2025', dateEffet: '2025-10-24', dateVerification: '2026-11-26', reglage: 'entretienProfessionnelPeriodiciteAnnees' },
+  { id: 'seuils-effectif', libelle: 'Seuils d\'effectif 11, 50 et 250 salariés', source: 'Loi PACTE n° 2019-486 du 22/05/2019, Code du travail', dateEffet: '2020-01-01', dateVerification: '2026-09-01' },
+  { id: 'ij-carence', libelle: 'Carence de 3 jours des IJ maladie', source: 'Code de la sécurité sociale, art. R323-1', dateEffet: '', dateVerification: '' },
+  { id: 'maintien-salaire', libelle: 'Maintien de salaire en cas de maladie (90 % puis 66,66 %, carence de 7 jours)', source: 'Code du travail, art. L1226-1 et D1226-1 à D1226-8', dateEffet: '', dateVerification: '', reglage: 'carenceMaintienMaladieJours' },
+  { id: 'conges-payes', libelle: 'Acquisition des congés payés (2,5 jours ouvrables par mois, 30 par an)', source: 'Code du travail, art. L3141-3 et suivants', dateEffet: '', dateVerification: '' }
+];
+
+/** Statut de chaque valeur légale : validée ou non, ancienneté de la vérification, alerte quand elle dépasse le délai réglé (12 mois par défaut). */
+function getValeursLegalesStatus(settings, refDate) {
+  const suivi = (settings && settings.valeursLegalesSuivi) || {};
+  const mois = Number(settings && settings.valeursLegalesAlerteMois) > 0 ? Number(settings.valeursLegalesAlerteMois) : 12;
+  const ref = toRefDate(refDate);
+  const limite = toISODate(new Date(ref.getFullYear(), ref.getMonth() - mois, ref.getDate()));
+  return VALEURS_LEGALES.map(v => {
+    const s = suivi[v.id] || {};
+    const verifieLe = s.verifieLe || v.dateVerification || '';
+    return Object.assign({}, v, {
+      statut: s.valideLe ? 'validee' : 'non_validee',
+      validePar: s.validePar || '', valideLe: s.valideLe || '',
+      dateVerification: verifieLe,
+      aVerifier: !verifieLe || verifieLe < limite
+    });
+  });
 }
 
 function leaveTypeNameMatches(nom, target) {
