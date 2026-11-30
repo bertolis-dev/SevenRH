@@ -25,7 +25,7 @@ if (!gotLock) {
       height: 860,
       minWidth: 900,
       minHeight: 600,
-      title: 'Nexus',
+      title: 'Nexus RH',
       icon: __dirname + '/icon.png',
       autoHideMenuBar: true,
       webPreferences: {

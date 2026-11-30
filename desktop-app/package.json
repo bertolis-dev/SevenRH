@@ -1,7 +1,7 @@
 {
   "name": "nexus-desktop",
   "version": "1.0.0",
-  "description": "Nexus (Seven RH) - application de bureau",
+  "description": "Nexus RH - application de bureau",
   "main": "main.js",
   "author": "Seven RH",
   "license": "UNLICENSED",
@@ -16,7 +16,7 @@
   },
   "build": {
     "appId": "com.sevenrh.nexus",
-    "productName": "Nexus",
+    "productName": "Nexus RH",
     "directories": {
       "output": "dist"
     },
@@ -32,7 +32,7 @@
       "perMachine": false,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "Nexus"
+      "shortcutName": "Nexus RH"
     }
   }
 }
