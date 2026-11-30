@@ -94,7 +94,9 @@ function run() {
   assert.ok(!htmlSalarie.includes('data-formation-decider'), 'pas de boutons de décision pour le salarié');
   DB._currentEmployeeId = rh.id;
   const nouvelle = formationRepository.creer(salarie.id, ok.demande, salarie.id);
+  api.state.formationVue = 'equipe'; // les demandes des autres sont dans la vue Équipe (Mon espace > Formation est strictement personnelle)
   assert.ok(renderFormation().includes(`data-formation-decider="${nouvelle.id}"`), 'le RH peut décider d\'une demande en attente');
+  api.state.formationVue = 'personnel';
 
   // --- Suppression ---
   assert.strictEqual(formationRepository.supprimer(nouvelle.id).success, true);

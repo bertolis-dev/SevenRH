@@ -175,7 +175,8 @@ async function run() {
   // jusqu'ici, afficher/régénérer ce QR n'était possible que depuis Paramètres > Établissements
   // (RH/Propriétaire uniquement) — un manager n'a pas du tout accès à Paramètres.
   {
-    const { DB, sandbox, renderPointeuse } = loadAppJs();
+    const { DB, sandbox, renderPointeuse, state } = loadAppJs();
+    state.pointeuseVue = 'equipe'; // la vue de l'équipe (Mon espace > Pointeuse est strictement personnelle depuis le 30/11/2026)
     mockPointageServer(sandbox);
     DB.init();
 

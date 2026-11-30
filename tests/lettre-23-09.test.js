@@ -324,7 +324,10 @@ function runDocumentsAfficheLeBoutonDiffuserEtLeSuiviSeulementPourQuiGereLesDocu
     scope: { type: 'tous' }
   });
 
-  api2.navigateTo('mes-documents');
+  // Mon espace > Documents est strictement personnel : la diffusion est dans Entreprise (30/11/2026).
+  api2.navigateTo('mes-documents', { documentsVue: 'personnel' });
+  assert.ok(!api2.sandbox.document.getElementById('view-root').innerHTML.includes('id="btn-diffuser-document"'), 'plus de diffusion dans Mon espace');
+  api2.navigateTo('mes-documents', { documentsVue: 'entreprise' });
   const htmlRh = api2.sandbox.document.getElementById('view-root').innerHTML;
   assert.ok(htmlRh.includes('id="btn-diffuser-document"'), 'RH (GERER_UTILISATEURS) doit voir le bouton "Diffuser un document"');
   assert.ok(htmlRh.includes('Diffusions') && htmlRh.includes('ont pris connaissance'), 'RH doit voir le suivi des diffusions en cours');

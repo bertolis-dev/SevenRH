@@ -146,6 +146,7 @@ async function run() {
   // ---- Tableaux en carte sur mobile, généralisés au-delà du seul Tableau des compteurs ----
   {
     const { DB, sandbox, renderEmployeesList, renderCongesDemandes, renderFrais, renderTeletravailDemandes, state } = loadAppJs();
+    state.absencesVue = 'equipe'; // vue de l'équipe (Mon espace > Congés & absences est strictement personnel depuis le 30/11/2026)
     state.fraisVue = 'equipe'; // les écrans testés ici sont ceux de l'équipe (Mon espace est strictement personnel depuis le 27/11/2026)
     sandbox.window.SupabaseSync = new Proxy({}, { get: () => async () => ({ success: true }) });
     DB.init();
@@ -190,6 +191,7 @@ async function run() {
   // ---- Popover "Filtres" généralisé sur mobile (repose sur le même mécanisme que le Calendrier) ----
   {
     const { DB, sandbox, renderEmployeesList, renderCongesDemandes, renderOrganigramme, state } = loadAppJs();
+    state.absencesVue = 'equipe'; // vue de l'équipe (Mon espace > Congés & absences est strictement personnel depuis le 30/11/2026)
     sandbox.window.SupabaseSync = new Proxy({}, { get: () => async () => ({ success: true }) });
     DB.init();
     const rh = DB.getEmployees().find(e => e.role === 'rh');

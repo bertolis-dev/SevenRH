@@ -13,6 +13,7 @@ async function run() {
   sandbox.window.SupabaseSync = new Proxy({}, { get: () => async () => ({ success: true }) });
   DB.init();
   state.absencesHubTab = 'conges';
+  state.absencesVue = 'equipe'; // le bouton « à valider » n'existe que dans la vue de l'équipe (Mon espace est strictement personnel depuis le 30/11/2026)
 
   const salarie = DB.getEmployees().find(e => e.role === 'salarie');
   DB._currentEmployeeId = salarie.id;
@@ -106,6 +107,7 @@ async function run() {
   //      que le télétravail (canSelfCancelPendingRequest). ----
   {
     const { DB, sandbox, handleSelfCancelLeaveRequest, renderCongesDemandes, state } = loadAppJs();
+    state.absencesVue = 'equipe'; // vue de l'équipe (Mon espace > Congés & absences est strictement personnel depuis le 30/11/2026)
     sandbox.window.SupabaseSync = new Proxy({}, { get: () => async () => ({ success: true }) });
     DB.init();
     const salarie = DB.getEmployees().find(e => e.role === 'salarie');

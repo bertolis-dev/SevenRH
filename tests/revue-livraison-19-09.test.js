@@ -87,6 +87,7 @@ async function runAccordPosteSuitLaCiviliteDusagePasSeulementLeSexe() {
 
 async function runCongesRechercheParNomEtTriParColonne() {
   const { employeeRepository, leaveRepository, leaveTypeRepository, getFilteredLeaveRequests, state } = setup();
+  state.absencesVue = 'equipe'; // vue de l'équipe (Mon espace > Congés & absences est strictement personnel depuis le 30/11/2026)
   // Deux salariés du jeu de démo (seedEmployees, data.js), jamais créés à la volée : addLeaveRequest
   // est asynchrone (résolution du workflow), et employeeRepository.create l'est tout autant — inutile
   // d'en recréer un quand la démo en fournit déjà deux directement exploitables.
@@ -113,7 +114,8 @@ async function runCongesRechercheParNomEtTriParColonne() {
 }
 
 async function runCongesToolbarExposeLaRechercheEtLesEnTetesTriables() {
-  const { employeeRepository, leaveRepository, leaveTypeRepository, renderCongesDemandes } = setup();
+  const { employeeRepository, leaveRepository, leaveTypeRepository, renderCongesDemandes, state } = setup();
+  state.absencesVue = 'equipe'; // vue de l'équipe (Mon espace > Congés & absences est strictement personnel depuis le 30/11/2026)
   const sarah = employeeRepository.getAll().find(e => e.prenom === 'Sarah');
   const type = leaveTypeRepository.getLeaveTypes().find(t => t.categorie === 'conge');
   await leaveRepository.create({ employeeId: sarah.id, typeId: type.id, dateDebut: '2026-09-01', dateFin: '2026-09-02', nbJours: 2 });

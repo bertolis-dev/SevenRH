@@ -19,7 +19,8 @@ function pointerDirect(DB, employeeId, etablissementId, date, heureArrivee, heur
 async function run() {
   // ---- Manager : voit son équipe (pas lui-même), avec le bon statut par salarié ----
   {
-    const { DB, sandbox, renderPointeuse, etablissementRepository } = loadAppJs();
+    const { DB, sandbox, renderPointeuse, etablissementRepository, state } = loadAppJs();
+    state.pointeuseVue = 'equipe'; // la vue de l'équipe (Mon espace > Pointeuse est strictement personnelle depuis le 30/11/2026)
     sandbox.window.SupabaseSync = new Proxy({}, { get: () => async () => ({ success: true }) });
     DB.init();
     const manager = DB.getEmployees().find(e => e.role === 'manager');
@@ -41,7 +42,8 @@ async function run() {
 
   // ---- Salarié sans équipe : jamais la carte, même s'il scanne le QR d'un collègue par erreur ----
   {
-    const { DB, sandbox, renderPointeuse } = loadAppJs();
+    const { DB, sandbox, renderPointeuse, state } = loadAppJs();
+    state.pointeuseVue = 'equipe'; // la vue de l'équipe (Mon espace > Pointeuse est strictement personnelle depuis le 30/11/2026)
     sandbox.window.SupabaseSync = new Proxy({}, { get: () => async () => ({ success: true }) });
     DB.init();
     const salarie = DB.getEmployees().find(e => e.role === 'salarie');
@@ -53,7 +55,8 @@ async function run() {
   // ---- RH/Propriétaire : voit TOUT le monde (jamais restreint à une seule équipe), y compris un
   // salarié qui n'a pas encore pointé aujourd'hui ("Non pointé", pas une absence silencieuse) ----
   {
-    const { DB, sandbox, renderPointeuse, etablissementRepository } = loadAppJs();
+    const { DB, sandbox, renderPointeuse, etablissementRepository, state } = loadAppJs();
+    state.pointeuseVue = 'equipe'; // la vue de l'équipe (Mon espace > Pointeuse est strictement personnelle depuis le 30/11/2026)
     sandbox.window.SupabaseSync = new Proxy({}, { get: () => async () => ({ success: true }) });
     DB.init();
     const rh = DB.getEmployees().find(e => e.role === 'rh');

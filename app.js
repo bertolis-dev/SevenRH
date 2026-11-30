@@ -226,6 +226,15 @@ function getInitialViewState() {
     // patron que ticketsYear/ticketsMonth ci-dessus — l'historique de renderPointeuse portait sur les
     // 7 derniers jours en dur, sans aucun moyen de remonter au mois précédent pour vérifier un
     // pointage contesté au moment de la paie.
+    // Audit du 26/11/2026 (section 5) : « Pointeuse » de Mon espace est strictement personnelle ('personnel') ; les pointages de l'équipe et les QR ont leur entrée dans Équipe ('equipe').
+    pointeuseVue: 'personnel',
+    // Audit du 26/11/2026 (section 5) : « Formation » de Mon espace ne montre que mes demandes ('personnel') ; celles de l'équipe sont dans Équipe ('equipe').
+    formationVue: 'personnel',
+    // Audit du 26/11/2026 (section 5) : Documents et Aide de Mon espace ne montrent que ce qui est à moi ; la diffusion de documents et les tickets de toute l'entreprise sont dans Entreprise.
+    documentsVue: 'personnel',
+    // Audit du 26/11/2026 (section 5) : « Congés & absences » de Mon espace = mes demandes seulement ('personnel') ; celles de l'équipe et les validations sont dans Équipe ('equipe').
+    absencesVue: 'personnel',
+    ticketsAideVue: 'personnel',
     pointeuseHistoriqueYear: new Date().getFullYear(),
     pointeuseHistoriqueMonth: new Date().getMonth(),
     notifTab: 'non-lues',
@@ -559,8 +568,8 @@ function applyThemePreference(value) {
 /** Sprint SIRH premium §5/§7 : navParams "aller aux demandes en attente" — partagés entre l'entrée
  * de sidebar équipe (NAV_ITEMS) et le Centre d'action du tableau de bord (renderDashboardActionCenter),
  * pour que les deux points d'entrée vers le même filtre ne puissent pas silencieusement diverger. */
-const NAVPARAMS_CONGES_A_VALIDER = { absencesHubTab: 'conges', congesTab: 'demandes', congesFilters: { employeeId: '', typeId: '', statut: 'En attente', periode: '' } };
-const NAVPARAMS_TELETRAVAIL_A_VALIDER = { absencesHubTab: 'teletravail', teletravailTab: 'demandes', teletravailFilters: { employeeId: '', statut: 'En attente' } };
+const NAVPARAMS_CONGES_A_VALIDER = { absencesVue: 'equipe', absencesHubTab: 'conges', congesTab: 'demandes', congesFilters: { employeeId: '', typeId: '', statut: 'En attente', periode: '' } };
+const NAVPARAMS_TELETRAVAIL_A_VALIDER = { absencesVue: 'equipe', absencesHubTab: 'teletravail', teletravailTab: 'demandes', teletravailFilters: { employeeId: '', statut: 'En attente' } };
 const NAVPARAMS_FRAIS_A_VALIDER = { fraisVue: 'equipe', fraisFilters: { employeeId: '', categorie: '', statut: 'En attente' } };
 
 /** §refonte identité 20/08/2026 : jeu d'icônes vectorielles (traits fins, cohérentes avec le bleu
@@ -707,7 +716,7 @@ const NAV_ITEMS = [
   // attente" (Object.assign(state, {}) ne réinitialise rien) — cette entrée restait donc filtrée sur
   // les demandes en attente au lieu de revenir à la vue personnelle par défaut. Remet explicitement
   // congesFilters au neutre, même patron que Planning/Calendrier (navParams: vue "personnel").
-  { key: 'absences', label: 'Congés & absences', icon: ICONS.sun, roles: ['salarie', 'manager', 'rh', 'comptabilite', 'proprietaire'], group: 'personnel', module: ['conges', 'planning'], navParams: { congesFilters: { employeeId: '', typeId: '', statut: '', periode: '' } } },
+  { key: 'absences', label: 'Congés & absences', icon: ICONS.sun, roles: ['salarie', 'manager', 'rh', 'comptabilite', 'proprietaire'], group: 'personnel', module: ['conges', 'planning'], navParams: { absencesVue: 'personnel', congesFilters: { employeeId: '', typeId: '', statut: '', periode: '' } } },
   { key: 'frais', label: 'Mes notes de frais', icon: ICONS.receipt, roles: ['salarie', 'manager', 'rh', 'comptabilite', 'proprietaire'], group: 'personnel', navParams: { fraisVue: 'personnel' }, module: 'frais' },
   // §retour Betty du 21/09/2026 (relecture par rôle, point 1, "le salarié n'a aucun accès à sa
   // propre fiche") : VOIR_PROPRE_FICHE (PERMISSIONS, data.js) existait déjà, accordée par défaut à
@@ -726,13 +735,15 @@ const NAV_ITEMS = [
   // cours — jamais un second écran séparé pour ça.
   // Retour du 21/10/2026 : repères retraite et carrière (indicatif, renvoi vers les services officiels). Rattaché au module « rh », comme les documents.
   { key: 'retraite', label: 'Ma retraite', icon: ICONS.hourglass, roles: Object.values(ROLES), group: 'personnel', module: 'rh' },
-  { key: 'mes-documents', label: 'Documents', icon: ICONS.folder, roles: Object.values(ROLES), group: 'personnel', module: 'rh' },
+  { key: 'mes-documents', label: 'Documents', icon: ICONS.folder, roles: Object.values(ROLES), group: 'personnel', navParams: { documentsVue: 'personnel' }, module: 'rh' },
+  { key: 'mes-documents', label: 'Diffusion de documents', icon: ICONS.folder, roles: ['rh', 'proprietaire'], permissions: [PERMISSIONS.GERER_UTILISATEURS], group: 'administration', navParams: { documentsVue: 'entreprise' }, module: 'rh' },
   // Phase 2 sprint amélioration RH (§16-17) : accès ouvert à tous les rôles — tout salarié peut
   // avoir besoin de demander de l'aide, pas seulement les rôles ayant déjà un accès "Équipe".
   // §retour Betty du 21/09/2026 (relecture par rôle, point 4) : renommé "Aide et support" — "Mes
   // tickets" se lisait comme un doublon de "Tickets restaurant" juste en dessous dans le même
   // groupe, deux écrans sans aucun rapport (support technique vs titres-restaurant).
-  { key: 'mes-tickets', label: 'Aide et support', icon: ICONS.headset, roles: ['salarie', 'manager', 'rh', 'comptabilite', 'proprietaire'], group: 'personnel' },
+  { key: 'mes-tickets', label: 'Aide et support', icon: ICONS.headset, roles: ['salarie', 'manager', 'rh', 'comptabilite', 'proprietaire'], group: 'personnel', navParams: { ticketsAideVue: 'personnel' } },
+  { key: 'mes-tickets', label: "Tickets de l'entreprise", icon: ICONS.headset, roles: ['rh', 'proprietaire'], permissions: [PERMISSIONS.GERER_TICKETS], group: 'administration', navParams: { ticketsAideVue: 'entreprise' } },
   // §retour Betty du 23/09/2026 ("les entretiens sont rangés dans Personnel") : cet écran unique
   // mélangeait jusqu'ici la consultation de ses PROPRES entretiens (action personnelle) et le
   // pilotage de campagne/planification (action de gestion, réservée à GERER_ENTRETIENS/manager) —
@@ -749,7 +760,8 @@ const NAV_ITEMS = [
   // 0021_idees.sql) ; reste dans le groupe "personnel" côté nav car c'est bien une action à titre
   // individuel (proposer/voter), pas un outil de pilotage d'équipe.
   // Retour du 21/10/2026 : demandes de formation (entreprise ou CPF). Une seule entrée : le manager/RH y voit aussi les demandes de son équipe. Même module que Entretiens (d'où viennent les besoins de formation).
-  { key: 'formation', label: 'Formation', icon: ICONS.graduation, roles: ['salarie', 'manager', 'rh', 'comptabilite', 'proprietaire'], group: 'personnel', module: 'entretiens' },
+  { key: 'formation', label: 'Formation', icon: ICONS.graduation, roles: ['salarie', 'manager', 'rh', 'comptabilite', 'proprietaire'], group: 'personnel', navParams: { formationVue: 'personnel' }, module: 'entretiens' },
+  { key: 'formation', label: "Formations de l'équipe", icon: ICONS.graduation, roles: ['manager', 'rh', 'proprietaire'], group: 'equipe', navParams: { formationVue: 'equipe' }, module: 'entretiens' },
   // Audit du 26/11/2026 (section 5) : la boîte à idées est un tableau collectif, elle va dans l'espace Entreprise.
   { key: 'idees', label: "Boîte à idées", icon: ICONS.lightbulb, roles: ['salarie', 'manager', 'rh', 'comptabilite', 'proprietaire'], group: 'administration' },
 
@@ -810,7 +822,8 @@ const NAV_ITEMS = [
   // §demande Betty du 11/09/2026 : pointage arrivée/départ par QR — ouvert à TOUT rôle (chacun
   // pointe pour soi-même, même patron que "Tickets restaurant" ci-dessus), gated par le nouveau
   // module "pointage" (voir LANDING_ALACARTE_MODULES).
-  { key: 'pointeuse', label: 'Pointeuse', icon: ICONS.schedule, roles: ['salarie', 'manager', 'rh', 'comptabilite', 'proprietaire'], group: 'personnel', module: 'pointage' },
+  { key: 'pointeuse', label: 'Pointeuse', icon: ICONS.schedule, roles: ['salarie', 'manager', 'rh', 'comptabilite', 'proprietaire'], group: 'personnel', navParams: { pointeuseVue: 'personnel' }, module: 'pointage' },
+  { key: 'pointeuse', label: "Pointages de l'équipe", icon: ICONS.schedule, roles: ['manager', 'rh', 'proprietaire'], group: 'equipe', navParams: { pointeuseVue: 'equipe' }, module: 'pointage' },
   { key: 'export-paie', label: 'Préparation de paie', icon: ICONS.upload, roles: ['rh', 'proprietaire'], permissions: [PERMISSIONS.EXPORTER_PAIE], group: 'administration', module: 'rh' },
   // Réutilise settings.masseSalarialeActivee/employee.salaireBrutMensuel (déjà existants, jusqu'ici
   // seulement affichés en un seul chiffre agrégé sur le tableau de bord Direction) — voirInfosFinancieres
@@ -2741,13 +2754,14 @@ function openAboutModal() {
 /** Numéro de la version de l'application, affiché dans le menu du compte, le guide et les Nouveautés. À changer À CHAQUE mise en ligne,
  * en même temps que le ?v= d'index.html et la première entrée de CHANGELOG_ENTRIES : le test version-application-26-10 vérifie qu'ils
  * restent alignés. */
-const APP_VERSION = '2026.11.30.3';
+const APP_VERSION = '2026.11.30.4';
 
 const CHANGELOG_ENTRIES = [
   {
     date: 'Novembre 2026',
     version: APP_VERSION,
     items: [
+      "Mon espace strictement personnel : Pointeuse, Formation, Documents, Aide et support et Congés & absences ne montrent plus que vos propres éléments, quel que soit votre profil. Les versions collectives ont leur entrée : « Pointages de l'équipe », « Formations de l'équipe » et « Congés de l'équipe » (le bouton « à valider » y est) dans Équipe, « Diffusion de documents » et « Tickets de l'entreprise » dans Entreprise. La bascule Moi/Équipe du calendrier disparaît (une entrée par vue) et « Vos validations » est dans le calendrier de l'équipe.",
       "Menu en trois espaces : des onglets en haut du menu de gauche (Mon espace, Équipe, Entreprise) ; seul le menu de l'espace choisi s'affiche, et il suit l'écran ouvert. Paramètres et Aide et support restent en bas. Le planning de l'équipe est dans Équipe (Mon espace garde « Mon planning »), la boîte à idées et le registre du personnel sont dans Entreprise.",
       "Valeurs légales : une carte « Valeurs légales » (Paramètres > Congés et absences) liste chaque valeur codée dans Nexus (SMIC, plafond des IJ, entretiens, seuils d'effectif, carences...) avec sa source, sa date d'effet, sa dernière vérification et son statut (« valeur par défaut non validée » ou « validée par ... le ... »). Une alerte apparaît sur le tableau de bord quand une vérification a plus de 12 mois (délai réglable) ou n'a jamais eu lieu.",
       "Logo : un petit « RH » est ajouté sous le logo (écrans de connexion, page publique, barre du haut, icône de l'application installée) et à côté du nom, pour montrer qu'il s'agit de Nexus RH.",
@@ -7498,7 +7512,7 @@ function performGlobalSearch(term) {
         label: `${nomCompletAffiche(employee)} · ${type.nom}`,
         sublabel: `Congé · ${formatDate(r.dateDebut)} · ${r.statut}`,
         nav: 'absences',
-        params: { absencesHubTab: 'conges', congesTab: 'demandes' }
+        params: { absencesVue: 'equipe', absencesHubTab: 'conges', congesTab: 'demandes' }
       });
     }
   });
@@ -7512,7 +7526,7 @@ function performGlobalSearch(term) {
         label: `${nomCompletAffiche(employee)}`,
         sublabel: `Télétravail · ${formatDate(r.dateDebut)} · ${r.statut}`,
         nav: 'absences',
-        params: { absencesHubTab: 'teletravail', teletravailTab: 'demandes' }
+        params: { absencesVue: 'equipe', absencesHubTab: 'teletravail', teletravailTab: 'demandes' }
       });
     }
   });
@@ -7855,7 +7869,7 @@ async function syncNotifications() {
     const employee = employeeRepository.getById(r.employeeId);
     const type = leaveTypeRepository.getLeaveTypeById(r.typeId);
     if (!employee || !type) return;
-    const navParams = { absencesHubTab: type.categorie === 'autre' ? 'autres' : 'conges', congesTab: 'demandes' };
+    const navParams = { absencesVue: 'equipe', absencesHubTab: type.categorie === 'autre' ? 'autres' : 'conges', congesTab: 'demandes' };
     candidates.push(makeNotification(`leave-${r.id}`, ICONS.sun, 'Demande de congé en attente',
       `${nomCompletAffiche(employee)} · ${type.nom}`, 'absences', navParams, employee.id));
     relancePromises.push(pushRelanceNotificationsForRequest(candidates, r, 'conge', 'absences', navParams, type.nom));
@@ -7864,7 +7878,7 @@ async function syncNotifications() {
   pendingTeleworkRequests.forEach(r => {
     const employee = employeeRepository.getById(r.employeeId);
     if (!employee) return;
-    const navParams = { absencesHubTab: 'teletravail', teletravailTab: 'demandes' };
+    const navParams = { absencesVue: 'equipe', absencesHubTab: 'teletravail', teletravailTab: 'demandes' };
     candidates.push(makeNotification(`telework-${r.id}`, ICONS.laptop, 'Demande de télétravail en attente',
       `${nomCompletAffiche(employee)}`, 'absences', navParams, employee.id));
     relancePromises.push(pushRelanceNotificationsForRequest(candidates, r, 'teletravail', 'absences', navParams, 'Télétravail'));
@@ -7939,7 +7953,7 @@ async function syncNotifications() {
     if (!employee) return;
     if (f.statut === 'demandee') {
       candidates.push(makeNotification(`formation-demande-${f.id}`, ICONS.graduation, 'Demande de formation',
-        `${nomCompletAffiche(employee)} · ${f.intitule}`, 'formation', {}, employee.id));
+        `${nomCompletAffiche(employee)} · ${f.intitule}`, 'formation', { formationVue: 'equipe' }, employee.id));
     } else if ((f.statut === 'acceptee' || f.statut === 'refusee') && f.decisionDate) {
       candidates.push(makeNotification(`formation-decision-${f.id}-${f.statut}`, ICONS.graduation, f.statut === 'acceptee' ? 'Formation acceptée' : 'Formation refusée',
         `${nomCompletAffiche(employee)} · ${f.intitule}`, 'formation', {}, employee.id));
@@ -8344,11 +8358,11 @@ function renderSidebar() {
   // pas besoin d'une zone fixe séparée — ces deux menus sont simplement ajoutés en fin de liste.
   // Audit du 26/11/2026 (section 5) : trois espaces (Mon espace, Équipe, Entreprise) choisis par des onglets en haut du menu ; seul le menu de l'espace choisi s'affiche.
   // Paramètres reste en bas, hors des espaces ; « Aide et support » aussi.
-  const PINNED_KEYS = ['mes-tickets'];
+  const aideItem = withIndex.find(x => x.item.key === 'mes-tickets' && x.item.group === 'personnel');
   const paramItem = withIndex.find(x => x.item.key === 'parametres' && x.item.group === 'administration' && !x.item.navParams);
-  const pinned = [...PINNED_KEYS.map(key => withIndex.find(x => x.item.key === key)), paramItem].filter(Boolean);
+  const pinned = [aideItem, paramItem].filter(Boolean);
   const pinnedHtml = pinned.map(x => renderItem(x.item, x.index)).join('');
-  const scrollable = withIndex.filter(x => !PINNED_KEYS.includes(x.item.key) && x !== paramItem);
+  const scrollable = withIndex.filter(x => x !== aideItem && x !== paramItem);
 
   // Retour du 20/11/2026 : « Ma retraite » et « Formation » servent rarement ; rangées sous « Plus » (replié par défaut, ouvert si l'écran courant en fait partie).
   const CLES_RARES = ['retraite', 'formation'];
@@ -8374,8 +8388,9 @@ function renderSidebar() {
     const onglets = `<div class="nav-espaces" role="tablist" aria-label="Espaces">` +
       espacesDispo.map(([cle, libelle]) => `<button type="button" role="tab" class="nav-espace-tab${cle === espaceActif ? ' active' : ''}" data-nav-espace="${cle}" data-espace="${cle}" aria-selected="${cle === espaceActif ? 'true' : 'false'}">${libelle}</button>`).join('') + '</div>';
     const duEspace = scrollable.filter(x => x.item.group === espaceActif);
-    const principaux = duEspace.filter(x => !CLES_RARES.includes(x.item.key));
-    const rares = duEspace.filter(x => CLES_RARES.includes(x.item.key));
+    const estRare = (x) => x.item.group === 'personnel' && CLES_RARES.includes(x.item.key);
+    const principaux = duEspace.filter(x => !estRare(x));
+    const rares = duEspace.filter(estRare);
     scrollableHtml = onglets + dashboard.map(x => renderItem(x.item, x.index)).join('') + principaux.map(x => renderItem(x.item, x.index)).join('') + plusHtml(rares) + reste.map(x => renderItem(x.item, x.index)).join('');
   } else {
     const principaux = scrollable.filter(x => !CLES_RARES.includes(x.item.key));
@@ -9096,8 +9111,8 @@ function renderDashboardShortcuts() {
       <h2>Accès rapides</h2>
       <div style="display: flex; flex-wrap: wrap; gap: 8px;">
         <button class="btn btn-primary" data-nav="employees">Gérer les salariés</button>
-        ${ifModule('conges', `<button class="btn btn-secondary" data-nav="absences" data-nav-params='{"absencesHubTab":"conges"}'>Gérer les congés</button>`)}
-        ${ifModule('planning', `<button class="btn btn-secondary" data-nav="absences" data-nav-params='{"absencesHubTab":"teletravail"}'>Gérer le télétravail</button>`)}
+        ${ifModule('conges', `<button class="btn btn-secondary" data-nav="absences" data-nav-params='{"absencesVue":"equipe","absencesHubTab":"conges"}'>Gérer les congés</button>`)}
+        ${ifModule('planning', `<button class="btn btn-secondary" data-nav="absences" data-nav-params='{"absencesVue":"equipe","absencesHubTab":"teletravail"}'>Gérer le télétravail</button>`)}
         ${ifModule('frais', `<button class="btn btn-secondary" data-nav="frais" data-nav-params='{"fraisVue":"equipe"}'>Gérer les notes de frais</button>`)}
         ${ifModule('tickets', `<button class="btn btn-secondary" data-nav="tickets" data-nav-params='{"ticketsRestaurantVue":"equipe"}'>Voir les tickets restaurant</button>`)}
       </div>
@@ -13449,6 +13464,18 @@ function renderDiffusionsDocumentsCard() {
 function renderMesDocuments() {
   const user = authRepository.getCurrentUser();
   const canManage = canManageDocumentsFor();
+  if (canManage && state.documentsVue === 'entreprise') {
+    return `
+    <div class="view-header view-header-row">
+      <div>
+        <h1>Diffusion de documents</h1>
+        <p class="view-subtitle">Envoyez un document à tous les salariés ou à un groupe, et suivez les accusés de lecture. Vos propres documents sont dans Mon espace &gt; Documents.</p>
+      </div>
+      <div class="detail-header-actions"><button class="btn btn-secondary" id="btn-diffuser-document">${icon(ICONS.folder, 13)} Diffuser un document</button></div>
+    </div>
+    ${renderDiffusionsDocumentsCard()}
+  `;
+  }
   let documents = documentRepository.getForEmployee(user.id);
 
   const term = normalizeForSearch(state.mesDocumentsSearch.trim());
@@ -13470,9 +13497,7 @@ function renderMesDocuments() {
         <h1>Documents</h1>
         <p class="view-subtitle">${documents.length} document${documents.length > 1 ? 's' : ''}</p>
       </div>
-      ${canManage ? `<div class="detail-header-actions"><button class="btn btn-secondary" id="btn-diffuser-document">${icon(ICONS.folder, 13)} Diffuser un document</button></div>` : ''}
     </div>
-    ${canManage ? renderDiffusionsDocumentsCard() : ''}
     <div class="toolbar card">
       <input type="text" id="mes-documents-search" class="input" placeholder="Rechercher un document..." value="${escapeHtml(state.mesDocumentsSearch)}">
     </div>
@@ -13490,7 +13515,7 @@ function renderMesDocuments() {
 }
 
 function bindMesDocumentsEvents() {
-  bindDocumentRowEvents('#mes-documents-list');
+  if (document.getElementById('mes-documents-list')) bindDocumentRowEvents('#mes-documents-list');
   const searchInput = document.getElementById('mes-documents-search');
   if (searchInput) searchInput.addEventListener('input', (e) => {
     state.mesDocumentsSearch = e.target.value;
@@ -13665,13 +13690,15 @@ function renderTicketRow(t, showAuthor) {
 
 function renderMesTickets() {
   const user = authRepository.getCurrentUser();
-  const tickets = supportTicketRepository.getVisibleTo(user);
   const canSeeAll = hasPermission(user, PERMISSIONS.GERER_TICKETS);
+  // Audit du 26/11/2026 : Aide et support de Mon espace = mes tickets seulement ; ceux de toute l'entreprise sont dans Entreprise.
+  const vueEntreprise = canSeeAll && state.ticketsAideVue === 'entreprise';
+  const tickets = vueEntreprise ? supportTicketRepository.getVisibleTo(user) : supportTicketRepository.getMine(user.id);
 
   return `
     <div class="view-header view-header-row">
       <div>
-        <h1>Aide et support</h1>
+        <h1>${vueEntreprise ? 'Tickets de l\'entreprise' : 'Aide et support'}</h1>
         <p class="view-subtitle">${tickets.length} ticket${tickets.length > 1 ? 's' : ''}</p>
       </div>
       <div class="detail-header-actions">
@@ -13680,7 +13707,7 @@ function renderMesTickets() {
     </div>
     <div class="card">
       <div id="tickets-list">
-        ${tickets.length === 0 ? '<p class="text-muted">Aucun ticket pour le moment.</p>' : tickets.map(t => renderTicketRow(t, canSeeAll)).join('')}
+        ${tickets.length === 0 ? '<p class="text-muted">Aucun ticket pour le moment.</p>' : tickets.map(t => renderTicketRow(t, vueEntreprise)).join('')}
       </div>
     </div>
   `;
@@ -14679,7 +14706,23 @@ function renderFormation() {
   const miennes = visibles.filter(f => f.employeeId === user.id);
   const autres = visibles.filter(f => f.employeeId !== user.id);
   const aTraiter = autres.filter(f => f.statut === 'demandee' && peutDeciderFormation(user, f, formationDansMonEquipe(user, f))).length;
-  const voitLEquipe = autres.length > 0 || hasPermission(user, PERMISSIONS.GERER_ENTRETIENS) || employeeRepository.getAll().some(e => isManagerOfEmployee(user.id, e.id));
+  const vueEquipe = state.formationVue === 'equipe' && ['manager', 'rh', 'proprietaire'].includes(user.role);
+  if (vueEquipe) {
+    return `
+    <div class="view-header view-header-row">
+      <div>
+        <h1>Formations de l'équipe</h1>
+        <p class="view-subtitle">Les demandes de formation des personnes de votre périmètre.${aTraiter ? ` ${aTraiter} demande${aTraiter > 1 ? 's' : ''} à traiter.` : ''} Vos propres demandes sont dans Mon espace &gt; Formation.</p>
+      </div>
+      <div class="detail-header-actions">
+        <button class="btn btn-primary" id="btn-formation-nouvelle">+ Saisir une demande</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Demandes de l'équipe</h2>
+      ${autres.length ? renderFormationTableau(autres, user, true) : '<p class="text-muted">Aucune demande de formation dans votre équipe.</p>'}
+    </div>`;
+  }
   return `
     <div class="view-header view-header-row">
       <div>
@@ -14694,11 +14737,6 @@ function renderFormation() {
       <h2>Mes demandes</h2>
       ${miennes.length ? renderFormationTableau(miennes, user, false) : '<p class="text-muted">Vous n\'avez encore fait aucune demande de formation.</p>'}
     </div>
-    ${voitLEquipe ? `
-      <div class="card">
-        <h2>Demandes de l'équipe</h2>
-        ${autres.length ? renderFormationTableau(autres, user, true) : '<p class="text-muted">Aucune demande de formation dans votre équipe.</p>'}
-      </div>` : ''}
   `;
 }
 
@@ -18242,10 +18280,10 @@ function renderAbsencesHub() {
   return `
     <div class="view-header view-header-row">
       <div>
-        <h1>Congés & absences</h1>
+        <h1>${absencesVueEquipeActive() ? 'Congés de l\'équipe' : 'Congés & absences'}</h1>
         <p class="view-subtitle">${TABS[tab].subtitle}</p>
       </div>
-      ${canValider ? `<div class="detail-header-actions"><button type="button" class="btn btn-secondary btn-sm" id="${TABS[tab].btnId}">Voir les demandes à valider</button></div>` : ''}
+      ${canValider && absencesVueEquipeActive() ? `<div class="detail-header-actions"><button type="button" class="btn btn-secondary btn-sm" id="${TABS[tab].btnId}">Voir les demandes à valider</button></div>` : ''}
     </div>
     <div class="tabs">
       ${Object.keys(TABS).map(key => `<button class="tab ${tab === key ? 'active' : ''}" data-absences-hub-tab="${key}">${TABS[key].label}</button>`).join('')}
@@ -18320,14 +18358,21 @@ function applyStateFilters(list, filters, fieldMap) {
     filters[filterKey] ? result.filter(item => item[itemKey] === filters[filterKey]) : result, list);
 }
 
+/** Audit du 26/11/2026 : vue de l'équipe réservée aux profils qui gèrent d'autres personnes ; dans Mon espace, uniquement mes demandes. */
+function absencesVueEquipeActive() {
+  const user = authRepository.getCurrentUser();
+  return Boolean(user) && state.absencesVue === 'equipe' && (user.role !== ROLES.SALARIE || hasPermission(user, PERMISSIONS.VALIDER_ABSENCE));
+}
+
 function getFilteredLeaveRequests(categorie = 'conge') {
   const filters = categorie === 'conge' ? state.congesFilters : state.autresAbsencesFilters;
   const searchKey = categorie === 'conge' ? 'congesSearch' : 'autresAbsencesSearch';
   const sortByKey = categorie === 'conge' ? 'congesSortBy' : 'autresAbsencesSortBy';
   const sortDirKey = categorie === 'conge' ? 'congesSortDir' : 'autresAbsencesSortDir';
+  const moi = authRepository.getCurrentUser();
   const list = leaveRepository.getAll().filter(r => {
     const type = leaveTypeRepository.getLeaveTypeById(r.typeId);
-    return type && type.categorie === categorie;
+    return type && type.categorie === categorie && (absencesVueEquipeActive() || (moi && r.employeeId === moi.id));
   });
   let filtered = applyStateFilters(scopeToVisibleEmployees(list), filters, [['employeeId', 'employeeId'], ['typeId', 'typeId'], ['statut', 'statut']]);
   // §retour Betty du 19/09/2026 (blocage 5.3, puis socle commun point 6) : matchesPeriodeFilter
@@ -18376,7 +18421,7 @@ function renderCongesDemandes(categorie = 'conge') {
   const sortByKey = categorie === 'conge' ? 'congesSortBy' : 'autresAbsencesSortBy';
   const sortDirKey = categorie === 'conge' ? 'congesSortDir' : 'autresAbsencesSortDir';
   const searchInputId = categorie === 'conge' ? 'conges-search' : 'autres-absences-search';
-  const employees = getScopedEmployeesForFilters();
+  const employees = absencesVueEquipeActive() ? getScopedEmployeesForFilters() : [authRepository.getCurrentUser()].filter(Boolean);
   const types = leaveTypeRepository.getLeaveTypes().filter(t => t.categorie === categorie);
   const requests = getFilteredLeaveRequests(categorie);
   const { pageItems, totalPages, page, pageStart } = paginate(requests, pageKey);
@@ -21213,9 +21258,8 @@ function renderCalendrier() {
       </div>
     </div>
 
-    ${hasWiderView ? renderMoiEquipeToggle('calendrierVue', 'entreprise', user.role === ROLES.MANAGER ? 'Calendrier équipe' : 'Calendrier entreprise') : ''}
 
-    ${hasWiderView && state.calendrierVue === 'personnel' ? renderCalendrierValidationsCard(user) : ''}
+    ${hasWiderView && state.calendrierVue !== 'personnel' ? renderCalendrierValidationsCard(user) : ''}
 
     ${!sharedData.vuePersonnelle ? renderAbsenceCalendarBoard(sharedData) : `
       <div class="card calendar-card">
@@ -27850,12 +27894,14 @@ function shiftPlanningMonth(delta) {
 // ---- Sous-vue : Demandes ----
 
 function getFilteredTeleworkRequests() {
-  return applyStateFilters(scopeToVisibleEmployees(teleworkRepository.getAll()), state.teletravailFilters,
+  const moi = authRepository.getCurrentUser();
+  const base = absencesVueEquipeActive() ? scopeToVisibleEmployees(teleworkRepository.getAll()) : teleworkRepository.getAll().filter(r => moi && r.employeeId === moi.id);
+  return applyStateFilters(base, state.teletravailFilters,
     [['employeeId', 'employeeId'], ['statut', 'statut']]);
 }
 
 function renderTeletravailDemandes() {
-  const employees = getScopedEmployeesForFilters();
+  const employees = absencesVueEquipeActive() ? getScopedEmployeesForFilters() : [authRepository.getCurrentUser()].filter(Boolean);
   const requests = getFilteredTeleworkRequests();
   const { pageItems, totalPages, page, pageStart } = paginate(requests, 'teletravailPage');
   // §amélioration du 09/09/2026 : même distinction que Congés (voir renderCongesDemandes) — "aucune
@@ -28638,7 +28684,38 @@ function joursDuMoisPointeuse(user, year, month) {
   return historique.reverse(); // le plus récent en premier, comme l'ancien historique 7 jours
 }
 
+/** Audit du 26/11/2026 : vue de l'équipe réservée aux profils qui gèrent d'autres personnes. */
+function pointeuseVueEquipeActive() {
+  const user = authRepository.getCurrentUser();
+  return Boolean(user) && state.pointeuseVue === 'equipe' && ['manager', 'rh', 'proprietaire'].includes(user.role);
+}
+
+/** Pointages de l'équipe : QR de pointage des établissements, statut du jour de chaque salarié et écarts. Rien de personnel ici. */
+function renderPointeuseEquipeVue() {
+  const user = authRepository.getCurrentUser();
+  const equipe = renderPointeuseEquipe();
+  return `
+    <div class="view-header">
+      <h1>Pointages de l'équipe</h1>
+      <p class="view-subtitle">Qui a pointé aujourd'hui, les écarts des derniers jours et le QR de pointage à afficher sur le lieu de travail. Vos propres pointages sont dans Mon espace &gt; Pointeuse.</p>
+    </div>
+    ${['manager', 'proprietaire'].includes(user.role) ? `
+      <div class="card" style="margin-top: 16px;">
+        <h2>QR de pointage</h2>
+        <p class="text-muted" style="margin: 0 0 12px;">À afficher en direct sur un écran à l'accueil (jamais imprimé, voir la fenêtre du QR).</p>
+        <div class="badge-row" style="gap: 10px;">
+          ${etablissementRepository.getAll().map(etab => `
+            <button type="button" class="btn btn-secondary btn-sm" data-pointage-qr-etablissement="${etab.id}">${icon(ICONS.scanFrame, 13)} ${escapeHtml(etab.nom)}</button>
+          `).join('')}
+        </div>
+      </div>
+    ` : ''}
+    ${equipe || '<div class="card" style="margin-top: 16px;"><p class="text-muted">Aucun salarié à suivre dans votre périmètre.</p></div>'}
+  `;
+}
+
 function renderPointeuse() {
+  if (pointeuseVueEquipeActive()) return renderPointeuseEquipeVue();
   const user = authRepository.getCurrentUser();
   const today = toISODate(new Date());
   const todaysPointages = pointageRepository.getForEmployeeOnDate(user.id, today);
@@ -28664,19 +28741,6 @@ function renderPointeuse() {
       <button type="button" class="btn btn-primary" id="btn-open-scan-pointage">${icon(ICONS.scanFrame, 16)} Scanner le QR</button>
     </div>
 
-    ${['manager', 'proprietaire'].includes(user.role) ? `
-      <div class="card" style="margin-top: 16px;">
-        <h2>QR de pointage</h2>
-        <p class="text-muted" style="margin: 0 0 12px;">À afficher en direct sur un écran à l'accueil (jamais imprimé, voir la fenêtre du QR), jusqu'ici accessible uniquement depuis Paramètres &gt; Établissements (RH/Propriétaire).</p>
-        <div class="badge-row" style="gap: 10px;">
-          ${etablissementRepository.getAll().map(etab => `
-            <button type="button" class="btn btn-secondary btn-sm" data-pointage-qr-etablissement="${etab.id}">${icon(ICONS.scanFrame, 13)} ${escapeHtml(etab.nom)}</button>
-          `).join('')}
-        </div>
-      </div>
-    ` : ''}
-
-    ${renderPointeuseEquipe()}
 
     <div class="card" style="margin-top: 16px;">
       <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;">
@@ -28762,10 +28826,11 @@ function shiftPointeuseHistoriqueMonth(delta) {
 }
 
 function bindPointeuseEvents() {
-  document.getElementById('btn-open-scan-pointage').addEventListener('click', openPointageScanModal);
-  document.getElementById('btn-pointeuse-historique-prev').addEventListener('click', () => shiftPointeuseHistoriqueMonth(-1));
-  document.getElementById('btn-pointeuse-historique-next').addEventListener('click', () => shiftPointeuseHistoriqueMonth(1));
-  document.getElementById('btn-pointeuse-historique-today').addEventListener('click', () => {
+  const sur = (id, evenement, fonction) => { const el = document.getElementById(id); if (el) el.addEventListener(evenement, fonction); };
+  sur('btn-open-scan-pointage', 'click', openPointageScanModal);
+  sur('btn-pointeuse-historique-prev', 'click', () => shiftPointeuseHistoriqueMonth(-1));
+  sur('btn-pointeuse-historique-next', 'click', () => shiftPointeuseHistoriqueMonth(1));
+  sur('btn-pointeuse-historique-today', 'click', () => {
     const now = new Date();
     state.pointeuseHistoriqueYear = now.getFullYear();
     state.pointeuseHistoriqueMonth = now.getMonth();

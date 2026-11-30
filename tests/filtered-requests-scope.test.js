@@ -16,6 +16,7 @@ function push(DB, key, row) {
 
 async function run() {
   const { sandbox, DB, state, getFilteredLeaveRequests, getFilteredTeleworkRequests, getFilteredExpenses } = loadAppJs();
+  state.absencesVue = 'equipe'; // vue de l'équipe (Mon espace > Congés & absences est strictement personnel depuis le 30/11/2026)
   sandbox.window.SupabaseSync = new Proxy({}, { get: () => async () => ({ success: true }) });
   DB.init();
 

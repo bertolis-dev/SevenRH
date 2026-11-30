@@ -126,6 +126,7 @@ async function runShiftPointeuseHistoriqueMoisJamaisAuDelaDuMoisEnCours() {
 
 async function runFiltrePeriodeCongesChevaucheLaPlage() {
   const { DB, sandbox, employeeRepository, leaveTypeRepository, leaveRepository, getFilteredLeaveRequests, state } = loadAppJs();
+  state.absencesVue = 'equipe'; // vue de l'équipe (Mon espace > Congés & absences est strictement personnel depuis le 30/11/2026)
   sandbox.window.SupabaseSync = new Proxy({}, { get: () => async () => ({ success: true }) });
   DB.init();
   const rh = DB.getEmployees().find(e => e.role === 'rh');
@@ -154,6 +155,7 @@ async function runFiltrePeriodeCongesChevaucheLaPlage() {
 
 async function runFiltrePeriodeCongesAbsentSansValeurChoisie() {
   const { DB, sandbox, getFilteredLeaveRequests, state } = loadAppJs();
+  state.absencesVue = 'equipe'; // vue de l'équipe (Mon espace > Congés & absences est strictement personnel depuis le 30/11/2026)
   sandbox.window.SupabaseSync = new Proxy({}, { get: () => async () => ({ success: true }) });
   DB.init();
   const rh = DB.getEmployees().find(e => e.role === 'rh');
@@ -167,7 +169,8 @@ async function runFiltrePeriodeCongesAbsentSansValeurChoisie() {
 }
 
 async function runChampPeriodeVisibleDansLeToolbarConges() {
-  const { DB, sandbox, renderCongesDemandes } = loadAppJs();
+  const { DB, sandbox, renderCongesDemandes, state } = loadAppJs();
+  state.absencesVue = 'equipe'; // vue de l'équipe (Mon espace > Congés & absences est strictement personnel depuis le 30/11/2026)
   sandbox.window.SupabaseSync = new Proxy({}, { get: () => async () => ({ success: true }) });
   DB.init();
   const rh = DB.getEmployees().find(e => e.role === 'rh');

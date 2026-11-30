@@ -39,7 +39,8 @@ async function runExcelXmlCellAligneLesNombresADroite() {
 }
 
 async function runExportCongesNombresEtDatesCorrects() {
-  const { DB, sandbox, employeeRepository, leaveTypeRepository, exportLeaveRequestsCSV, getCapturedXml } = setupAvecCapture();
+  const { DB, sandbox, employeeRepository, leaveTypeRepository, exportLeaveRequestsCSV, getCapturedXml, state } = setupAvecCapture();
+  state.absencesVue = 'equipe'; // vue de l'équipe (Mon espace > Congés & absences est strictement personnel depuis le 30/11/2026)
   const employee = employeeRepository.getAll().find(e => !e.archive);
   const type = leaveTypeRepository.getLeaveTypes().find(t => t.categorie === 'conge' && t.nom === 'Congés payés');
   const now = new Date().toISOString();
