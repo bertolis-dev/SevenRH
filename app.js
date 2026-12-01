@@ -2754,13 +2754,14 @@ function openAboutModal() {
 /** Numéro de la version de l'application, affiché dans le menu du compte, le guide et les Nouveautés. À changer À CHAQUE mise en ligne,
  * en même temps que le ?v= d'index.html et la première entrée de CHANGELOG_ENTRIES : le test version-application-26-10 vérifie qu'ils
  * restent alignés. */
-const APP_VERSION = '2026.11.30.4';
+const APP_VERSION = '2026.12.01.1';
 
 const CHANGELOG_ENTRIES = [
   {
     date: 'Novembre 2026',
     version: APP_VERSION,
     items: [
+      "Corrections de navigation : un lien qui ne précise pas la vue ouvre toujours votre vue personnelle (la vue de l'équipe ouverte plus tôt ne reste plus active par erreur) ; les aides destinées aux validateurs ouvrent la vue de l'équipe ; après l'enregistrement d'une demande, d'un télétravail ou d'une note de frais pour une autre personne, la liste de l'équipe s'ouvre et montre la demande ; le retour d'un ticket revient à la bonne liste.",
       "Mon espace strictement personnel : Pointeuse, Formation, Documents, Aide et support et Congés & absences ne montrent plus que vos propres éléments, quel que soit votre profil. Les versions collectives ont leur entrée : « Pointages de l'équipe », « Formations de l'équipe » et « Congés de l'équipe » (le bouton « à valider » y est) dans Équipe, « Diffusion de documents » et « Tickets de l'entreprise » dans Entreprise. La bascule Moi/Équipe du calendrier disparaît (une entrée par vue) et « Vos validations » est dans le calendrier de l'équipe.",
       "Menu en trois espaces : des onglets en haut du menu de gauche (Mon espace, Équipe, Entreprise) ; seul le menu de l'espace choisi s'affiche, et il suit l'écran ouvert. Paramètres et Aide et support restent en bas. Le planning de l'équipe est dans Équipe (Mon espace garde « Mon planning »), la boîte à idées et le registre du personnel sont dans Entreprise.",
       "Valeurs légales : une carte « Valeurs légales » (Paramètres > Congés et absences) liste chaque valeur codée dans Nexus (SMIC, plafond des IJ, entretiens, seuils d'effectif, carences...) avec sa source, sa date d'effet, sa dernière vérification et son statut (« valeur par défaut non validée » ou « validée par ... le ... »). Une alerte apparaît sur le tableau de bord quand une vérification a plus de 12 mois (délai réglable) ou n'a jamais eu lieu.",
@@ -5723,14 +5724,14 @@ const GUIDE_THEMES = [
         r: gP(`Dans l'onglet <strong>Absences</strong>, créez une demande avec le type maladie. Le formulaire demande le <strong>type d'arrêt</strong> : maladie ordinaire, accident du travail, accident de trajet ou maladie professionnelle. Joignez l'arrêt de travail dans « Pièce justificative » : il est obligatoire pour les types qui l'exigent.`) + gP(`Si l'arrêt a déjà commencé, prévenez tout de suite votre manager ou vos RH : seuls eux peuvent saisir une période déjà commencée.`) },
       { id: 'c-prolonger', q: 'Comment prolonger un arrêt maladie ?', pour: GUIDE_GESTION, mots: 'prolongation arrêt maladie allonger date de fin',
         r: gP(`Sur la ligne de l'arrêt, utilisez <strong>Prolonger</strong> : indiquez la nouvelle date de fin et, si vous l'avez, joignez le nouveau justificatif (facultatif). La prolongation est tracée dans l'historique.`) },
-      { id: 'c-valider', q: 'Comment valider ou refuser une demande ?', pour: GUIDE_EQUIPE, vue: 'absences', mots: 'approuver accepter refuser valider en masse équipe à valider notification motif sélection',
+      { id: 'c-valider', q: 'Comment valider ou refuser une demande ?', pour: GUIDE_EQUIPE, vue: 'absences', params: { absencesVue: 'equipe' }, mots: 'approuver accepter refuser valider en masse équipe à valider notification motif sélection',
         r: gEtapes(
           `Cliquez sur la notification, ou ouvrez <strong>Congés à valider</strong> (menu Équipe).`,
           `Sur la ligne, choisissez <strong>Valider</strong> ou <strong>Refuser</strong> (le refus demande un motif, que le salarié verra).`
         ) + gP(`<strong>Plusieurs d'un coup :</strong> cochez les lignes en attente puis cliquez sur <strong>Valider la sélection</strong>. Seules les demandes que vous avez le droit de valider peuvent être cochées. Selon le circuit réglé par votre entreprise, une demande peut passer par plusieurs personnes (manager, puis RH).`) },
       { id: 'c-regulariser', q: 'Comment corriger une demande déjà validée ?', pour: GUIDE_EQUIPE, mots: 'régulariser modifier corriger changer dates type après validation erreur',
         r: gP(`Utilisez <strong>Régulariser</strong> sur la ligne plutôt que d'annuler puis de recréer : vous pouvez changer le type, les dates ou la demi-journée, et vous indiquez le <strong>motif de la régularisation</strong>. L'historique conserve l'ancienne version, la nouvelle et le motif.`) },
-      { id: 'c-supprimer', q: 'Comment supprimer une demande de congé ou de RTT ?', pour: GUIDE_GESTION, vue: 'absences', mots: 'supprimer effacer retirer enlever demande congé rtt erreur import doublon changer les dates annuler définitivement',
+      { id: 'c-supprimer', q: 'Comment supprimer une demande de congé ou de RTT ?', pour: GUIDE_GESTION, vue: 'absences', params: { absencesVue: 'equipe' }, mots: 'supprimer effacer retirer enlever demande congé rtt erreur import doublon changer les dates annuler définitivement',
         r: gEtapes(
           `Ouvrez <strong>Congés &amp; absences</strong> et repérez la demande dans la liste (filtrez par salarié, type ou mois si besoin).`,
           `Cliquez sur <strong>Supprimer</strong> à droite de la ligne, puis confirmez avec <strong>Supprimer définitivement</strong>.`
@@ -5739,7 +5740,7 @@ const GUIDE_THEMES = [
           `<strong>Annuler</strong> : la demande reste visible avec le statut « Annulé » et les jours sont recrédités, ce qui garde une trace ;`,
           `<strong>Régulariser</strong> : pour changer le type ou les dates d'une demande validée, avec un motif conservé dans l'historique.`
         ) + gP(`La RH et le propriétaire peuvent supprimer et modifier leurs propres demandes de congé et de RTT. Les autres rôles ne le peuvent pas pour leur propre demande, sauf si le propriétaire a activé le mode mise en service. Un manager n'a pas ce bouton pour sa propre demande : il peut annuler ou régulariser les demandes de son équipe.`) },
-      { id: 'c-modifier-dates', q: 'Quelqu\'un veut changer les dates de son congé ou de son RTT : que faire ?', pour: GUIDE_EQUIPE, vue: 'absences', mots: 'modifier changer décaler déplacer dates congé rtt déjà validé nouvelle date corriger',
+      { id: 'c-modifier-dates', q: 'Quelqu\'un veut changer les dates de son congé ou de son RTT : que faire ?', pour: GUIDE_EQUIPE, vue: 'absences', params: { absencesVue: 'equipe' }, mots: 'modifier changer décaler déplacer dates congé rtt déjà validé nouvelle date corriger',
         r: gP(`Pour une demande <strong>déjà validée</strong>, ouvrez sa ligne et utilisez <strong>Régulariser</strong> : vous changez le type, les dates ou la demi-journée, avec un motif. L'ancienne version reste dans l'historique et le compteur se recalcule. Si le salarié préfère tout recommencer, <strong>Annuler</strong> puis une nouvelle demande fonctionne aussi. Pour une demande encore <strong>en attente</strong>, le salarié peut l'annuler lui-même tant qu'aucune étape de validation n'a eu lieu.`) },
       { id: 'c-delegation', q: 'Comment déléguer mes validations pendant mes absences ?', pour: GUIDE_EQUIPE, vue: 'parametres', params: { parametresTab: 'mon-compte' }, vueLabel: 'Mon compte', mots: 'délégation remplaçant suppléant vacances validation absent remplacer',
         r: gEtapes(
@@ -5763,7 +5764,7 @@ const GUIDE_THEMES = [
         ) + gP(`Comme un congé, la demande est « En attente » jusqu'à la décision. Vous pouvez la corriger ou l'annuler depuis la liste tant qu'elle n'est pas traitée.`) },
       { id: 't-quota', q: 'Pourquoi ma demande de télétravail est-elle refusée ou bloquée ?', mots: 'quota semaine limite nombre de jours maximum télétravail refus règle',
         r: gFig.semaineTeletravail() + gP(`Le quota se calcule <strong>par semaine</strong> (du lundi au dimanche) en additionnant toutes les demandes validées ou en attente de cette semaine, pas seulement celle que vous saisissez. Si le total dépasse le quota fixé par votre entreprise, le message indique la règle en cause. Les RH règlent le quota dans Paramètres, onglet « Planning et télétravail ».`) },
-      { id: 't-valider', q: 'Comment valider les demandes de télétravail de mon équipe ?', pour: GUIDE_EQUIPE, vue: 'absences', mots: 'télétravail valider équipe approuver refuser',
+      { id: 't-valider', q: 'Comment valider les demandes de télétravail de mon équipe ?', pour: GUIDE_EQUIPE, vue: 'absences', params: { absencesVue: 'equipe' }, mots: 'télétravail valider équipe approuver refuser',
         r: gP(`Dans l'onglet <strong>Télétravail</strong>, utilisez le bouton « Voir les demandes à valider », puis Valider ou Refuser sur chaque ligne, comme pour les congés.`) }
     ]
   },
@@ -5785,7 +5786,7 @@ const GUIDE_THEMES = [
         r: gFig.noteDeFrais() + gP(`La liste affiche le statut de chaque note : <strong>En attente</strong> (soumise), <strong>Remboursé</strong> (validée par le circuit ; la date de paiement s'ajoute quand la comptabilité enregistre le remboursement), <strong>Refusé</strong> ou <strong>Annulé</strong>. Les filtres permettent de les trier par statut ou par période, et les totaux par statut s'affichent en haut.`) },
       { id: 'f-modifier', q: 'Puis-je corriger une note déjà envoyée ?', mots: 'modifier corriger changer erreur montant note envoyée',
         r: gP(`Ouvrez la note depuis la liste : si elle est encore modifiable, vous pouvez corriger ses informations. Si elle a déjà été traitée, demandez à la personne qui la valide de la refuser, puis recréez-la correctement.`) },
-      { id: 'f-valider', q: 'Comment valider une note de frais ?', pour: ['manager', 'rh', 'comptabilite', 'proprietaire'], vue: 'frais', mots: 'valider approuver contrôler note frais équipe refuser en masse',
+      { id: 'f-valider', q: 'Comment valider une note de frais ?', pour: ['manager', 'rh', 'comptabilite', 'proprietaire'], vue: 'frais', params: { fraisVue: 'equipe' }, mots: 'valider approuver contrôler note frais équipe refuser en masse',
         r: gP(`Ouvrez <strong>Notes de frais</strong> et utilisez « Voir les demandes à valider ». Contrôlez le montant et le justificatif, puis validez ou refusez avec un motif. Le circuit de validation (manager, contrôle, comptabilité...) est réglé dans Paramètres, onglet « Notes de frais ».`) },
       { id: 'f-rembourser', q: 'Comment marquer une note comme remboursée ?', pour: ['comptabilite', 'proprietaire'], mots: 'rembourser payer payé paiement virement date de paiement étape finale',
         r: gP(`C'est l'étape finale du circuit : une note validée (statut « Remboursé ») attend son paiement. Une fois le virement fait, ouvrez la note et enregistrez le paiement pour y inscrire la date. Cette action demande le droit « Marquer une note de frais remboursée ».`) },
@@ -5808,7 +5809,7 @@ const GUIDE_THEMES = [
         r: gP(`Le formulaire calcule le <strong>délai de prévenance</strong> à respecter d'après la durée de la formation et vous signale s'il n'est pas tenu. Il ne bloque jamais l'envoi de la demande. Renseignez les dates dès que vous les connaissez : le calcul part d'elles.`) },
       { id: 'e-lettres', q: 'Où trouver les lettres de la demande de formation ?', module: 'entretiens', mots: 'lettre courrier imprimer autorisation absence réponse demande document modèle',
         r: gP(`Dans l'écran Formation, le bouton <strong>Lettres</strong> prépare les courriers à imprimer : la demande de formation, l'autorisation d'absence pour une formation CPF pendant le temps de travail, et la réponse à la demande.`) },
-      { id: 'e-decider', q: 'Comment accepter ou refuser une demande de formation ?', module: 'entretiens', pour: GUIDE_EQUIPE, vue: 'formation', mots: 'décision accepter refuser formation manager rh motif demandes de l\'équipe réalisée',
+      { id: 'e-decider', q: 'Comment accepter ou refuser une demande de formation ?', module: 'entretiens', pour: GUIDE_EQUIPE, vue: 'formation', params: { formationVue: 'equipe' }, mots: 'décision accepter refuser formation manager rh motif demandes de l\'équipe réalisée',
         r: gP(`Dans <strong>Formation</strong>, la rubrique « Demandes de l'équipe » liste les demandes à traiter. Ouvrez-en une et acceptez ou refusez (le refus demande un motif), puis marquez la formation comme réalisée une fois suivie. Une demande est toujours décidée par une autre personne que son auteur : vous ne pouvez pas accepter la vôtre.`) },
       { id: 'e-mes-entretiens', q: 'Comment préparer mon entretien ?', module: 'entretiens', vue: 'mes-entretiens', mots: 'entretien annuel professionnel auto-évaluation préparer manager bilan trame',
         r: gP(`Ouvrez <strong>Mes entretiens</strong> : vous voyez la date prévue. Avant l'entretien, remplissez votre <strong>auto-évaluation</strong> (les questions de la trame de l'entreprise s'affichent en haut s'il y en a une). Après l'entretien, vous consultez le retour de votre manager. L'auto-évaluation se verrouille une fois l'entretien clôturé par les RH.`) },
@@ -5839,7 +5840,7 @@ const GUIDE_THEMES = [
           `Ouvrez la fiche du salarié (menu Équipe, <strong>Salariés</strong>), onglet <strong>Documents</strong>.`,
           `Cliquez sur <strong>+ Ajouter un document</strong>, choisissez le fichier et son type.`
         ) + gP(`Le salarié le retrouve dans son écran Documents.`) },
-      { id: 'd-diffuser', q: 'Comment diffuser un document à tout un service ?', module: 'rh', pour: GUIDE_GESTION, vue: 'mes-documents', mots: 'diffuser diffusion document tous établissement service catégorie règlement note lu',
+      { id: 'd-diffuser', q: 'Comment diffuser un document à tout un service ?', module: 'rh', pour: GUIDE_GESTION, vue: 'mes-documents', params: { documentsVue: 'entreprise' }, mots: 'diffuser diffusion document tous établissement service catégorie règlement note lu',
         r: gP(`Dans <strong>Documents</strong>, utilisez la diffusion : choisissez le document puis le périmètre (établissement, service ou catégorie de salariés). Il est déposé chez tous en une seule fois, et vous suivez qui l'a lu.`) }
     ]
   },
@@ -5893,7 +5894,7 @@ const GUIDE_THEMES = [
         r: gP(`Dans <strong>Planning</strong>, vues Semaine ou Mois, faites glisser la case d'un congé ou d'un télétravail <strong>déjà validé</strong> vers un autre jour du même salarié : toute la période se déplace. Les mêmes règles qu'à la création s'appliquent (chevauchement, quota de télétravail, période du contrat), et le message indique la règle en cause en cas de refus. Les vues Année et Horaires donnent le total par mois et les heures réelles.`) },
       { id: 'q-compteurs', q: 'Où voir les soldes de congés de toute mon équipe ?', module: 'conges', vue: 'tableau-compteurs', mots: 'soldes compteurs tableau équipe congés rtt disponible acquisition export',
         r: gP(`Le <strong>Tableau des compteurs</strong> affiche le solde de chaque salarié type par type. Un type pas encore activé reste affiché, grisé. Filtrez par service avant de comparer ou d'exporter pour une grande équipe.`) },
-      { id: 'q-pointeuse', q: 'Comment suivre les pointages de mon équipe ?', module: 'pointage', vue: 'pointeuse', mots: 'pointeuse pointage horaires arrivée départ qr équipe retard oubli régulariser',
+      { id: 'q-pointeuse', q: 'Comment suivre les pointages de mon équipe ?', module: 'pointage', vue: 'pointeuse', params: { pointeuseVue: 'equipe' }, mots: 'pointeuse pointage horaires arrivée départ qr équipe retard oubli régulariser',
         r: gP(`Dans <strong>Pointeuse</strong>, la vue équipe montre les pointages, repère les écarts et permet de <strong>régulariser</strong> un oubli. Vous pouvez aussi afficher le QR code de chaque établissement, que les salariés scannent sur le lieu de travail.`) },
       { id: 'q-organigramme', q: 'Comment lire ou corriger l\'organigramme ?', module: 'rh', vue: 'organigramme', mots: 'organigramme hiérarchie manager rattachement arbre qui dépend de qui',
         r: gP(`L'arbre suit strictement le champ « Manager(s) » de chaque fiche. Pour déplacer quelqu'un, corrigez ce champ sur sa fiche : l'organigramme se met à jour tout seul. Vous pouvez replier les branches, filtrer et imprimer.`) }
@@ -8209,8 +8210,13 @@ function bindNotifItemEvents() {
   });
 }
 
+/** Écran -> réglage de vue (personnelle ou collective). Un lien qui n'en précise pas ouvre la vue personnelle : sans cela, la vue de l'équipe ouverte lors d'une visite précédente restait active. */
+const REGLAGE_VUE_PAR_ECRAN = { absences: 'absencesVue', frais: 'fraisVue', pointeuse: 'pointeuseVue', formation: 'formationVue', 'mes-documents': 'documentsVue', 'mes-tickets': 'ticketsAideVue' };
+
 function navigateTo(view, params = {}) {
   espaceMenuApercu = null;
+  const reglageVue = REGLAGE_VUE_PAR_ECRAN[view];
+  if (reglageVue && !(reglageVue in params)) params = { ...params, [reglageVue]: 'personnel' };
   // Les Paramètres s'ouvrent sur toute la page (sans le menu de gauche) : on retient l'écran d'où l'on vient pour le bouton « Retour à l'application ».
   if (view !== 'parametres' && view !== 'abonnement') state.derniereVueHorsParametres = { view, params: { ...params } };
   const user = authRepository.getCurrentUser();
@@ -13854,7 +13860,7 @@ function renderTicketDetail(id) {
 
 function bindTicketDetailEvents() {
   const backBtn = document.getElementById('btn-back-to-tickets');
-  if (backBtn) backBtn.addEventListener('click', () => navigateTo('mes-tickets'));
+  if (backBtn) backBtn.addEventListener('click', () => navigateTo('mes-tickets', { ticketsAideVue: state.ticketsAideVue }));
   if (!supportTicketRepository.getById(state.currentTicketId)) return;
 
   const changeStatut = async (statut) => {
@@ -20040,8 +20046,11 @@ async function submitLeaveRequestForm(evt) {
   if (state._leaveRequestReturnToCalendar) {
     state._leaveRequestReturnToCalendar = false;
     navigateTo('calendrier');
-  } else if (type.categorie === 'conge') navigateTo('absences', { absencesHubTab: 'conges', congesTab: 'demandes' });
-  else navigateTo('absences', { absencesHubTab: 'autres', congesTab: 'demandes' });
+  } else {
+    // Après l'enregistrement, la liste doit montrer la demande : la mienne dans Mon espace, celle d'une autre personne dans la vue de l'équipe.
+    const vue = createdRequest.employeeId === (authRepository.getCurrentUser() || {}).id ? 'personnel' : 'equipe';
+    navigateTo('absences', { absencesVue: vue, absencesHubTab: type.categorie === 'conge' ? 'conges' : 'autres', congesTab: 'demandes' });
+  }
 }
 
 // ---- Sous-vue : Types de congés ----
@@ -28380,7 +28389,7 @@ async function submitTeleworkRequestForm(evt) {
     showToast('Demande de télétravail modifiée.');
     state.editingTeleworkRequestId = null;
     closeModal();
-    navigateTo('absences', { absencesHubTab: 'teletravail', teletravailTab: 'demandes' });
+    navigateTo('absences', { absencesVue: employeeId === (authRepository.getCurrentUser() || {}).id ? 'personnel' : 'equipe', absencesHubTab: 'teletravail', teletravailTab: 'demandes' });
     return;
   }
 
@@ -28398,7 +28407,7 @@ async function submitTeleworkRequestForm(evt) {
     state._leaveRequestReturnToCalendar = false;
     navigateTo('calendrier');
   } else {
-    navigateTo('absences', { absencesHubTab: 'teletravail', teletravailTab: 'demandes' });
+    navigateTo('absences', { absencesVue: employeeId === (authRepository.getCurrentUser() || {}).id ? 'personnel' : 'equipe', absencesHubTab: 'teletravail', teletravailTab: 'demandes' });
   }
 }
 
@@ -30472,7 +30481,7 @@ async function finalizeExpenseSubmit(data, submitBtn, editingExpenseId, justific
     showToast('Note de frais modifiée.');
     state.editingExpenseId = null;
     closeModal();
-    navigateTo('frais');
+    navigateTo('frais', { fraisVue: data.employeeId === (authRepository.getCurrentUser() || {}).id ? 'personnel' : 'equipe' });
     return;
   }
 
@@ -30491,7 +30500,7 @@ async function finalizeExpenseSubmit(data, submitBtn, editingExpenseId, justific
     showToast('Aucun validateur direct n\'a été trouvé pour cette demande : un RH ou un membre de la Direction devra la valider manuellement.', 'error');
   }
   closeModal();
-  navigateTo('frais');
+  navigateTo('frais', { fraisVue: createdExpense.employeeId === (authRepository.getCurrentUser() || {}).id ? 'personnel' : 'equipe' });
 }
 
 // ---- Modale : Détail / impression d'une note de frais ----
