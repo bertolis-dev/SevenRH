@@ -834,7 +834,7 @@ const NAV_ITEMS = [
   // (upload + liste + conversion en salarié) — le recrutement/ATS complet reste par ailleurs hors
   // scope de Nexus RH. Rattaché au module "rh" (pas de nouvelle ligne tarifaire) : qui paie déjà
   // pour la gestion des salariés a accès à l'embauche, cohérent avec creerSalarie.
-  { key: 'embauche', label: 'Embauche', roles: ['rh', 'proprietaire'], permissions: [PERMISSIONS.CREER_SALARIE], group: 'administration', module: 'embauche' },
+  { key: 'embauche', label: 'Embauche', icon: ICONS.personPlus, roles: ['rh', 'proprietaire'], permissions: [PERMISSIONS.CREER_SALARIE], group: 'administration', module: 'embauche' },
 
   // §retour du 21/08/2026 : retirées de la barre latérale (mobile ET desktop) — restent accessibles
   // uniquement via le menu utilisateur en haut à droite (renderUserMenuPanel), qui les propose déjà
@@ -2754,13 +2754,14 @@ function openAboutModal() {
 /** Numéro de la version de l'application, affiché dans le menu du compte, le guide et les Nouveautés. À changer À CHAQUE mise en ligne,
  * en même temps que le ?v= d'index.html et la première entrée de CHANGELOG_ENTRIES : le test version-application-26-10 vérifie qu'ils
  * restent alignés. */
-const APP_VERSION = '2026.12.02.1';
+const APP_VERSION = '2026.12.02.2';
 
 const CHANGELOG_ENTRIES = [
   {
     date: 'Novembre 2026',
     version: APP_VERSION,
     items: [
+      "Correction : l'entrée « Embauche » du menu Entreprise affichait « undefined » à la place de son icône, et le rappel d'une demande en attente depuis plusieurs jours n'avait pas d'icône. Un test vérifie maintenant que chaque entrée de menu et chaque icône utilisée existent.",
       "Menu : les trois espaces (Mon espace, Équipe, Entreprise) sont des pastilles avec icône dans la barre du haut, à côté du logo, comme dans Hadaly ; le menu de gauche porte le titre de l'espace et ses entrées, Paramètres et le numéro de version restent en bas. L'espace Équipe est rangé dans l'ordre : ce qui est à valider, le suivi, puis les fiches. Sur téléphone, les espaces restent en tête du menu déroulant.",
       "Corrections de navigation : un lien qui ne précise pas la vue ouvre toujours votre vue personnelle (la vue de l'équipe ouverte plus tôt ne reste plus active par erreur) ; les aides destinées aux validateurs ouvrent la vue de l'équipe ; après l'enregistrement d'une demande, d'un télétravail ou d'une note de frais pour une autre personne, la liste de l'équipe s'ouvre et montre la demande ; le retour d'un ticket revient à la bonne liste.",
       "Mon espace strictement personnel : Pointeuse, Formation, Documents, Aide et support et Congés & absences ne montrent plus que vos propres éléments, quel que soit votre profil. Les versions collectives ont leur entrée : « Pointages de l'équipe », « Formations de l'équipe » et « Congés de l'équipe » (le bouton « à valider » y est) dans Équipe, « Diffusion de documents » et « Tickets de l'entreprise » dans Entreprise. La bascule Moi/Équipe du calendrier disparaît (une entrée par vue) et « Vos validations » est dans le calendrier de l'équipe.",
@@ -7816,7 +7817,7 @@ async function pushRelanceNotificationsForRequest(candidates, request, domain, n
   const overrideIds = (request.workflowValidatorOverrides || {})[String(request.etapeIndex)];
   const validatorIds = await resolveValidatorEmployeeIdsForStep(request.employeeId, role, overrideIds);
 
-  candidates.push(makeNotification(`relance-${request.id}`, ICONS.clock, 'Demande en attente depuis plusieurs jours',
+  candidates.push(makeNotification(`relance-${request.id}`, ICONS.hourglass, 'Demande en attente depuis plusieurs jours',
     `${nomCompletAffiche(employee)} · ${typeLabel} · en attente depuis ${joursEnAttente} jours`, nav, navParams, request.employeeId));
   if (!notificationRepository.getNotifications().some(n => n.sourceKey === `relance-${request.id}`)) {
     window.SupabaseSync.notifyRequestEmail(request.id, domain, 'relance').catch(() => {});
