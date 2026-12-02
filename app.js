@@ -346,6 +346,10 @@ function getThemePreference() {
 
 /** Palettes proposées pour chaque espace : une couleur forte, dont on tire un ton moyen et un ton très clair. */
 const PALETTES_COULEURS = [
+  // Couleurs de la marque (02/12/2026) : bleu foncé et doré, proposées en premier et utilisées par défaut.
+  { key: 'marine', nom: 'Bleu foncé', fort: '#17284d' },
+  { key: 'marine-moyen', nom: 'Bleu marine', fort: '#24406e' },
+  { key: 'dore', nom: 'Doré', fort: '#a9791f' },
   { key: 'bleu-canard', nom: 'Bleu canard', fort: '#176775' },
   { key: 'bleu', nom: 'Bleu', fort: '#245090' },
   { key: 'bleu-nuit', nom: 'Bleu nuit', fort: '#2a3a69' },
@@ -382,15 +386,20 @@ function melangerHex(hex, autre, ratio) {
   return '#' + canal(0) + canal(1) + canal(2);
 }
 
+/** Anciennes palettes par défaut des espaces (avant le passage aux couleurs de la marque, 02/12/2026) : une entreprise qui les a gardées sans les choisir passe aux nouvelles. */
+const ANCIENNES_PALETTES_PAR_DEFAUT = { personnel: 'bleu', equipe: 'vert', administration: 'terre-cuite', parametres: 'lavande' };
+
 function couleursEntrepriseEffectives() {
   const reglees = (settingsRepository.getSettings().couleurs) || {};
   const defauts = DEFAULT_SETTINGS.couleurs;
+  const palettesChoisies = Object.assign({}, reglees.palettes || {});
+  Object.keys(ANCIENNES_PALETTES_PAR_DEFAUT).forEach(espace => { if (palettesChoisies[espace] === ANCIENNES_PALETTES_PAR_DEFAUT[espace]) delete palettesChoisies[espace]; });
   return {
     principale: couleurHexValide(reglees.principale) ? reglees.principale : '',
     menuTexte: couleurHexValide(reglees.menuTexte) ? reglees.menuTexte : '',
     miseEnAvant: couleurHexValide(reglees.miseEnAvant) ? reglees.miseEnAvant : '',
     fond: couleurHexValide(reglees.fond) ? reglees.fond : '',
-    palettes: Object.assign({}, defauts.palettes, reglees.palettes || {})
+    palettes: Object.assign({}, defauts.palettes, palettesChoisies)
   };
 }
 
@@ -404,9 +413,9 @@ function contrasteHex(a, b) {
   return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
 }
 /** Éclaircit `hex` (mélange avec du blanc) jusqu'à atteindre `min` de contraste face à `fond` ; inchangé s'il l'atteint déjà. */
-function eclaircirJusquAuContraste(hex, fond, min) {
+function eclaircirJusquAuContraste(hex, fond, min, cible = '#ffffff') {
   for (let ratio = 0; ratio <= 1.0001; ratio += 0.05) {
-    const c = melangerHex(hex, '#ffffff', Math.min(ratio, 1));
+    const c = melangerHex(hex, cible, Math.min(ratio, 1));
     if (contrasteHex(c, fond) >= min) return c;
   }
   return '#ffffff';
@@ -447,7 +456,15 @@ function genererCssCouleursEntreprise(couleurs) {
   }).join('');
   let css = espaces ? `:root{${espaces}}` : '';
   if (generales) css += `@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){${generales}}}:root[data-theme="light"]{${generales}}`;
-  const sombre = genererCssGeneralesSombre(c);
+  // Thème sombre : chaque couleur d'espace est éclaircie juste assez pour rester lisible sur les cartes sombres (un bleu foncé y serait invisible).
+  const espacesSombre = ESPACES_COULEURS.map(e => {
+    const palette = PALETTES_COULEURS.find(p => p.key === (c.palettes || {})[e.key]);
+    if (!palette) return '';
+    // Les bleus s'éclaircissent vers un bleu pâle et les autres teintes vers un ton clair chaud : la couleur garde son caractère au lieu de virer au gris.
+    const [r, , b] = hexVersRgb(palette.fort);
+    return `--espace-${e.key}:${eclaircirJusquAuContraste(palette.fort, SOMBRE_SURFACE, 3.5, b > r ? '#9db9ec' : '#f1d9a8')};`;
+  }).join('');
+  const sombre = genererCssGeneralesSombre(c) + espacesSombre;
   if (sombre) css += `@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){${sombre}}}:root[data-theme="dark"]{${sombre}}`;
   return css;
 }
@@ -2754,13 +2771,14 @@ function openAboutModal() {
 /** Numéro de la version de l'application, affiché dans le menu du compte, le guide et les Nouveautés. À changer À CHAQUE mise en ligne,
  * en même temps que le ?v= d'index.html et la première entrée de CHANGELOG_ENTRIES : le test version-application-26-10 vérifie qu'ils
  * restent alignés. */
-const APP_VERSION = '2026.12.02.6';
+const APP_VERSION = '2026.12.02.7';
 
 const CHANGELOG_ENTRIES = [
   {
     date: 'Novembre 2026',
     version: APP_VERSION,
     items: [
+      "Couleurs des espaces : la cause du violet, du vert et de l'orange qui restaient affichés était le réglage « Couleurs » de l'entreprise, qui prenait le dessus sur le style. Ses palettes par défaut sont maintenant le bleu foncé, le bleu marine et le doré (trois nouvelles palettes proposées en premier) ; une entreprise qui avait gardé les anciennes palettes par défaut passe automatiquement aux nouvelles, un vrai choix de couleur est conservé. En thème sombre, les couleurs sont éclaircies juste assez pour rester lisibles.",
       "Mises à jour : quand une nouvelle version est publiée pendant que la page est ouverte, un bandeau « Une nouvelle version de Nexus RH est disponible » propose de recharger (contrôle toutes les 5 minutes et au retour sur l'onglet). Fini l'impression que les changements ne sont pas là.",
       "Couleurs de la marque seulement : les espaces et les Paramètres n'utilisent plus que le bleu foncé et le doré (Mon espace et Entreprise en bleu foncé, Équipe et Paramètres en doré). En thème sombre, un bleu et un doré plus clairs pour rester lisibles.",
       "Paramètres plus soignés : un en-tête avec puce violette, un menu en panneau avec les puces teintées (entrée active pleine, pastille de progression à droite), un titre d'onglet avec son fil d'Ariane, des cartes plus aérées avec un repère violet sur leur titre, et des champs et boutons aux couleurs de l'espace.",

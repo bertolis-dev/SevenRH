@@ -26,14 +26,21 @@ const onglet = api.PARAMETRES_TABS.find(t => t.key === 'couleurs');
 assert.ok(onglet && onglet.isVisible(), 'onglet Couleurs visible pour la RH');
 const html = sb.renderParametresCouleurs();
 assert.ok(html.includes('data-couleur="principale"') && html.includes('data-couleur="fond"'), 'quatre couleurs modifiables');
-assert.strictEqual((html.match(/data-palette-espace="personnel"/g) || []).length, 9, 'neuf palettes par espace');
-assert.ok(html.includes('Bleu canard') && html.includes('Terre cuite'), 'noms des palettes');
+assert.strictEqual((html.match(/data-palette-espace="personnel"/g) || []).length, 12, 'douze palettes par espace (les trois couleurs de la marque, puis les neuf autres)');
+assert.ok(html.includes('Bleu canard') && html.includes('Terre cuite') && html.includes('Doré') && html.includes('Bleu foncé'), 'noms des palettes');
 
 // Enregistrement
 sb.enregistrerCouleursEntreprise({ principale: '#176775', palettes: { administration: 'ardoise' } });
 const c = sb.couleursEntrepriseEffectives();
 assert.strictEqual(c.principale, '#176775');
 assert.strictEqual(c.palettes.administration, 'ardoise');
-assert.strictEqual(c.palettes.personnel, 'bleu', 'les autres palettes gardent leur valeur');
+assert.strictEqual(c.palettes.personnel, 'marine-moyen', 'les autres palettes gardent leur valeur (bleu marine par défaut)');
+
+// Les anciennes palettes par défaut (bleu, vert, terre cuite, lavande) passent aux couleurs de la marque ; un vrai choix est conservé
+sb.enregistrerCouleursEntreprise({ palettes: { personnel: 'bleu', equipe: 'vert', administration: 'terre-cuite', parametres: 'lavande' } });
+const migre = sb.couleursEntrepriseEffectives();
+assert.strictEqual(JSON.stringify([migre.palettes.personnel, migre.palettes.equipe, migre.palettes.administration, migre.palettes.parametres]), JSON.stringify(['marine-moyen', 'dore', 'marine', 'dore']), 'anciennes valeurs par défaut remplacées');
+sb.enregistrerCouleursEntreprise({ palettes: { equipe: 'bordeaux' } });
+assert.strictEqual(sb.couleursEntrepriseEffectives().palettes.equipe, 'bordeaux', 'un choix explicite reste');
 
 console.log('OK — couleurs-entreprise-16-11.test.js');
