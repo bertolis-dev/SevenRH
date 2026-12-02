@@ -2754,13 +2754,14 @@ function openAboutModal() {
 /** Numéro de la version de l'application, affiché dans le menu du compte, le guide et les Nouveautés. À changer À CHAQUE mise en ligne,
  * en même temps que le ?v= d'index.html et la première entrée de CHANGELOG_ENTRIES : le test version-application-26-10 vérifie qu'ils
  * restent alignés. */
-const APP_VERSION = '2026.12.02.3';
+const APP_VERSION = '2026.12.02.4';
 
 const CHANGELOG_ENTRIES = [
   {
     date: 'Novembre 2026',
     version: APP_VERSION,
     items: [
+      "Paramètres plus soignés : un en-tête avec puce violette, un menu en panneau avec les puces teintées (entrée active pleine, pastille de progression à droite), un titre d'onglet avec son fil d'Ariane, des cartes plus aérées avec un repère violet sur leur titre, et des champs et boutons aux couleurs de l'espace.",
       "Menu de gauche plus soigné : puces arrondies teintées de la couleur de l'espace (bleu pour Mon espace, vert pour Équipe, orange pour Entreprise), entrée active pleine avec icône blanche et repère à gauche, survol doux, titre d'espace avec sa puce, bas de menu discret, menu un peu plus large pour que les libellés tiennent sur une ligne. Les pastilles des espaces en haut prennent la même couleur.",
       "Correction : l'entrée « Embauche » du menu Entreprise affichait « undefined » à la place de son icône, et le rappel d'une demande en attente depuis plusieurs jours n'avait pas d'icône. Un test vérifie maintenant que chaque entrée de menu et chaque icône utilisée existent.",
       "Menu : les trois espaces (Mon espace, Équipe, Entreprise) sont des pastilles avec icône dans la barre du haut, à côté du logo, comme dans Hadaly ; le menu de gauche porte le titre de l'espace et ses entrées, Paramètres et le numéro de version restent en bas. L'espace Équipe est rangé dans l'ordre : ce qui est à valider, le suivi, puis les fiches. Sur téléphone, les espaces restent en tête du menu déroulant.",
@@ -22197,7 +22198,7 @@ function renderParametres() {
     const tabsDuGroupe = visibleTabs.filter(t => t.groupe === g.key);
     if (!tabsDuGroupe.length) return '';
     return `
-      <div class="nav-section-label">${g.label}</div>
+      <div class="nav-section-label parametres-groupe">${g.label}</div>
       ${tabsDuGroupe.map(t => `
         <button class="nav-item ${state.parametresTab === t.key ? 'active' : ''}" data-parametres-tab="${t.key}">
           <span class="nav-icon">${icon(t.icon, 16)}</span>
@@ -22208,7 +22209,7 @@ function renderParametres() {
   }).join('');
   const monCompteTab = visibleTabs.find(t => t.key === 'mon-compte');
   const monCompteHtml = monCompteTab ? `
-    <div class="nav-section-label">Mon espace</div>
+    <div class="nav-section-label parametres-groupe">Mon espace</div>
     <button class="nav-item ${state.parametresTab === 'mon-compte' ? 'active' : ''}" data-parametres-tab="mon-compte">
       <span class="nav-icon">${icon(monCompteTab.icon, 16)}</span>
       <span class="nav-label">${monCompteTab.label}</span>
@@ -22217,9 +22218,12 @@ function renderParametres() {
 
   return `
     <div class="parametres-retour-ligne"><button type="button" class="btn btn-secondary btn-sm" id="btn-parametres-retour">← Retour à l'application</button></div>
-    <div class="view-header">
+    <div class="view-header parametres-hero">
+      <span class="parametres-hero-chip">${icon(ICONS.gear, 26)}</span>
+      <div>
       <h1>Paramètres</h1>
       <p class="view-subtitle">${canManageParametres() ? "Mon compte (photo, mot de passe, apparence, comptes), entreprise, référentiels, calendrier et un onglet par module souscrit" : 'Vos réglages personnels : photo, mot de passe, apparence, comptes'}</p>
+      </div>
     </div>
     <div class="parametres-layout">
       <nav class="parametres-sidebar-desktop">
@@ -22232,6 +22236,13 @@ function renderParametres() {
         ${visibleTabs.map(t => `<option value="${t.key}" ${state.parametresTab === t.key ? 'selected' : ''}>${t.label}${parametresTabCompletionBadge(t.key, true)}</option>`).join('')}
       </select>
       <div id="parametres-tab-content" class="parametres-content">
+        <div class="parametres-onglet-entete">
+          <span class="parametres-onglet-chip">${icon(activeTab.icon, 20)}</span>
+          <div>
+            <div class="parametres-fil">Paramètres <span aria-hidden="true">›</span> ${(PARAMETRES_GROUPES.find(g => g.key === activeTab.groupe) || { label: 'Mon espace' }).label}</div>
+            <div class="parametres-onglet-titre">${activeTab.label}</div>
+          </div>
+        </div>
         ${activeTab.render()}
       </div>
     </div>

@@ -29,7 +29,7 @@ function runAdminVoitLesTroisCategoriesGroupeesPlusMonEspace() {
 
   assert.ok(html.includes('class="parametres-sidebar-desktop"'), 'la barre latérale groupée doit exister');
   ['Entreprise', 'Modules', 'Suivi & conformité', 'Mon espace'].forEach(label => {
-    assert.ok(html.includes(`<div class="nav-section-label">${label}</div>`), `le repère de catégorie "${label}" doit être affiché pour un rôle qui gère les paramètres`);
+    assert.ok(html.includes(`<div class="nav-section-label parametres-groupe">${label}</div>`), `le repère de catégorie "${label}" doit être affiché pour un rôle qui gère les paramètres`);
   });
   // Un onglet de chaque catégorie, pris au hasard, doit se retrouver sous son groupe (data-parametres-tab
   // inchangé : c'est ce que bindParametresEvents câble déjà de façon générique).
@@ -47,9 +47,9 @@ function runSalarieSansGererParametresNeVoitQueMonCompte() {
 
   assert.ok(html.includes('class="parametres-sidebar-desktop"'), 'la barre latérale doit exister même pour un simple salarié (elle ne contient alors que "Mon compte")');
   ['Entreprise', 'Modules', 'Suivi & conformité'].forEach(label => {
-    assert.ok(!html.includes(`<div class="nav-section-label">${label}</div>`), `la catégorie "${label}" ne doit jamais apparaître sans le droit de gérer les paramètres (aucun de ses onglets n'est visible)`);
+    assert.ok(!html.includes(`<div class="nav-section-label parametres-groupe">${label}</div>`), `la catégorie "${label}" ne doit jamais apparaître sans le droit de gérer les paramètres (aucun de ses onglets n'est visible)`);
   });
-  assert.ok(html.includes('<div class="nav-section-label">Mon espace</div>'), '"Mon espace" doit rester affiché : "Mon compte" est ouvert à tout rôle');
+  assert.ok(html.includes('<div class="nav-section-label parametres-groupe">Mon espace</div>'), '"Mon espace" doit rester affiché : "Mon compte" est ouvert à tout rôle');
   assert.ok(html.includes('data-parametres-tab="mon-compte"'), '"Mon compte" doit rester atteignable');
 
   console.log('OK — parametres-sidebar-categories-29-09.test.js (simple salarié : seul "Mon espace / Mon compte" apparaît, aucune catégorie vide)');

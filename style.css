@@ -4860,3 +4860,45 @@ textarea.input { resize: vertical; font-family: inherit; }
   #sidebar-nav-pinned .nav-item.active::before { background: var(--color-primary); }
   .sidebar-version { padding: 6px 12px 12px; }
 }
+
+/* ---------------------------------------------------------------------
+   Paramètres plus soignés (02/12/2026) : en-tête à puce, menu en panneau, puces teintées violet, titre d'onglet avec fil d'Ariane, cartes aérées.
+   --------------------------------------------------------------------- */
+.view-header.parametres-hero { display: flex; align-items: center; gap: 18px; background: var(--color-surface); border: 1px solid var(--color-border); border-left: 5px solid var(--espace-parametres); box-shadow: var(--shadow-sm); padding: 18px 24px; }
+.view-header.parametres-hero h1 { color: var(--color-text-strong); margin: 0; }
+.view-header.parametres-hero .view-subtitle { color: var(--color-text-muted); margin-top: 4px; }
+.parametres-hero-chip { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 52px; height: 52px; border-radius: 15px; color: #fff; background: linear-gradient(135deg, var(--espace-parametres), color-mix(in srgb, var(--espace-parametres) 60%, #fff)); box-shadow: 0 6px 16px -6px color-mix(in srgb, var(--espace-parametres) 70%, transparent); }
+
+.parametres-onglet-entete { display: flex; align-items: center; gap: 14px; margin: 0 0 18px; }
+.parametres-onglet-chip { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 12px; background: color-mix(in srgb, var(--espace-parametres) 14%, transparent); color: var(--espace-parametres); }
+.parametres-fil { font-size: 12px; color: var(--color-text-muted); letter-spacing: 0.02em; }
+.parametres-onglet-titre { font-size: 22px; font-weight: 700; color: var(--color-text-strong); line-height: 1.2; }
+
+.parametres-content .card { border-radius: 16px; border: 1px solid var(--color-border); box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 10px 24px -16px rgba(15, 23, 42, 0.18); padding: 22px 26px; }
+.parametres-content .card > h2:first-child { position: relative; padding-left: 14px; border-bottom: 1px solid var(--color-border-soft); }
+.parametres-content .card > h2:first-child::before { content: ''; position: absolute; left: 0; top: 3px; bottom: 13px; width: 4px; border-radius: 4px; background: var(--espace-parametres); }
+.parametres-content .input:focus, .parametres-content select:focus, .parametres-content textarea:focus { border-color: var(--espace-parametres); box-shadow: 0 0 0 3px color-mix(in srgb, var(--espace-parametres) 22%, transparent); outline: none; }
+.parametres-content .btn-primary { background: var(--espace-parametres); border-color: var(--espace-parametres); }
+
+@media (min-width: 861px) {
+  .parametres-sidebar-desktop { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 16px; padding: 10px 12px 14px; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 10px 24px -16px rgba(15, 23, 42, 0.18); gap: 2px; }
+  :root[data-espace="parametres"] .parametres-sidebar-desktop { width: 276px; padding-right: 12px; border-right: 1px solid var(--color-border); }
+  .parametres-sidebar-desktop .parametres-groupe { display: flex; align-items: center; gap: 8px; padding: 14px 8px 6px; font-size: 11px; font-weight: 800; letter-spacing: 0.09em; text-transform: uppercase; color: var(--color-text-muted); }
+  .parametres-sidebar-desktop .parametres-groupe::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--espace-parametres); }
+  .parametres-sidebar-desktop .parametres-groupe:first-child { padding-top: 6px; }
+  .parametres-sidebar-desktop .nav-item { position: relative; padding: 6px 10px; gap: 11px; border-radius: 10px; font-size: 14px; font-weight: 600; line-height: 1.25; }
+  .parametres-sidebar-desktop .nav-item:hover { background: color-mix(in srgb, var(--espace-parametres) 7%, transparent); }
+  .parametres-sidebar-desktop .nav-icon { width: 28px; height: 28px; border-radius: 9px; background: color-mix(in srgb, var(--espace-parametres) 11%, transparent); color: var(--espace-parametres); transition: background-color 0.15s ease, transform 0.15s ease; }
+  .parametres-sidebar-desktop .nav-icon svg { width: 16px; height: 16px; }
+  .parametres-sidebar-desktop .nav-item:hover .nav-icon { background: color-mix(in srgb, var(--espace-parametres) 20%, transparent); transform: scale(1.06); }
+  .parametres-sidebar-desktop .nav-item.active { background: color-mix(in srgb, var(--espace-parametres) 12%, transparent); box-shadow: none; }
+  .parametres-sidebar-desktop .nav-item.active .nav-icon { background: var(--espace-parametres); color: #fff; box-shadow: 0 2px 6px color-mix(in srgb, var(--espace-parametres) 35%, transparent); }
+  .parametres-sidebar-desktop .nav-item.active::before { content: ''; position: absolute; left: -12px; top: 8px; bottom: 8px; width: 4px; border-radius: 0 4px 4px 0; background: var(--espace-parametres); }
+  .parametres-sidebar-desktop .nav-label { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex: 1; min-width: 0; }
+  .parametres-sidebar-desktop .badge { margin: 0; font-size: 11px; white-space: nowrap; flex-shrink: 0; }
+}
+@media (max-width: 860px) {
+  .view-header.parametres-hero { padding: 12px 16px; gap: 12px; }
+  .parametres-hero-chip { width: 40px; height: 40px; border-radius: 12px; }
+  .parametres-onglet-entete { margin-bottom: 12px; }
+}
