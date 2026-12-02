@@ -17,7 +17,9 @@ function menu(role, vue, params, apercu) {
   sb.renderSidebar();
   const nav = sb.document.getElementById('sidebar-nav').innerHTML || '';
   const epingle = sb.document.getElementById('sidebar-nav-pinned').innerHTML || '';
-  return { nav, epingle, tout: nav + epingle };
+  const barre = sb.document.getElementById('topbar-espaces').innerHTML || '';
+  // Les onglets des espaces sont dans la barre du haut (ordinateur) ; le menu de gauche porte le titre de l'espace.
+  return { nav: barre + nav, epingle, tout: nav + epingle };
 }
 const libelles = (html) => [...html.matchAll(/aria-label="([^"]*)"/g)].map(m => m[1].replace(/&#39;/g, "'"));
 const onglets = (html) => [...html.matchAll(/data-nav-espace="([a-z]+)"/g)].map(m => m[1]);
@@ -25,7 +27,7 @@ const onglets = (html) => [...html.matchAll(/data-nav-espace="([a-z]+)"/g)].map(
 // Salarié : Mon espace et Entreprise (boîte à idées), jamais Équipe
 let m = menu('salarie', 'dashboard');
 assert.deepStrictEqual(onglets(m.nav), ['personnel', 'administration']);
-assert.ok(m.nav.includes('>Mon espace<') && m.nav.includes('>Entreprise<'));
+assert.ok(m.nav.includes('<span>Mon espace</span>') && m.nav.includes('<span>Entreprise</span>'));
 assert.ok(!libelles(m.nav).includes('Boîte à idées'), 'la boîte à idées n\'est pas dans Mon espace');
 
 // RH sur l'accueil : trois espaces, le menu affiche Mon espace (mémorisé par défaut)

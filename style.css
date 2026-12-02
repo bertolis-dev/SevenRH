@@ -4810,3 +4810,15 @@ textarea.input { resize: vertical; font-family: inherit; }
 .nav-espace-tab[data-espace="equipe"] { --espace-accent: var(--espace-equipe); }
 .nav-espace-tab[data-espace="administration"] { --espace-accent: var(--espace-administration); }
 .nav-espace-tab:focus-visible { outline: 2px solid var(--color-gold); outline-offset: 1px; }
+
+/* Espaces dans la barre du haut, comme dans Hadaly (27/11/2026) */
+.topbar-espaces { display: flex; align-items: center; gap: 4px; padding: 4px; border-radius: 12px; background: var(--color-muted-soft); flex-shrink: 0; }
+.topbar-espaces:empty { display: none; }
+.topbar-espaces + .topbar-search { margin-left: 8px; }
+.topbar-espaces .nav-espace-tab { flex: none; display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 9px; border: 1px solid transparent; background: transparent; color: var(--color-text); font-size: 14px; font-weight: 600; opacity: 1; box-shadow: none; }
+.topbar-espaces .nav-espace-tab:hover { background: var(--color-surface); }
+.topbar-espaces .nav-espace-tab.active { background: var(--color-primary); color: #fff; box-shadow: none; }
+.nav-espace-icone { display: inline-flex; align-items: center; }
+.nav-espace-titre { display: flex; align-items: center; gap: 10px; padding: 14px 12px 10px; font-weight: 700; font-size: 15px; }
+.sidebar-version { padding: 8px 14px 12px; font-size: 11px; opacity: 0.55; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+@media (max-width: 860px) { .topbar-espaces { display: none; } .nav-espace-titre { padding: 8px 10px 4px; } }

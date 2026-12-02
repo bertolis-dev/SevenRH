@@ -2754,13 +2754,14 @@ function openAboutModal() {
 /** Numéro de la version de l'application, affiché dans le menu du compte, le guide et les Nouveautés. À changer À CHAQUE mise en ligne,
  * en même temps que le ?v= d'index.html et la première entrée de CHANGELOG_ENTRIES : le test version-application-26-10 vérifie qu'ils
  * restent alignés. */
-const APP_VERSION = '2026.12.01.1';
+const APP_VERSION = '2026.12.02.1';
 
 const CHANGELOG_ENTRIES = [
   {
     date: 'Novembre 2026',
     version: APP_VERSION,
     items: [
+      "Menu : les trois espaces (Mon espace, Équipe, Entreprise) sont des pastilles avec icône dans la barre du haut, à côté du logo, comme dans Hadaly ; le menu de gauche porte le titre de l'espace et ses entrées, Paramètres et le numéro de version restent en bas. L'espace Équipe est rangé dans l'ordre : ce qui est à valider, le suivi, puis les fiches. Sur téléphone, les espaces restent en tête du menu déroulant.",
       "Corrections de navigation : un lien qui ne précise pas la vue ouvre toujours votre vue personnelle (la vue de l'équipe ouverte plus tôt ne reste plus active par erreur) ; les aides destinées aux validateurs ouvrent la vue de l'équipe ; après l'enregistrement d'une demande, d'un télétravail ou d'une note de frais pour une autre personne, la liste de l'équipe s'ouvre et montre la demande ; le retour d'un ticket revient à la bonne liste.",
       "Mon espace strictement personnel : Pointeuse, Formation, Documents, Aide et support et Congés & absences ne montrent plus que vos propres éléments, quel que soit votre profil. Les versions collectives ont leur entrée : « Pointages de l'équipe », « Formations de l'équipe » et « Congés de l'équipe » (le bouton « à valider » y est) dans Équipe, « Diffusion de documents » et « Tickets de l'entreprise » dans Entreprise. La bascule Moi/Équipe du calendrier disparaît (une entrée par vue) et « Vos validations » est dans le calendrier de l'équipe.",
       "Menu en trois espaces : des onglets en haut du menu de gauche (Mon espace, Équipe, Entreprise) ; seul le menu de l'espace choisi s'affiche, et il suit l'écran ouvert. Paramètres et Aide et support restent en bas. Le planning de l'équipe est dans Équipe (Mon espace garde « Mon planning »), la boîte à idées et le registre du personnel sont dans Entreprise.",
@@ -8278,6 +8279,7 @@ const CLE_STOCKAGE_SECTIONS_REPLIEES = 'nexusMenuSectionsReplieesV1';
 
 /** Audit du 26/11/2026 (section 5) : les trois espaces du menu. « administration » est la clé historique de l'espace Entreprise. */
 const ESPACES_MENU = [['personnel', 'Mon espace'], ['equipe', 'Équipe'], ['administration', 'Entreprise']];
+const ICONE_ESPACE_MENU = { personnel: 'idCard', equipe: 'people', administration: 'building' };
 const CLE_STOCKAGE_ESPACE_MENU = 'nexusMenuEspaceV1';
 /** Espace regardé dans le menu sans avoir changé d'écran (clic sur un onglet) ; oublié à la prochaine navigation, le menu suit alors l'écran. */
 let espaceMenuApercu = null;
@@ -8385,15 +8387,24 @@ function renderSidebar() {
   const dashboard = scrollable.filter(x => !x.item.group && x.item.key === 'dashboard');
   const reste = scrollable.filter(x => !x.item.group && x.item.key !== 'dashboard');
   let scrollableHtml;
+  let espacesBarreHaut = '';
   if (espacesDispo.length >= 2) {
     const courant = espaceCourant();
     const dispo = (cle) => espacesDispo.some(e => e[0] === cle);
     let espaceActif = dispo(espaceMenuApercu) ? espaceMenuApercu : (dispo(courant) ? courant : espaceMenuMemorise());
     if (!dispo(espaceActif)) espaceActif = espacesDispo[0][0];
     if (!espaceMenuApercu && dispo(courant)) espaceMenuMemoriser(courant);
-    const onglets = `<div class="nav-espaces" role="tablist" aria-label="Espaces">` +
-      espacesDispo.map(([cle, libelle]) => `<button type="button" role="tab" class="nav-espace-tab${cle === espaceActif ? ' active' : ''}" data-nav-espace="${cle}" data-espace="${cle}" aria-selected="${cle === espaceActif ? 'true' : 'false'}">${libelle}</button>`).join('') + '</div>';
+    const boutonsEspaces = espacesDispo.map(([cle, libelle]) => `<button type="button" role="tab" class="nav-espace-tab${cle === espaceActif ? ' active' : ''}" data-nav-espace="${cle}" data-espace="${cle}" aria-selected="${cle === espaceActif ? 'true' : 'false'}"><span class="nav-espace-icone">${icon(ICONS[ICONE_ESPACE_MENU[cle]], 15)}</span><span>${libelle}</span></button>`).join('');
+    const libelleActif = (espacesDispo.find(([cle]) => cle === espaceActif) || [])[1] || '';
+    // Ordinateur : les espaces sont dans la barre du haut ; téléphone : en tête du menu déroulant.
+    espacesBarreHaut = MOBILE_NAV_QUERY.matches ? '' : boutonsEspaces;
+    const onglets = (MOBILE_NAV_QUERY.matches ? `<div class="nav-espaces" role="tablist" aria-label="Espaces">${boutonsEspaces}</div>` : '') +
+      `<div class="nav-espace-titre" data-espace="${espaceActif}"><span class="nav-espace-icone">${icon(ICONS[ICONE_ESPACE_MENU[espaceActif]], 16)}</span><span>${libelleActif}</span></div>`;
+    // Ordre de lecture de l'espace Équipe : d'abord ce qu'il y a à valider, puis le suivi, puis les fiches.
+    const ORDRE_EQUIPE = ['absences', 'calendrier', 'planning', 'frais', 'tickets', 'pointeuse', 'formation', 'entretiens', 'employees', 'tableau-compteurs', 'organigramme', 'boussole'];
+    const rang = (x) => { const r = ORDRE_EQUIPE.indexOf(x.item.key); return r < 0 ? ORDRE_EQUIPE.length : r; };
     const duEspace = scrollable.filter(x => x.item.group === espaceActif);
+    if (espaceActif === 'equipe') duEspace.sort((x, y) => rang(x) - rang(y) || x.index - y.index);
     const estRare = (x) => x.item.group === 'personnel' && CLES_RARES.includes(x.item.key);
     const principaux = duEspace.filter(x => !estRare(x));
     const rares = duEspace.filter(estRare);
@@ -8403,15 +8414,17 @@ function renderSidebar() {
     scrollableHtml = principaux.map(x => renderItem(x.item, x.index)).join('') + plusHtml(scrollable.filter(x => CLES_RARES.includes(x.item.key)));
   }
 
+  const barreEspaces = document.getElementById('topbar-espaces');
+  if (barreEspaces) barreEspaces.innerHTML = espacesBarreHaut;
   if (MOBILE_NAV_QUERY.matches) {
     nav.innerHTML = scrollableHtml + pinnedHtml;
     pinnedNav.innerHTML = '';
   } else {
     nav.innerHTML = scrollableHtml;
-    pinnedNav.innerHTML = pinnedHtml;
+    pinnedNav.innerHTML = pinnedHtml + `<div class="sidebar-version">Nexus RH · v${escapeHtml(APP_VERSION)}</div>`;
   }
 
-  nav.querySelectorAll('[data-nav-espace]').forEach(btn => {
+  document.querySelectorAll('[data-nav-espace]').forEach(btn => {
     btn.addEventListener('click', () => {
       espaceMenuApercu = btn.dataset.navEspace;
       espaceMenuMemoriser(espaceMenuApercu);
