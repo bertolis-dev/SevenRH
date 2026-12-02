@@ -4817,8 +4817,46 @@ textarea.input { resize: vertical; font-family: inherit; }
 .topbar-espaces + .topbar-search { margin-left: 8px; }
 .topbar-espaces .nav-espace-tab { flex: none; display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 9px; border: 1px solid transparent; background: transparent; color: var(--color-text); font-size: 14px; font-weight: 600; opacity: 1; box-shadow: none; }
 .topbar-espaces .nav-espace-tab:hover { background: var(--color-surface); }
-.topbar-espaces .nav-espace-tab.active { background: var(--color-primary); color: #fff; box-shadow: none; }
+.topbar-espaces .nav-espace-tab.active { background: var(--espace-accent, var(--color-primary)); color: #fff; box-shadow: none; }
 .nav-espace-icone { display: inline-flex; align-items: center; }
 .nav-espace-titre { display: flex; align-items: center; gap: 10px; padding: 14px 12px 10px; font-weight: 700; font-size: 15px; }
 .sidebar-version { padding: 8px 14px 12px; font-size: 11px; opacity: 0.55; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 @media (max-width: 860px) { .topbar-espaces { display: none; } .nav-espace-titre { padding: 8px 10px 4px; } }
+
+/* ---------------------------------------------------------------------
+   Menu de gauche plus soigné (02/12/2026) : puces teintées de la couleur de l'espace, entrée active pleine, titre d'espace avec puce, bas de menu discret.
+   Ordinateur seulement ; le téléphone garde ses grandes cibles tactiles.
+   --------------------------------------------------------------------- */
+#sidebar-nav[data-espace="personnel"] { --espace-accent: var(--espace-personnel); }
+#sidebar-nav[data-espace="equipe"] { --espace-accent: var(--espace-equipe); }
+#sidebar-nav[data-espace="administration"] { --espace-accent: var(--espace-administration); }
+
+@media (min-width: 861px) {
+  :root { --sidebar-width: 268px; }
+  #sidebar-nav { padding: 10px 12px; gap: 2px; }
+  #sidebar-nav .nav-espace-titre { margin: 2px 0 8px; padding: 6px 4px 12px; border-bottom: 1px solid var(--color-border); font-size: 15px; letter-spacing: 0.01em; }
+  #sidebar-nav .nav-espace-titre .nav-espace-icone { width: 30px; height: 30px; justify-content: center; border-radius: 9px; background: color-mix(in srgb, var(--espace-accent, var(--color-primary)) 14%, transparent); color: var(--espace-accent, var(--color-primary)); }
+
+  #sidebar .nav-item { position: relative; padding: 6px 10px; gap: 11px; border-radius: 10px; font-size: 14px; font-weight: 600; line-height: 1.25; transition: background-color 0.15s ease, color 0.15s ease, transform 0.15s ease; }
+  #sidebar .nav-item:hover { background: color-mix(in srgb, var(--espace-accent, var(--color-primary)) 7%, transparent); }
+  #sidebar .nav-item:focus-visible { outline: 2px solid var(--espace-accent, var(--color-primary)); outline-offset: 1px; }
+  #sidebar .nav-icon { width: 28px; height: 28px; border-radius: 9px; background: color-mix(in srgb, var(--espace-accent, var(--color-primary)) 11%, transparent); color: var(--espace-accent, var(--color-primary)); transition: background-color 0.15s ease, color 0.15s ease, transform 0.15s ease; }
+  #sidebar .nav-icon svg { width: 17px; height: 17px; }
+  #sidebar .nav-item:hover .nav-icon { background: color-mix(in srgb, var(--espace-accent, var(--color-primary)) 20%, transparent); transform: scale(1.06); }
+
+  /* Entrée active : ligne teintée, puce pleine à l'icône blanche, petit repère arrondi à gauche */
+  #sidebar .nav-item.active { background: color-mix(in srgb, var(--espace-accent, var(--color-primary)) 12%, transparent); box-shadow: none; color: var(--color-text-strong); }
+  #sidebar .nav-item.active .nav-icon { background: var(--espace-accent, var(--color-primary)); color: #fff; box-shadow: 0 2px 6px color-mix(in srgb, var(--espace-accent, var(--color-primary)) 35%, transparent); }
+  #sidebar .nav-item.active::before { content: ''; position: absolute; left: -12px; top: 8px; bottom: 8px; width: 4px; border-radius: 0 4px 4px 0; background: var(--espace-accent, var(--color-primary)); }
+
+  /* « Plus / Moins » */
+  #sidebar .nav-plus-toggle { font-weight: 500; opacity: 0.8; }
+
+  /* Bas du menu : Aide et Paramètres, plus discrets, puces neutres */
+  #sidebar-nav-pinned { padding: 10px 12px 6px; gap: 3px; }
+  #sidebar-nav-pinned .nav-icon { background: var(--color-muted-soft); color: var(--color-text-muted); }
+  #sidebar-nav-pinned .nav-item.active .nav-icon { background: var(--color-primary); color: #fff; }
+  #sidebar-nav-pinned .nav-item.active { background: var(--color-muted-soft); }
+  #sidebar-nav-pinned .nav-item.active::before { background: var(--color-primary); }
+  .sidebar-version { padding: 6px 12px 12px; }
+}

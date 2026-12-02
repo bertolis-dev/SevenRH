@@ -2754,13 +2754,14 @@ function openAboutModal() {
 /** Numéro de la version de l'application, affiché dans le menu du compte, le guide et les Nouveautés. À changer À CHAQUE mise en ligne,
  * en même temps que le ?v= d'index.html et la première entrée de CHANGELOG_ENTRIES : le test version-application-26-10 vérifie qu'ils
  * restent alignés. */
-const APP_VERSION = '2026.12.02.2';
+const APP_VERSION = '2026.12.02.3';
 
 const CHANGELOG_ENTRIES = [
   {
     date: 'Novembre 2026',
     version: APP_VERSION,
     items: [
+      "Menu de gauche plus soigné : puces arrondies teintées de la couleur de l'espace (bleu pour Mon espace, vert pour Équipe, orange pour Entreprise), entrée active pleine avec icône blanche et repère à gauche, survol doux, titre d'espace avec sa puce, bas de menu discret, menu un peu plus large pour que les libellés tiennent sur une ligne. Les pastilles des espaces en haut prennent la même couleur.",
       "Correction : l'entrée « Embauche » du menu Entreprise affichait « undefined » à la place de son icône, et le rappel d'une demande en attente depuis plusieurs jours n'avait pas d'icône. Un test vérifie maintenant que chaque entrée de menu et chaque icône utilisée existent.",
       "Menu : les trois espaces (Mon espace, Équipe, Entreprise) sont des pastilles avec icône dans la barre du haut, à côté du logo, comme dans Hadaly ; le menu de gauche porte le titre de l'espace et ses entrées, Paramètres et le numéro de version restent en bas. L'espace Équipe est rangé dans l'ordre : ce qui est à valider, le suivi, puis les fiches. Sur téléphone, les espaces restent en tête du menu déroulant.",
       "Corrections de navigation : un lien qui ne précise pas la vue ouvre toujours votre vue personnelle (la vue de l'équipe ouverte plus tôt ne reste plus active par erreur) ; les aides destinées aux validateurs ouvrent la vue de l'équipe ; après l'enregistrement d'une demande, d'un télétravail ou d'une note de frais pour une autre personne, la liste de l'équipe s'ouvre et montre la demande ; le retour d'un ticket revient à la bonne liste.",
@@ -8389,6 +8390,7 @@ function renderSidebar() {
   const reste = scrollable.filter(x => !x.item.group && x.item.key !== 'dashboard');
   let scrollableHtml;
   let espacesBarreHaut = '';
+  let espaceAfficheMenu = null;
   if (espacesDispo.length >= 2) {
     const courant = espaceCourant();
     const dispo = (cle) => espacesDispo.some(e => e[0] === cle);
@@ -8397,6 +8399,7 @@ function renderSidebar() {
     if (!espaceMenuApercu && dispo(courant)) espaceMenuMemoriser(courant);
     const boutonsEspaces = espacesDispo.map(([cle, libelle]) => `<button type="button" role="tab" class="nav-espace-tab${cle === espaceActif ? ' active' : ''}" data-nav-espace="${cle}" data-espace="${cle}" aria-selected="${cle === espaceActif ? 'true' : 'false'}"><span class="nav-espace-icone">${icon(ICONS[ICONE_ESPACE_MENU[cle]], 15)}</span><span>${libelle}</span></button>`).join('');
     const libelleActif = (espacesDispo.find(([cle]) => cle === espaceActif) || [])[1] || '';
+    espaceAfficheMenu = espaceActif;
     // Ordinateur : les espaces sont dans la barre du haut ; téléphone : en tête du menu déroulant.
     espacesBarreHaut = MOBILE_NAV_QUERY.matches ? '' : boutonsEspaces;
     const onglets = (MOBILE_NAV_QUERY.matches ? `<div class="nav-espaces" role="tablist" aria-label="Espaces">${boutonsEspaces}</div>` : '') +
@@ -8415,6 +8418,8 @@ function renderSidebar() {
     scrollableHtml = principaux.map(x => renderItem(x.item, x.index)).join('') + plusHtml(scrollable.filter(x => CLES_RARES.includes(x.item.key)));
   }
 
+  // Couleur de l'espace affiché (et non de l'écran ouvert : on peut regarder un autre espace sans changer d'écran).
+  if (espaceAfficheMenu) nav.setAttribute('data-espace', espaceAfficheMenu); else nav.removeAttribute('data-espace');
   const barreEspaces = document.getElementById('topbar-espaces');
   if (barreEspaces) barreEspaces.innerHTML = espacesBarreHaut;
   if (MOBILE_NAV_QUERY.matches) {
