@@ -2771,13 +2771,14 @@ function openAboutModal() {
 /** Numéro de la version de l'application, affiché dans le menu du compte, le guide et les Nouveautés. À changer À CHAQUE mise en ligne,
  * en même temps que le ?v= d'index.html et la première entrée de CHANGELOG_ENTRIES : le test version-application-26-10 vérifie qu'ils
  * restent alignés. */
-const APP_VERSION = '2026.12.02.7';
+const APP_VERSION = '2026.12.02.8';
 
 const CHANGELOG_ENTRIES = [
   {
     date: 'Novembre 2026',
     version: APP_VERSION,
     items: [
+      "Finition générale : cartes et blocs de chiffres plus arrondis avec une ombre douce, boutons et champs harmonisés (anneau de focus doré, survol doré), tableaux avec ligne survolée en doré, pastilles plus nettes, trait doré sous l'onglet actif, fenêtres arrondies avec fond flouté, messages avec liseré doré, barre du haut en verre dépoli, défilement discret, cases à cocher dorées. L'écran de connexion et d'inscription passe sur un fond marine avec halo doré et une carte plus présente. Les animations sont coupées si votre système demande moins de mouvement.",
       "Couleurs des espaces : la cause du violet, du vert et de l'orange qui restaient affichés était le réglage « Couleurs » de l'entreprise, qui prenait le dessus sur le style. Ses palettes par défaut sont maintenant le bleu foncé, le bleu marine et le doré (trois nouvelles palettes proposées en premier) ; une entreprise qui avait gardé les anciennes palettes par défaut passe automatiquement aux nouvelles, un vrai choix de couleur est conservé. En thème sombre, les couleurs sont éclaircies juste assez pour rester lisibles.",
       "Mises à jour : quand une nouvelle version est publiée pendant que la page est ouverte, un bandeau « Une nouvelle version de Nexus RH est disponible » propose de recharger (contrôle toutes les 5 minutes et au retour sur l'onglet). Fini l'impression que les changements ne sont pas là.",
       "Couleurs de la marque seulement : les espaces et les Paramètres n'utilisent plus que le bleu foncé et le doré (Mon espace et Entreprise en bleu foncé, Équipe et Paramètres en doré). En thème sombre, un bleu et un doré plus clairs pour rester lisibles.",

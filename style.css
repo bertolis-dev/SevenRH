@@ -4905,3 +4905,87 @@ textarea.input { resize: vertical; font-family: inherit; }
 
 /* Bandeau « nouvelle version disponible » (02/12/2026) */
 .bandeau-nouvelle-version { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 100; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: center; max-width: calc(100vw - 24px); padding: 12px 16px; border-radius: 14px; background: var(--color-surface); color: var(--color-text); border: 1px solid var(--color-border); border-left: 5px solid var(--color-gold); box-shadow: 0 12px 32px -12px rgba(15, 23, 42, 0.35); font-size: 14px; font-weight: 600; }
+
+/* =====================================================================
+   Finition générale (02/12/2026) : une couche de détails communs à toute l'application, aux couleurs de la marque (bleu foncé et doré).
+   Cartes, boutons, champs, tableaux, pastilles, fenêtres, messages, onglets : même rayon, mêmes ombres, mêmes survols, même repère de focus doré.
+   ===================================================================== */
+html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; }
+::selection { background: color-mix(in srgb, var(--color-gold) 38%, transparent); }
+* { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--color-text-muted) 42%, transparent) transparent; }
+input[type="checkbox"], input[type="radio"], input[type="range"], progress { accent-color: var(--color-gold); }
+h1, h2, h3 { letter-spacing: -0.01em; }
+
+/* Repère de focus clavier unique : anneau doré */
+:where(a, button, [role="button"], [role="tab"], summary, input[type="checkbox"], input[type="radio"]):focus-visible { outline: 2px solid var(--color-gold); outline-offset: 2px; }
+
+/* Barre du haut : léger verre dépoli et ombre douce */
+#topbar { background: color-mix(in srgb, var(--color-surface) 90%, transparent); -webkit-backdrop-filter: saturate(1.5) blur(10px); backdrop-filter: saturate(1.5) blur(10px); box-shadow: 0 1px 0 var(--color-border), 0 10px 24px -16px rgba(16, 24, 40, 0.28); }
+
+/* Fond de page : un halo doré très discret en haut à droite */
+#main-column { background-image: radial-gradient(900px 340px at 100% -60px, color-mix(in srgb, var(--color-gold) 9%, transparent), transparent 70%); background-repeat: no-repeat; }
+
+/* Cartes et blocs de chiffres */
+.card { border-radius: 16px; border-color: color-mix(in srgb, var(--color-border) 75%, transparent); box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 10px 26px -16px rgba(16, 24, 40, 0.2); }
+.kpi-card { border-radius: 16px; transition: transform 0.2s ease, box-shadow 0.2s ease; }
+.kpi-card:hover { transform: translateY(-2px); box-shadow: 0 14px 28px -16px rgba(16, 24, 40, 0.32); }
+.kpi-icon { border-radius: 10px; }
+
+/* Boutons */
+.btn { border-radius: 10px; letter-spacing: 0.005em; }
+.btn-primary { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 1px 2px rgba(16, 24, 40, 0.2); }
+.btn-secondary { box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05); }
+.btn-secondary:hover { border-color: color-mix(in srgb, var(--color-gold) 60%, var(--color-border)); background: color-mix(in srgb, var(--color-gold) 9%, var(--color-surface)); }
+.btn-sm { border-radius: 9px; }
+.btn-icon { border-radius: 10px; transition: background-color 0.15s ease, transform 0.15s ease; }
+.btn-icon:hover { background: var(--color-muted-soft); }
+
+/* Champs de saisie */
+.input { border-radius: 10px; }
+.input:hover:not(:focus):not(:disabled) { border-color: color-mix(in srgb, var(--color-text-muted) 55%, var(--color-border)); }
+.input:focus { border-color: var(--color-gold); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-gold) 28%, transparent); }
+.input::placeholder { color: color-mix(in srgb, var(--color-text-muted) 72%, transparent); }
+.form-field > label { font-weight: 600; }
+
+/* Tableaux */
+.table-card { border-radius: 16px; overflow: hidden; }
+.table th { background: color-mix(in srgb, var(--color-muted-soft) 70%, transparent); }
+.table td { border-bottom-color: color-mix(in srgb, var(--color-border) 55%, transparent); }
+.table tbody tr:last-child td { border-bottom: 0; }
+.table tbody tr { transition: background-color 0.12s ease; }
+.table tbody tr:hover > td { background-color: color-mix(in srgb, var(--color-gold) 9%, transparent) !important; }
+
+/* Pastilles */
+.badge { letter-spacing: 0.01em; box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 16%, transparent); }
+
+/* Onglets : trait doré sous l'onglet actif */
+.tab { transition: color 0.15s ease, border-color 0.15s ease; }
+.tab:hover { border-bottom-color: color-mix(in srgb, var(--color-gold) 45%, transparent); }
+.tab.active { border-bottom: 3px solid var(--color-gold); }
+
+/* Fenêtres */
+#modal-root { background: rgba(12, 20, 38, 0.5); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+.modal { border-radius: 20px; box-shadow: 0 28px 64px -24px rgba(8, 16, 34, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.05); animation: modal-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.modal-header { border-bottom: 1px solid var(--color-border-soft); }
+.modal-footer { border-top: 1px solid var(--color-border-soft); background: color-mix(in srgb, var(--color-muted-soft) 55%, transparent); border-radius: 0 0 20px 20px; }
+
+/* Messages */
+.toast { border-radius: 12px; border-left: 4px solid var(--color-gold); padding: 12px 18px 12px 16px; box-shadow: 0 14px 30px -14px rgba(8, 16, 34, 0.5); }
+.toast-error { border-left-color: #fff; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}
+
+/* Connexion et inscription : fond marine avec halo doré, carte plus présente (02/12/2026) */
+#login-root, #candidature-root {
+  background:
+    radial-gradient(760px 460px at 88% -8%, color-mix(in srgb, var(--landing-gold-500) 30%, transparent), transparent 62%),
+    radial-gradient(700px 520px at -8% 108%, color-mix(in srgb, var(--landing-navy-500) 80%, transparent), transparent 60%),
+    linear-gradient(160deg, var(--landing-navy-900), var(--landing-navy-700));
+}
+.login-card { border: 0; border-top: 4px solid var(--landing-gold-500); border-radius: 20px; padding: 36px 34px; gap: 16px; box-shadow: 0 34px 80px -28px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.06); }
+.login-logo { font-size: 23px; }
+.login-logo .logo-mark { width: 52px; height: 52px; padding: 5px; box-shadow: 0 6px 16px -8px rgba(23, 40, 77, 0.45); }
+.login-card h1 { font-size: 30px; }
+.login-card .btn-primary { padding: 12px 18px; font-size: 15px; }
