@@ -2754,13 +2754,14 @@ function openAboutModal() {
 /** Numéro de la version de l'application, affiché dans le menu du compte, le guide et les Nouveautés. À changer À CHAQUE mise en ligne,
  * en même temps que le ?v= d'index.html et la première entrée de CHANGELOG_ENTRIES : le test version-application-26-10 vérifie qu'ils
  * restent alignés. */
-const APP_VERSION = '2026.12.02.4';
+const APP_VERSION = '2026.12.02.5';
 
 const CHANGELOG_ENTRIES = [
   {
     date: 'Novembre 2026',
     version: APP_VERSION,
     items: [
+      "Couleurs de la marque seulement : les espaces et les Paramètres n'utilisent plus que le bleu foncé et le doré (Mon espace et Entreprise en bleu foncé, Équipe et Paramètres en doré). En thème sombre, un bleu et un doré plus clairs pour rester lisibles.",
       "Paramètres plus soignés : un en-tête avec puce violette, un menu en panneau avec les puces teintées (entrée active pleine, pastille de progression à droite), un titre d'onglet avec son fil d'Ariane, des cartes plus aérées avec un repère violet sur leur titre, et des champs et boutons aux couleurs de l'espace.",
       "Menu de gauche plus soigné : puces arrondies teintées de la couleur de l'espace (bleu pour Mon espace, vert pour Équipe, orange pour Entreprise), entrée active pleine avec icône blanche et repère à gauche, survol doux, titre d'espace avec sa puce, bas de menu discret, menu un peu plus large pour que les libellés tiennent sur une ligne. Les pastilles des espaces en haut prennent la même couleur.",
       "Correction : l'entrée « Embauche » du menu Entreprise affichait « undefined » à la place de son icône, et le rappel d'une demande en attente depuis plusieurs jours n'avait pas d'icône. Un test vérifie maintenant que chaque entrée de menu et chaque icône utilisée existent.",
