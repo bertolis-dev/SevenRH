@@ -2754,13 +2754,14 @@ function openAboutModal() {
 /** Numéro de la version de l'application, affiché dans le menu du compte, le guide et les Nouveautés. À changer À CHAQUE mise en ligne,
  * en même temps que le ?v= d'index.html et la première entrée de CHANGELOG_ENTRIES : le test version-application-26-10 vérifie qu'ils
  * restent alignés. */
-const APP_VERSION = '2026.12.02.5';
+const APP_VERSION = '2026.12.02.6';
 
 const CHANGELOG_ENTRIES = [
   {
     date: 'Novembre 2026',
     version: APP_VERSION,
     items: [
+      "Mises à jour : quand une nouvelle version est publiée pendant que la page est ouverte, un bandeau « Une nouvelle version de Nexus RH est disponible » propose de recharger (contrôle toutes les 5 minutes et au retour sur l'onglet). Fini l'impression que les changements ne sont pas là.",
       "Couleurs de la marque seulement : les espaces et les Paramètres n'utilisent plus que le bleu foncé et le doré (Mon espace et Entreprise en bleu foncé, Équipe et Paramètres en doré). En thème sombre, un bleu et un doré plus clairs pour rester lisibles.",
       "Paramètres plus soignés : un en-tête avec puce violette, un menu en panneau avec les puces teintées (entrée active pleine, pastille de progression à droite), un titre d'onglet avec son fil d'Ariane, des cartes plus aérées avec un repère violet sur leur titre, et des champs et boutons aux couleurs de l'espace.",
       "Menu de gauche plus soigné : puces arrondies teintées de la couleur de l'espace (bleu pour Mon espace, vert pour Équipe, orange pour Entreprise), entrée active pleine avec icône blanche et repère à gauche, survol doux, titre d'espace avec sa puce, bas de menu discret, menu un peu plus large pour que les libellés tiennent sur une ligne. Les pastilles des espaces en haut prennent la même couleur.",
@@ -6859,7 +6860,48 @@ function openHelpModal() {
   document.getElementById('btn-cancel-modal').addEventListener('click', closeModal);
 }
 
+/** Version de l'application publiée, lue dans la page d'accueil du site (le « ?v= » de app.js, mis à jour par npm run bump). */
+function extraireVersionPubliee(html) {
+  const m = /app\.js\?v=([0-9][0-9.]*)/.exec(String(html || ''));
+  return m ? m[1] : null;
+}
+
+let versionDejaSignalee = null;
+
+/** Après une mise en ligne, la page ouverte reste sur l'ancienne version jusqu'au prochain rechargement (le navigateur garde la page d'accueil quelques minutes).
+ * Cette veille compare la version affichée à celle du site et propose de recharger, une seule fois par nouvelle version. */
+async function verifierNouvelleVersion() {
+  try {
+    if (typeof fetch !== 'function' || window.location.protocol === 'file:') return;
+    const reponse = await fetch('index.html?controle=' + Date.now(), { cache: 'no-store' });
+    if (!reponse.ok) return;
+    const publiee = extraireVersionPubliee(await reponse.text());
+    if (!publiee || publiee === APP_VERSION || publiee === versionDejaSignalee) return;
+    versionDejaSignalee = publiee;
+    afficherBandeauNouvelleVersion(publiee);
+  } catch (err) { /* hors ligne ou page indisponible : on réessaiera au prochain contrôle */ }
+}
+
+function afficherBandeauNouvelleVersion(version) {
+  if (document.getElementById('bandeau-nouvelle-version')) return;
+  const bandeau = document.createElement('div');
+  bandeau.id = 'bandeau-nouvelle-version';
+  bandeau.className = 'bandeau-nouvelle-version';
+  bandeau.setAttribute('role', 'status');
+  bandeau.innerHTML = `<span>Une nouvelle version de Nexus RH est disponible (${escapeHtml(version)}).</span><button type="button" class="btn btn-primary btn-sm" id="btn-nouvelle-version-recharger">Recharger</button><button type="button" class="btn btn-secondary btn-sm" id="btn-nouvelle-version-plus-tard">Plus tard</button>`;
+  document.body.appendChild(bandeau);
+  document.getElementById('btn-nouvelle-version-recharger').addEventListener('click', () => window.location.reload());
+  document.getElementById('btn-nouvelle-version-plus-tard').addEventListener('click', () => bandeau.remove());
+}
+
+function demarrerVeilleVersion() {
+  setTimeout(verifierNouvelleVersion, 30000);
+  setInterval(verifierNouvelleVersion, 5 * 60 * 1000);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') verifierNouvelleVersion(); });
+}
+
 function bindGlobalEvents() {
+  try { demarrerVeilleVersion(); } catch (err) { /* sans conséquence : la veille de version est un confort */ }
   document.getElementById('btn-help').addEventListener('click', openHelpModal);
   document.getElementById('btn-reload-app').addEventListener('click', () => window.location.reload());
   // Boutons génériques : data-go-view ouvre un écran, data-click-id clique un bouton existant (états vides, carte « Mise en route »).
