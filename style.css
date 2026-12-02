@@ -269,7 +269,7 @@ button.nav-section-toggle:hover { opacity: 1; background: var(--color-muted-soft
 .nav-section-toggle[aria-expanded="false"] .nav-section-chevron { transform: rotate(-45deg); }
 
 /* Revue Nexus n° 17 : chaque espace (Personnel, Équipe, Paramètres) a sa couleur — liseré en haut, fond légèrement teinté. */
-:root { --espace-personnel: #24406e; --espace-equipe: #a9791f; --espace-administration: #17284d; --espace-parametres: #a9791f; }
+:root { --espace-personnel: #24406e; --espace-equipe: #a9791f; --espace-administration: #17284d; --espace-parametres: #24406e; }
 /* Couleurs de la marque seulement (demande du 02/12/2026) : bleu foncé et doré. En thème sombre, un bleu et un doré plus clairs pour rester lisibles. */
 :root[data-espace="personnel"] { --espace-accent: var(--espace-personnel); }
 :root[data-espace="equipe"] { --espace-accent: var(--espace-equipe); }
@@ -4185,7 +4185,7 @@ textarea.input { resize: vertical; font-family: inherit; }
        Une teinte plus claire ici fait vraiment "ressortir" un bouton d'une carte, tout en restant
        dans la même famille de bleu marine (même teinte, juste plus clair) plutôt qu'un bleu
        quelconque. */
-    --color-primary: #4a72ad; --espace-personnel: #7fa3dd; --espace-administration: #6f94cf; --espace-equipe: #d9a85a; --espace-parametres: #d9a85a;
+    --color-primary: #4a72ad; --espace-personnel: #7fa3dd; --espace-administration: #6f94cf; --espace-equipe: #d9a85a; --espace-parametres: #7fa3dd;
     --color-primary-hover: #3a5a8f;
     --color-primary-soft: #192134;
     /* Même repère que --color-primary-soft ci-dessus, mais poussé plus loin puisque rien n'est écrit
@@ -4223,7 +4223,7 @@ textarea.input { resize: vertical; font-family: inherit; }
   --color-text: #f2f3f5;
   --color-text-muted: #9aa0ab;
   --color-text-strong: var(--color-text);
-  --color-primary: #4a72ad; --espace-personnel: #7fa3dd; --espace-administration: #6f94cf; --espace-equipe: #d9a85a; --espace-parametres: #d9a85a;
+  --color-primary: #4a72ad; --espace-personnel: #7fa3dd; --espace-administration: #6f94cf; --espace-equipe: #d9a85a; --espace-parametres: #7fa3dd;
   --color-primary-hover: #3a5a8f;
   --color-primary-soft: #192134;
   --color-chip-bg: #2f4972;
@@ -4863,7 +4863,7 @@ textarea.input { resize: vertical; font-family: inherit; }
 }
 
 /* ---------------------------------------------------------------------
-   Paramètres plus soignés (02/12/2026) : en-tête à puce, menu en panneau, puces teintées violet, titre d'onglet avec fil d'Ariane, cartes aérées.
+   Paramètres plus soignés (02/12/2026) : en-tête à puce, menu en panneau, puces teintées de la couleur de l'espace, titre d'onglet avec fil d'Ariane, cartes aérées.
    --------------------------------------------------------------------- */
 .view-header.parametres-hero { display: flex; align-items: center; gap: 18px; background: var(--color-surface); border: 1px solid var(--color-border); border-left: 5px solid var(--espace-parametres); box-shadow: var(--shadow-sm); padding: 18px 24px; }
 .view-header.parametres-hero h1 { color: var(--color-text-strong); margin: 0; }

@@ -346,19 +346,10 @@ function getThemePreference() {
 
 /** Palettes proposées pour chaque espace : une couleur forte, dont on tire un ton moyen et un ton très clair. */
 const PALETTES_COULEURS = [
-  // Couleurs de la marque (02/12/2026) : bleu foncé et doré, proposées en premier et utilisées par défaut.
+  // Couleurs de la marque seulement (demande du 02/12/2026) : bleu foncé, bleu marine et doré. Un ancien choix (vert, violet...) retombe sur la couleur par défaut de l'espace.
   { key: 'marine', nom: 'Bleu foncé', fort: '#17284d' },
   { key: 'marine-moyen', nom: 'Bleu marine', fort: '#24406e' },
-  { key: 'dore', nom: 'Doré', fort: '#a9791f' },
-  { key: 'bleu-canard', nom: 'Bleu canard', fort: '#176775' },
-  { key: 'bleu', nom: 'Bleu', fort: '#245090' },
-  { key: 'bleu-nuit', nom: 'Bleu nuit', fort: '#2a3a69' },
-  { key: 'violet', nom: 'Violet', fort: '#7a3b61' },
-  { key: 'lavande', nom: 'Lavande', fort: '#6743a6' },
-  { key: 'vert', nom: 'Vert', fort: '#2e6e40' },
-  { key: 'bordeaux', nom: 'Bordeaux', fort: '#8b1f3a' },
-  { key: 'terre-cuite', nom: 'Terre cuite', fort: '#a8501c' },
-  { key: 'ardoise', nom: 'Ardoise', fort: '#3f4a5c' }
+  { key: 'dore', nom: 'Doré', fort: '#a9791f' }
 ];
 
 const ESPACES_COULEURS = [
@@ -386,14 +377,12 @@ function melangerHex(hex, autre, ratio) {
   return '#' + canal(0) + canal(1) + canal(2);
 }
 
-/** Anciennes palettes par défaut des espaces (avant le passage aux couleurs de la marque, 02/12/2026) : une entreprise qui les a gardées sans les choisir passe aux nouvelles. */
-const ANCIENNES_PALETTES_PAR_DEFAUT = { personnel: 'bleu', equipe: 'vert', administration: 'terre-cuite', parametres: 'lavande' };
-
 function couleursEntrepriseEffectives() {
   const reglees = (settingsRepository.getSettings().couleurs) || {};
   const defauts = DEFAULT_SETTINGS.couleurs;
   const palettesChoisies = Object.assign({}, reglees.palettes || {});
-  Object.keys(ANCIENNES_PALETTES_PAR_DEFAUT).forEach(espace => { if (palettesChoisies[espace] === ANCIENNES_PALETTES_PAR_DEFAUT[espace]) delete palettesChoisies[espace]; });
+  // Seules les palettes de la marque existent : toute autre valeur enregistrée (ancienne palette par défaut, vert, violet...) est ignorée et remplacée par la valeur par défaut de l'espace.
+  Object.keys(palettesChoisies).forEach(espace => { if (!PALETTES_COULEURS.some(p => p.key === palettesChoisies[espace])) delete palettesChoisies[espace]; });
   return {
     principale: couleurHexValide(reglees.principale) ? reglees.principale : '',
     menuTexte: couleurHexValide(reglees.menuTexte) ? reglees.menuTexte : '',
@@ -2771,13 +2760,14 @@ function openAboutModal() {
 /** Numéro de la version de l'application, affiché dans le menu du compte, le guide et les Nouveautés. À changer À CHAQUE mise en ligne,
  * en même temps que le ?v= d'index.html et la première entrée de CHANGELOG_ENTRIES : le test version-application-26-10 vérifie qu'ils
  * restent alignés. */
-const APP_VERSION = '2026.12.02.8';
+const APP_VERSION = '2026.12.02.9';
 
 const CHANGELOG_ENTRIES = [
   {
     date: 'Novembre 2026',
     version: APP_VERSION,
     items: [
+      "Paramètres en bleu : la couleur de l'espace Paramètres est le bleu marine, et plus aucune couleur hors marque n'est possible : Paramètres > Couleurs ne propose plus que Bleu foncé, Bleu marine et Doré, et un ancien choix enregistré (violet, vert, orange...) est ignoré au profit de la couleur par défaut de l'espace.",
       "Finition générale : cartes et blocs de chiffres plus arrondis avec une ombre douce, boutons et champs harmonisés (anneau de focus doré, survol doré), tableaux avec ligne survolée en doré, pastilles plus nettes, trait doré sous l'onglet actif, fenêtres arrondies avec fond flouté, messages avec liseré doré, barre du haut en verre dépoli, défilement discret, cases à cocher dorées. L'écran de connexion et d'inscription passe sur un fond marine avec halo doré et une carte plus présente. Les animations sont coupées si votre système demande moins de mouvement.",
       "Couleurs des espaces : la cause du violet, du vert et de l'orange qui restaient affichés était le réglage « Couleurs » de l'entreprise, qui prenait le dessus sur le style. Ses palettes par défaut sont maintenant le bleu foncé, le bleu marine et le doré (trois nouvelles palettes proposées en premier) ; une entreprise qui avait gardé les anciennes palettes par défaut passe automatiquement aux nouvelles, un vrai choix de couleur est conservé. En thème sombre, les couleurs sont éclaircies juste assez pour rester lisibles.",
       "Mises à jour : quand une nouvelle version est publiée pendant que la page est ouverte, un bandeau « Une nouvelle version de Nexus RH est disponible » propose de recharger (contrôle toutes les 5 minutes et au retour sur l'onglet). Fini l'impression que les changements ne sont pas là.",

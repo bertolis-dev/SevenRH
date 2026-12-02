@@ -11,10 +11,10 @@ const sb = api.sandbox;
 
 // CSS généré
 assert.strictEqual(sb.genererCssCouleursEntreprise({}), '', 'aucune couleur choisie : aucune surcharge');
-const css = sb.genererCssCouleursEntreprise({ principale: '#245090', miseEnAvant: '#a8501c', palettes: { personnel: 'bordeaux', equipe: 'vert' } });
+const css = sb.genererCssCouleursEntreprise({ principale: '#245090', miseEnAvant: '#a8501c', palettes: { personnel: 'marine', equipe: 'dore' } });
 assert.ok(css.includes('--color-primary:#245090'), 'couleur principale appliquée');
 assert.ok(css.includes('--color-gold:#a8501c'), 'mise en avant appliquée');
-assert.ok(css.includes('--espace-personnel:#8b1f3a') && css.includes('--espace-equipe:#2e6e40'), 'palettes des espaces appliquées');
+assert.ok(css.includes('--espace-personnel:#17284d') && css.includes('--espace-equipe:#a9791f'), 'palettes des espaces appliquées');
 assert.ok(/prefers-color-scheme: light/.test(css) && css.includes('[data-theme="light"]'), 'les couleurs générales ne s\'appliquent qu\'au thème clair');
 assert.ok(!sb.genererCssCouleursEntreprise({ principale: 'rouge; background:red' }).includes('--color-primary'), 'une valeur qui n\'est pas une couleur hexadécimale est ignorée');
 assert.strictEqual(sb.melangerHex('#000000', '#ffffff', 0.5), '#808080');
@@ -26,21 +26,22 @@ const onglet = api.PARAMETRES_TABS.find(t => t.key === 'couleurs');
 assert.ok(onglet && onglet.isVisible(), 'onglet Couleurs visible pour la RH');
 const html = sb.renderParametresCouleurs();
 assert.ok(html.includes('data-couleur="principale"') && html.includes('data-couleur="fond"'), 'quatre couleurs modifiables');
-assert.strictEqual((html.match(/data-palette-espace="personnel"/g) || []).length, 12, 'douze palettes par espace (les trois couleurs de la marque, puis les neuf autres)');
-assert.ok(html.includes('Bleu canard') && html.includes('Terre cuite') && html.includes('Doré') && html.includes('Bleu foncé'), 'noms des palettes');
+assert.strictEqual((html.match(/data-palette-espace="personnel"/g) || []).length, 3, 'trois palettes par espace : les couleurs de la marque');
+assert.ok(html.includes('Bleu foncé') && html.includes('Bleu marine') && html.includes('Doré'), 'noms des palettes');
+assert.ok(!html.includes('Violet') && !html.includes('Lavande') && !html.includes('Vert') && !html.includes('Terre cuite'), 'plus aucune couleur hors marque');
 
 // Enregistrement
-sb.enregistrerCouleursEntreprise({ principale: '#176775', palettes: { administration: 'ardoise' } });
+sb.enregistrerCouleursEntreprise({ principale: '#176775', palettes: { administration: 'dore' } });
 const c = sb.couleursEntrepriseEffectives();
 assert.strictEqual(c.principale, '#176775');
-assert.strictEqual(c.palettes.administration, 'ardoise');
+assert.strictEqual(c.palettes.administration, 'dore');
 assert.strictEqual(c.palettes.personnel, 'marine-moyen', 'les autres palettes gardent leur valeur (bleu marine par défaut)');
 
-// Les anciennes palettes par défaut (bleu, vert, terre cuite, lavande) passent aux couleurs de la marque ; un vrai choix est conservé
+// Une palette enregistrée qui n'est plus proposée (ancienne par défaut, vert, violet...) est ignorée : valeur par défaut de l'espace
 sb.enregistrerCouleursEntreprise({ palettes: { personnel: 'bleu', equipe: 'vert', administration: 'terre-cuite', parametres: 'lavande' } });
 const migre = sb.couleursEntrepriseEffectives();
-assert.strictEqual(JSON.stringify([migre.palettes.personnel, migre.palettes.equipe, migre.palettes.administration, migre.palettes.parametres]), JSON.stringify(['marine-moyen', 'dore', 'marine', 'dore']), 'anciennes valeurs par défaut remplacées');
-sb.enregistrerCouleursEntreprise({ palettes: { equipe: 'bordeaux' } });
-assert.strictEqual(sb.couleursEntrepriseEffectives().palettes.equipe, 'bordeaux', 'un choix explicite reste');
+assert.strictEqual(JSON.stringify([migre.palettes.personnel, migre.palettes.equipe, migre.palettes.administration, migre.palettes.parametres]), JSON.stringify(['marine-moyen', 'dore', 'marine', 'marine-moyen']), 'Paramètres en bleu, plus de violet ni de vert');
+sb.enregistrerCouleursEntreprise({ palettes: { equipe: 'marine' } });
+assert.strictEqual(sb.couleursEntrepriseEffectives().palettes.equipe, 'marine', 'un choix parmi les couleurs de la marque reste');
 
 console.log('OK — couleurs-entreprise-16-11.test.js');
