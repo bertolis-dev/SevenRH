@@ -32,7 +32,10 @@ assert.strictEqual((tickets.match(/class="tickets-mois"/g) || []).length, 6, 'si
 assert.ok((tickets.match(/Calcul du nombre de tickets/g) || []).length >= 7, 'le détail du calcul est sous le mois affiché et sous chaque mois de l\'historique');
 assert.ok(!tickets.includes('<details'), 'plus de détail replié');
 const detail = sb.renderTicketsCalculDetail({ joursOuvres: 21, joursFeriesFermetures: 1, joursAbsences: 2, regularisationTotal: 1, ajustement: -1, nbTickets: 18, montantTotal: 162, partEmployeur: 97.2, partSalarie: 64.8 }, { ticketsValeurFaciale: 9 });
-assert.ok(detail.includes('régularisation validée') && detail.includes('correction manuelle') && detail.includes('calc-total'));
+assert.ok(detail.includes('rattrapage') && detail.includes('ajustement du RH') && detail.includes('calc-total'));
+const pourquoi = sb.renderTicketsPourquoiModifie({ regularisationsValidees: [{ source: '2026-10', delta: 2 }, { source: '2026-09', delta: -1 }], ajustement: -1 }, 'erreur de saisie');
+assert.ok(pourquoi.includes('Il vous manquait 2 tickets en octobre : ils sont ajoutés à ce mois-ci.') && pourquoi.includes('Vous avez reçu 1 ticket de trop en septembre : il est retiré de ce mois-ci.') && pourquoi.includes('Le RH a retiré 1 ticket à la main sur ce mois-ci (motif : erreur de saisie).'), 'phrases simples');
+assert.strictEqual(sb.renderTicketsPourquoiModifie({ regularisationsValidees: [], ajustement: 0 }, null), '', 'rien à expliquer : pas de carte');
 
 // Ma retraite : les employeurs
 state.view = 'retraite';

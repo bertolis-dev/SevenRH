@@ -5030,3 +5030,16 @@ h1, h2, h3 { letter-spacing: -0.01em; }
   .parametres-sidebar-desktop .nav-label { white-space: nowrap; }
   .parametres-sidebar-desktop .badge { padding: 1px 7px; }
 }
+
+/* Détail du calcul des tickets : plus petit (03/12/2026) */
+.calc-eq { gap: 5px; margin-top: 8px; }
+.calc-terme { min-width: 60px; padding: 4px 8px; border-radius: 9px; }
+.calc-terme strong { font-size: 15px; }
+.calc-terme small { margin-top: 1px; font-size: 10px; }
+.calc-op { font-size: 15px; }
+.calc-repartition { font-size: 12px; }
+.tickets-mois-liste { gap: 8px; margin-top: 8px; }
+.tickets-mois { padding: 8px 10px; border-radius: 12px; }
+.tickets-mois-entete { font-size: 13px; }
+.ticket-calcul-carte h2 { font-size: 15px; }
+.tickets-pourquoi { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; font-size: 14px; }

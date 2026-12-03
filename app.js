@@ -2814,13 +2814,14 @@ function openAboutModal() {
 /** Numéro de la version de l'application, affiché dans le menu du compte, le guide et les Nouveautés. À changer À CHAQUE mise en ligne,
  * en même temps que le ?v= d'index.html et la première entrée de CHANGELOG_ENTRIES : le test version-application-26-10 vérifie qu'ils
  * restent alignés. */
-const APP_VERSION = '2026.12.03.4';
+const APP_VERSION = '2026.12.03.5';
 
 const CHANGELOG_ENTRIES = [
   {
     date: 'Novembre 2026',
     version: APP_VERSION,
     items: [
+      "Mes tickets restaurant : le détail du calcul est plus petit, et les deux cartes « Régularisation validée par le RH » et « Correction manuelle » sont remplacées par une seule carte « Pourquoi ce nombre a changé » en phrases simples (par exemple : « Il vous manquait 2 tickets en octobre : ils sont ajoutés à ce mois-ci » ; « Le RH a retiré 1 ticket à la main sur ce mois-ci (motif : ...) »). Dans le calcul, les termes s'appellent maintenant « rattrapage » et « ajustement du RH ».",
       "Paramètres : les compteurs de progression (1/5, 0/2...) à côté des rubriques du menu sont retirés.",
       "Couleurs de l'entreprise : quand un choix de couleur enregistré (vert, violet, orange...) n'existe plus et a été remplacé par celle de la marque, Paramètres > Couleurs l'explique (quel espace, quelle couleur, remplacée par laquelle) et le Centre d'action de l'accueil le signale aux personnes qui gèrent les paramètres, jusqu'à ce que le message soit lu. La première sauvegarde des couleurs remplace définitivement les anciens choix.",
       "Conditions d'utilisation : à chaque nouvelle version, le propriétaire de l'entreprise doit les accepter à l'ouverture de l'application (fenêtre avec le résumé de ce qui change, liens vers les textes, case à cocher). L'acceptation est conservée avec la date et l'heure, la version, son nom et la circonstance, dans un journal des acceptations et dans le journal d'audit. Nouvel onglet Paramètres > Contrat et RGPD : état des conditions, journal et liste des sous-traitants. La case d'inscription ne fait plus accepter un contrat de sous-traitance qui n'est pas encore publié.",
@@ -31015,17 +31016,7 @@ function renderMesTicketsRestaurant() {
       ${renderTicketsCalculDetail(result, settings)}
     </div>
 
-    ${result.regularisationsValidees && result.regularisationsValidees.length ? `
-      <div class="card" style="margin-top: 12px;">
-        <p style="margin: 0;">${icon(ICONS.scale, 14)} Régularisation validée par le RH : <strong>${result.regularisationTotal >= 0 ? '+' : ''}${result.regularisationTotal} ticket${Math.abs(result.regularisationTotal) > 1 ? 's' : ''}</strong> (${result.regularisationsValidees.map(r => `${MONTH_NAMES[Number(r.source.slice(5, 7)) - 1]} : ${r.delta >= 0 ? '+' : ''}${r.delta}`).join(', ')}).</p>
-      </div>
-    ` : ''}
-
-    ${result.ajustement ? `
-      <div class="card" style="margin-top: 12px;">
-        <p style="margin: 0;">${icon(ICONS.scale, 14)} Correction manuelle ce mois : <strong>${result.ajustement >= 0 ? '+' : ''}${result.ajustement} ticket${Math.abs(result.ajustement) > 1 ? 's' : ''}</strong>${regularisation ? `, ${escapeHtml(regularisation)}` : ''}</p>
-      </div>
-    ` : ''}
+    ${renderTicketsPourquoiModifie(result, regularisation)}
 
     <div class="card" style="margin-top: 16px;">
       <h2>Historique</h2>
@@ -31197,6 +31188,25 @@ function renderTicketsEquipe() {
  * détail réutilisé par la vue équipe (renderTicketsEquipe) et la vue personnelle
  * (renderMesTicketsRestaurant) — jamais deux formulations différentes pour la même formule. */
 /** Détail du calcul d'un mois, toujours visible : jours ouvrés − fériés − congés (+ régularisation, + correction) = tickets, puis le montant et sa répartition (retour du 03/12/2026). */
+/** Quand le nombre de tickets du mois a été modifié (rattrapage d'un mois précédent validé par le RH, ou ajustement à la main), une carte en phrases simples explique pourquoi. */
+function renderTicketsPourquoiModifie(result, motifAjustement) {
+  const phrases = [];
+  (result.regularisationsValidees || []).forEach(r => {
+    const mois = MONTH_NAMES[Number(r.source.slice(5, 7)) - 1].toLowerCase();
+    const n = Math.abs(r.delta);
+    const tickets = n > 1 ? 'tickets' : 'ticket';
+    phrases.push(r.delta > 0
+      ? `Il vous manquait ${n} ${tickets} en ${mois} : ${n > 1 ? 'ils sont ajoutés' : 'il est ajouté'} à ce mois-ci.`
+      : `Vous avez reçu ${n} ${tickets} de trop en ${mois} : ${n > 1 ? 'ils sont retirés' : 'il est retiré'} de ce mois-ci.`);
+  });
+  if (result.ajustement) {
+    const n = Math.abs(result.ajustement);
+    phrases.push(`Le RH a ${result.ajustement > 0 ? 'ajouté' : 'retiré'} ${n} ticket${n > 1 ? 's' : ''} à la main sur ce mois-ci${motifAjustement ? ` (motif : ${escapeHtml(motifAjustement)})` : ''}.`);
+  }
+  if (!phrases.length) return '';
+  return `<div class="card" style="margin-top: 12px;"><h2>Pourquoi ce nombre a changé</h2><ul class="tickets-pourquoi">${phrases.map(p => `<li>${p}</li>`).join('')}</ul></div>`;
+}
+
 function renderTicketsCalculDetail(result, settings) {
   const terme = (valeur, libelle, classe = '') => `<span class="calc-terme ${classe}"><strong>${valeur}</strong><small>${libelle}</small></span>`;
   const op = (signe) => `<span class="calc-op" aria-hidden="true">${signe}</span>`;
@@ -31206,8 +31216,8 @@ function renderTicketsCalculDetail(result, settings) {
     op('−'), terme(nb(result.joursFeriesFermetures), 'fériés et fermetures', 'calc-moins'),
     op('−'), terme(nb(result.joursAbsences), result.joursAbsences > 1 ? 'jours de congé' : 'jour de congé', 'calc-moins')
   ];
-  if (result.regularisationTotal) etapes.push(op(result.regularisationTotal > 0 ? '+' : '−'), terme(nb(Math.abs(result.regularisationTotal)), 'régularisation validée', 'calc-ajust'));
-  if (result.ajustement) etapes.push(op(result.ajustement > 0 ? '+' : '−'), terme(nb(Math.abs(result.ajustement)), 'correction manuelle', 'calc-ajust'));
+  if (result.regularisationTotal) etapes.push(op(result.regularisationTotal > 0 ? '+' : '−'), terme(nb(Math.abs(result.regularisationTotal)), 'rattrapage', 'calc-ajust'));
+  if (result.ajustement) etapes.push(op(result.ajustement > 0 ? '+' : '−'), terme(nb(Math.abs(result.ajustement)), 'ajustement du RH', 'calc-ajust'));
   etapes.push(op('='), terme(nb(result.nbTickets), result.nbTickets > 1 ? 'tickets' : 'ticket', 'calc-total'));
   const valeur = Number(settings.ticketsValeurFaciale) || 0;
   return `
