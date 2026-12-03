@@ -262,6 +262,27 @@ function validerFichierCommande(fichier) {
   return { ok: true, nom: fichier.nom, base64: fichier.base64 };
 }
 
+/** Somme de contrôle de la commande, identique à signatureCommandeTickets (app.js) : bénéficiaires, titres et contenu du fichier. */
+function signatureCommande(base64, nombreSalaries, nombreTitres) {
+  const binaire = atob(base64);
+  let h = 0;
+  for (let i = 0; i < binaire.length; i++) h = (h * 31 + binaire.charCodeAt(i)) >>> 0;
+  return nombreSalaries + ":" + nombreTitres + ":" + h;
+}
+
+/** Audit du 02/12/2026 : la double validation de la commande est aussi contrôlée ICI, plus seulement dans le navigateur. Exigée quand elle est active dans les réglages et qu'au moins
+ * deux personnes ont le droit d'envoyer (RH, propriétaire) ; la commande doit avoir été validée par une autre personne que celle qui l'a soumise, et ne pas avoir changé depuis. */
+function controleDoubleValidation(reglages, habilites, periode, base64, nombreSalaries, nombreTitres) {
+  if (!reglages || reglages.ticketsCommandeDoubleValidation === false) return { ok: true };
+  if (!(habilites >= 2)) return { ok: true };
+  const entree = ((reglages.ticketsCommandesAValider || {})[periode]) || null;
+  if (!entree || !entree.validePar) return { ok: false, error: "Commande non validée : une seconde personne habilitée doit la valider avant l'envoi." };
+  if (!entree.preparePar || entree.preparePar === entree.validePar) return { ok: false, error: "La validation doit venir d'une autre personne que celle qui a soumis la commande." };
+  if (!base64) return { ok: false, error: "Fichier de commande requis pour vérifier la validation." };
+  if (entree.signature !== signatureCommande(base64, nombreSalaries, nombreTitres)) return { ok: false, error: "La commande a changé depuis sa validation : elle doit être validée de nouveau." };
+  return { ok: true };
+}
+
 function entierBorne(v, max) {
   const n = Number(v);
   return Number.isInteger(n) && n >= 0 && n <= max ? n : null;
@@ -449,6 +470,12 @@ Deno.serve(async (req) => {
         nomFichier = `commande-titres-restaurant-${corps.periode}.csv`;
         base64 = btoa(String.fromCharCode(...new TextEncoder().encode(construireCsvCommande(controle.lignes))));
       }
+
+      // Double validation contrôlée par le serveur (réglages et nombre de personnes habilitées lus en base, jamais fournis par le navigateur).
+      const { data: ligneReglages } = await admin.from("settings").select("data").eq("company_id", companyId).maybeSingle();
+      const { count: habilites } = await admin.from("employees").select("id", { count: "exact", head: true }).eq("company_id", companyId).eq("archive", false).in("role", ["rh", "proprietaire"]);
+      const controleValidation = controleDoubleValidation(ligneReglages && ligneReglages.data, habilites || 0, corps.periode, corps.fichier ? base64 : null, nombreSalaries, nombreTitres);
+      if (!controleValidation.ok) return reponse({ error: controleValidation.error }, 409);
 
       const { data: societe } = await admin.from("companies").select("raison_sociale").eq("id", companyId).maybeSingle();
       const { data: moi } = await admin.from("employees").select("prenom, nom, email").eq("id", moiId).maybeSingle();

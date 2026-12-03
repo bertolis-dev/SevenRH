@@ -234,6 +234,8 @@ function getInitialViewState() {
     documentsVue: 'personnel',
     // Audit du 26/11/2026 (section 5) : « Congés & absences » de Mon espace = mes demandes seulement ('personnel') ; celles de l'équipe et les validations sont dans Équipe ('equipe').
     absencesVue: 'personnel',
+    // Accueil de Mon espace = synthèse strictement personnelle ('personnel') ; le tableau de bord de l'équipe ou de l'entreprise est dans son espace ('collectif').
+    accueilVue: 'personnel',
     ticketsAideVue: 'personnel',
     pointeuseHistoriqueYear: new Date().getFullYear(),
     pointeuseHistoriqueMonth: new Date().getMonth(),
@@ -697,7 +699,9 @@ function escapeIcon(value) {
  * voir renderSidebar()/navigateTo() pour la résolution. `group` est purement un indice d'affichage
  * (regroupement visuel) — n'affecte jamais qui voit quoi, ça reste `roles`/`permissions` seuls. */
 const NAV_ITEMS = [
-  { key: 'dashboard', label: 'Accueil', icon: ICONS.chart, roles: ['salarie', 'manager', 'rh', 'comptabilite', 'proprietaire'] },
+  { key: 'dashboard', label: 'Accueil', icon: ICONS.chart, roles: ['salarie', 'manager', 'rh', 'comptabilite', 'proprietaire'], group: 'personnel', navParams: { accueilVue: 'personnel' } },
+  { key: 'dashboard', label: "Tableau de bord de l'équipe", icon: ICONS.chart, roles: ['manager'], group: 'equipe', navParams: { accueilVue: 'collectif' } },
+  { key: 'dashboard', label: "Tableau de bord de l'entreprise", icon: ICONS.chart, roles: ['rh', 'comptabilite', 'proprietaire'], group: 'administration', navParams: { accueilVue: 'collectif' } },
 
   // ---- Personnel ----
   // `module` (voir LANDING_ALACARTE_MODULES/hasModule) : sans effet pour un abonnement classique
@@ -861,7 +865,7 @@ const NAV_ITEMS = [
   // renderSidebar) que les deux entrées ci-dessus — accessible uniquement via le menu utilisateur.
   { key: 'parametres', label: 'Mon compte', icon: ICONS.gear, roles: Object.values(ROLES), navParams: { parametresTab: 'mon-compte' } },
   // Audit du 26/11/2026 (section 5) : le registre du personnel sort des Paramètres (l'onglet y reste aussi) et devient une entrée de l'espace Entreprise.
-  { key: 'parametres', label: 'Registre du personnel', icon: ICONS.orgchart, roles: ['rh', 'proprietaire'], permissions: [PERMISSIONS.GERER_PARAMETRES], group: 'administration', navParams: { parametresTab: 'registre-personnel' }, module: 'rh' }
+  { key: 'registre', label: 'Registre du personnel', icon: ICONS.orgchart, roles: ['rh', 'proprietaire'], permissions: [PERMISSIONS.GERER_PARAMETRES], group: 'administration', module: 'rh' }
 ];
 
 /** §correctif retour QA du 27/08/2026 (point 2) : table de correspondance préfixe de sourceKey ->
@@ -2760,13 +2764,20 @@ function openAboutModal() {
 /** Numéro de la version de l'application, affiché dans le menu du compte, le guide et les Nouveautés. À changer À CHAQUE mise en ligne,
  * en même temps que le ?v= d'index.html et la première entrée de CHANGELOG_ENTRIES : le test version-application-26-10 vérifie qu'ils
  * restent alignés. */
-const APP_VERSION = '2026.12.02.9';
+const APP_VERSION = '2026.12.03.1';
 
 const CHANGELOG_ENTRIES = [
   {
     date: 'Novembre 2026',
     version: APP_VERSION,
     items: [
+      "Mon espace : plus de repli « Plus / Moins », toutes les entrées sont visibles ; les titres-restaurant sont juste après les congés, Ma fiche et Documents tout en bas ; l'Accueil de Mon espace ne montre que votre espace (le tableau de bord de l'équipe ou de l'entreprise est dans son espace) ; le titre de l'espace en tête du menu est en majuscules, gras et dans la couleur de l'espace ; la boîte à idées reste dans Mon espace pour un salarié ou un manager (plus de deuxième espace pour une seule entrée).",
+      "Calendrier : une absence est une barre à la couleur de son type avec son nom en toutes lettres (« Congés payés », « Maladie »...), « matin » ou « après-midi » pour une demi-journée, hachurée et « en attente » tant qu'elle n'est pas validée, et la case du jour est teintée. Les RTT passent en bleu ciel.",
+      "Mes tickets restaurant : le détail du calcul est toujours visible, sous le mois affiché et sous chacun des six mois précédents (jours ouvrés − fériés − congés, plus régularisation ou correction, égale tickets, puis tickets × valeur égale montant et sa répartition). La bascule « Tickets restaurant équipe » disparaît de Mon espace, ainsi que celle de Mon planning.",
+      "Notes de frais : le rapprochement bancaire est retiré de l'écran ; les dossiers de frais ne sont plus que dans « Notes de frais de l'équipe ».",
+      "Ma retraite : l'employeur est affiché (votre entreprise actuelle) et une liste « Tous mes employeurs » reprend vos employeurs précédents et l'actuel, avec les dates.",
+      "Registre du personnel : il quitte les Paramètres et devient un écran de l'espace Entreprise. Paramètres > Attestations employeur : une attestation par salarié, toutes les attestations en un seul document PDF, et la liste en Excel. Le menu des Paramètres est plus compact (rubriques de modules sur une seule ligne).",
+      "SMIC : valeur en vigueur par date (1 867,02 € depuis le 01/06/2026, arrêté du 22 mai 2026), appliquée selon la date de début de chaque arrêt ; une valeur saisie dans Paramètres remplace le SMIC pour tous les arrêts. La commande Swile est aussi contrôlée côté serveur : sans seconde validation, la fonction d'envoi refuse la commande.",
       "Paramètres en bleu : la couleur de l'espace Paramètres est le bleu marine, et plus aucune couleur hors marque n'est possible : Paramètres > Couleurs ne propose plus que Bleu foncé, Bleu marine et Doré, et un ancien choix enregistré (violet, vert, orange...) est ignoré au profit de la couleur par défaut de l'espace.",
       "Finition générale : cartes et blocs de chiffres plus arrondis avec une ombre douce, boutons et champs harmonisés (anneau de focus doré, survol doré), tableaux avec ligne survolée en doré, pastilles plus nettes, trait doré sous l'onglet actif, fenêtres arrondies avec fond flouté, messages avec liseré doré, barre du haut en verre dépoli, défilement discret, cases à cocher dorées. L'écran de connexion et d'inscription passe sur un fond marine avec halo doré et une carte plus présente. Les animations sont coupées si votre système demande moins de mouvement.",
       "Couleurs des espaces : la cause du violet, du vert et de l'orange qui restaient affichés était le réglage « Couleurs » de l'entreprise, qui prenait le dessus sur le style. Ses palettes par défaut sont maintenant le bleu foncé, le bleu marine et le doré (trois nouvelles palettes proposées en premier) ; une entreprise qui avait gardé les anciennes palettes par défaut passe automatiquement aux nouvelles, un vrai choix de couleur est conservé. En thème sombre, les couleurs sont éclaircies juste assez pour rester lisibles.",
@@ -5236,6 +5247,11 @@ const HELP_CONTENT = {
     faq: [{ q: 'Pourquoi certains salariés n\'apparaissent pas ?', r: 'Un manager ne voit que son équipe. Un salarié archivé n\'apparaît plus par défaut : utilisez le filtre de statut pour le retrouver.' }],
     bonnesPratiques: ['Utilisez les filtres établissement/service avant de chercher un nom : la liste peut être longue sur une grande entreprise.']
   },
+  registre: {
+    title: 'Registre du personnel',
+    body: `<p>Le registre unique du personnel : nom, prénom, sexe, date de naissance, nationalité, emploi, dates d'entrée et de sortie, type de contrat, pour chaque personne qui a travaillé dans l'entreprise, y compris celles qui sont parties. Le bouton Imprimer permet de le présenter tel quel à un contrôle.</p>`,
+    faq: [{ q: 'Où est passé le registre dans les Paramètres ?', r: "Il est maintenant dans l'espace Entreprise du menu : « Registre du personnel »." }]
+  },
   organigramme: {
     title: 'Organigramme',
     body: `<p>Arbre hiérarchique basé sur les rattachements managers de chaque salarié. Filtrez par établissement/service/équipe, repliez/dépliez les branches, cliquez une personne pour ouvrir sa fiche.</p>`,
@@ -5385,6 +5401,7 @@ const GUIDE_RESUMES = {
   'tableau-compteurs': "Le solde de congés de chaque salarié, type par type.",
   'prise-en-main': "Les étapes pour renseigner vos données de départ dans le bon ordre.",
   organigramme: "Qui travaille avec qui : l'arbre hiérarchique de l'entreprise.",
+  registre: "Le registre unique du personnel, à présenter tel quel à un contrôle.",
   'export-paie': "Préparer la paie du mois : contrôler les anomalies, puis exporter les variables.",
   remuneration: "Salaires, heures supplémentaires et repos compensateur.",
   embauche: "Gérer vos recrutements : postes ouverts et candidatures reçues.",
@@ -6800,6 +6817,7 @@ const SCREEN_TIPS = {
   employees: "Filtrez par établissement ou service avant de chercher un nom, puis cliquez une ligne pour ouvrir la fiche.",
   'tableau-compteurs': "Le chiffre principal est le solde disponible. Ce qui est « en cours d'acquisition » ne se prend pas encore.",
   organigramme: "L'arbre suit le champ « Manager » des fiches : pour déplacer quelqu'un, modifiez sa fiche.",
+  registre: "Le registre est trié par date d'entrée et garde les personnes parties : imprimez-le tel quel pour un contrôle.",
   'export-paie': "Consultez l'onglet « Préparation & anomalies » avant d'exporter : il signale ce qui bloquerait la paie.",
   remuneration: "Le détail et les ajustements se font sur la fiche de chaque salarié.",
   embauche: "Partagez le QR code ou le lien : les candidats postulent sans créer de compte.",
@@ -8267,7 +8285,7 @@ function bindNotifItemEvents() {
 }
 
 /** Écran -> réglage de vue (personnelle ou collective). Un lien qui n'en précise pas ouvre la vue personnelle : sans cela, la vue de l'équipe ouverte lors d'une visite précédente restait active. */
-const REGLAGE_VUE_PAR_ECRAN = { absences: 'absencesVue', frais: 'fraisVue', pointeuse: 'pointeuseVue', formation: 'formationVue', 'mes-documents': 'documentsVue', 'mes-tickets': 'ticketsAideVue' };
+const REGLAGE_VUE_PAR_ECRAN = { tickets: 'ticketsRestaurantVue', planning: 'planningVue', dashboard: 'accueilVue', absences: 'absencesVue', frais: 'fraisVue', pointeuse: 'pointeuseVue', formation: 'formationVue', 'mes-documents': 'documentsVue', 'mes-tickets': 'ticketsAideVue' };
 
 function navigateTo(view, params = {}) {
   espaceMenuApercu = null;
@@ -8387,7 +8405,10 @@ function renderSidebar() {
   // pouvoir y aller depuis ce menu) ; seul l'AFFICHAGE ici les exclut.
   // 'boussole' : désactivée (§"Boussole" ci-dessus, NAV_ITEMS) — exclue de l'affichage exactement
   // comme 'parametres', jamais atteignable depuis l'interface tant qu'elle reste dans cette liste.
-  const items = navItemsForRole(user).filter(i => (i.key !== 'parametres' || i.group === 'administration') && i.key !== 'boussole');
+  const itemsBruts = navItemsForRole(user).filter(i => (i.key !== 'parametres' || i.group === 'administration') && i.key !== 'boussole');
+  // La boîte à idées vit dans l'espace Entreprise ; quand cet espace ne contiendrait qu'elle (salarié, manager), elle reste dans Mon espace plutôt que de créer un deuxième espace pour une seule entrée.
+  const aAutreEntreprise = itemsBruts.some(i => i.group === 'administration' && i.key !== 'idees');
+  const items = itemsBruts.map(i => (i.key === 'idees' && !aAutreEntreprise) ? Object.assign({}, i, { group: 'personnel' }) : i);
   const nav = document.getElementById('sidebar-nav');
   const pinnedNav = document.getElementById('sidebar-nav-pinned');
   // Referme toujours le panneau mobile "☰" au changement de vue (innerHTML reconstruit juste après
@@ -8427,17 +8448,6 @@ function renderSidebar() {
   const pinnedHtml = pinned.map(x => renderItem(x.item, x.index)).join('');
   const scrollable = withIndex.filter(x => x !== aideItem && x !== paramItem);
 
-  // Retour du 20/11/2026 : « Ma retraite » et « Formation » servent rarement ; rangées sous « Plus » (replié par défaut, ouvert si l'écran courant en fait partie).
-  const CLES_RARES = ['retraite', 'formation'];
-  const plusOuvert = (() => { try { return window.localStorage.getItem('nexus_menu_plus_ouvert') === '1'; } catch (err) { return false; } })();
-  const plusHtml = (rares) => {
-    if (!rares.length) return '';
-    const courante = rares.find(x => isNavItemActive(x.item, items));
-    const ouvert = plusOuvert || Boolean(courante);
-    return `<button type="button" class="nav-item nav-plus-toggle" aria-expanded="${ouvert ? 'true' : 'false'}"><span class="nav-label">${ouvert ? 'Moins' : 'Plus'}</span><span class="nav-section-chevron" aria-hidden="true"></span></button>` +
-      (ouvert ? rares.map(x => renderItem(x.item, x.index)).join('') : '');
-  };
-
   const espacesDispo = ESPACES_MENU.filter(([cle]) => scrollable.some(x => x.item.group === cle));
   const dashboard = scrollable.filter(x => !x.item.group && x.item.key === 'dashboard');
   const reste = scrollable.filter(x => !x.item.group && x.item.key !== 'dashboard');
@@ -8457,18 +8467,20 @@ function renderSidebar() {
     espacesBarreHaut = MOBILE_NAV_QUERY.matches ? '' : boutonsEspaces;
     const onglets = (MOBILE_NAV_QUERY.matches ? `<div class="nav-espaces" role="tablist" aria-label="Espaces">${boutonsEspaces}</div>` : '') +
       `<div class="nav-espace-titre" data-espace="${espaceActif}"><span class="nav-espace-icone">${icon(ICONS[ICONE_ESPACE_MENU[espaceActif]], 16)}</span><span>${libelleActif}</span></div>`;
+    // Ordre de Mon espace (retour du 03/12/2026) : les titres-restaurant juste après les congés, Ma fiche et Documents tout en bas.
+    const ORDRE_PERSONNEL = ['dashboard', 'planning', 'calendrier', 'absences', 'tickets', 'frais', 'pointeuse', 'mes-entretiens', 'formation', 'retraite', 'idees', 'ma-fiche', 'mes-documents'];
+    const rangPersonnel = (x) => { const r = ORDRE_PERSONNEL.indexOf(x.item.key); return r < 0 ? ORDRE_PERSONNEL.length : r; };
     // Ordre de lecture de l'espace Équipe : d'abord ce qu'il y a à valider, puis le suivi, puis les fiches.
-    const ORDRE_EQUIPE = ['absences', 'calendrier', 'planning', 'frais', 'tickets', 'pointeuse', 'formation', 'entretiens', 'employees', 'tableau-compteurs', 'organigramme', 'boussole'];
+    const ORDRE_EQUIPE = ['dashboard', 'absences', 'calendrier', 'planning', 'frais', 'tickets', 'pointeuse', 'formation', 'entretiens', 'employees', 'tableau-compteurs', 'organigramme', 'boussole'];
     const rang = (x) => { const r = ORDRE_EQUIPE.indexOf(x.item.key); return r < 0 ? ORDRE_EQUIPE.length : r; };
     const duEspace = scrollable.filter(x => x.item.group === espaceActif);
     if (espaceActif === 'equipe') duEspace.sort((x, y) => rang(x) - rang(y) || x.index - y.index);
-    const estRare = (x) => x.item.group === 'personnel' && CLES_RARES.includes(x.item.key);
-    const principaux = duEspace.filter(x => !estRare(x));
-    const rares = duEspace.filter(estRare);
-    scrollableHtml = onglets + dashboard.map(x => renderItem(x.item, x.index)).join('') + principaux.map(x => renderItem(x.item, x.index)).join('') + plusHtml(rares) + reste.map(x => renderItem(x.item, x.index)).join('');
+    if (espaceActif === 'personnel') duEspace.sort((x, y) => rangPersonnel(x) - rangPersonnel(y) || x.index - y.index);
+    scrollableHtml = onglets + dashboard.map(x => renderItem(x.item, x.index)).join('') + duEspace.map(x => renderItem(x.item, x.index)).join('') + reste.map(x => renderItem(x.item, x.index)).join('');
   } else {
-    const principaux = scrollable.filter(x => !CLES_RARES.includes(x.item.key));
-    scrollableHtml = principaux.map(x => renderItem(x.item, x.index)).join('') + plusHtml(scrollable.filter(x => CLES_RARES.includes(x.item.key)));
+    // Un seul espace (salarié...) : le titre « Mon espace » reste affiché en tête du menu.
+    espaceAfficheMenu = 'personnel';
+    scrollableHtml = `<div class="nav-espace-titre" data-espace="personnel"><span class="nav-espace-icone">${icon(ICONS[ICONE_ESPACE_MENU.personnel], 16)}</span><span>Mon espace</span></div>` + [...scrollable].sort((x, y) => { const o = ['dashboard', 'planning', 'calendrier', 'absences', 'tickets', 'frais', 'pointeuse', 'mes-entretiens', 'formation', 'retraite', 'idees', 'ma-fiche', 'mes-documents']; const r = (z) => { const i = o.indexOf(z.item.key); return i < 0 ? o.length : i; }; return r(x) - r(y) || x.index - y.index; }).map(x => renderItem(x.item, x.index)).join('');
   }
 
   // Couleur de l'espace affiché (et non de l'écran ouvert : on peut regarder un autre espace sans changer d'écran).
@@ -8488,18 +8500,6 @@ function renderSidebar() {
       espaceMenuApercu = btn.dataset.navEspace;
       espaceMenuMemoriser(espaceMenuApercu);
       // Sur téléphone, renderSidebar() referme le panneau ☰ : on le rouvre, l'utilisateur est en train de s'en servir.
-      const etaitOuvert = nav.classList.contains('open');
-      renderSidebar();
-      if (etaitOuvert) {
-        nav.classList.add('open');
-        document.getElementById('btn-mobile-nav-toggle')?.setAttribute('aria-expanded', 'true');
-      }
-    });
-  });
-
-  nav.querySelectorAll('.nav-plus-toggle').forEach(btn => {
-    btn.addEventListener('click', () => {
-      try { window.localStorage.setItem('nexus_menu_plus_ouvert', btn.getAttribute('aria-expanded') === 'true' ? '0' : '1'); } catch (err) { /* stockage indisponible : le choix ne survit pas au rechargement */ }
       const etaitOuvert = nav.classList.contains('open');
       renderSidebar();
       if (etaitOuvert) {
@@ -8746,6 +8746,10 @@ function renderInner() {
       root.innerHTML = renderFrais();
       bindFraisEvents();
       break;
+    case 'registre':
+      root.innerHTML = renderRegistreEcran();
+      bindParametresRegistrePersonnelEvents();
+      break;
     case 'tickets':
       root.innerHTML = renderTicketsHub();
       bindTicketsHubEvents();
@@ -8939,7 +8943,8 @@ function renderDashboard() {
   // §7.21 : bandeau d'astreinte personnel, devant TOUS les tableaux de bord (n'importe quel rôle
   // peut être d'astreinte) — la vue équipe correspondante vit dans Planning → Astreintes.
   const astreinteBanner = renderMyAstreinteBanner(user);
-  if (user.role === ROLES.SALARIE) return astreinteBanner + renderDashboardSalarie(user);
+  // Accueil de Mon espace : la synthèse personnelle, pour tous les profils. Le tableau de bord de l'équipe ou de l'entreprise s'ouvre depuis son propre espace.
+  if (user.role === ROLES.SALARIE || state.accueilVue !== 'collectif') return astreinteBanner + renderDashboardSalarie(user);
   if (user.role === ROLES.MANAGER) return astreinteBanner + renderDashboardManager();
   if (user.role === ROLES.PROPRIETAIRE) return astreinteBanner + renderDashboardProprietaire();
   return astreinteBanner + renderDashboardRH();
@@ -10800,12 +10805,18 @@ function renderRetraite() {
 
     <div class="card">
       <h2>Votre carrière dans l'entreprise</h2>
+      <p>Employeur : <strong>${escapeHtml(companyRepository.getProfile().raisonSociale || 'Votre entreprise actuelle')}</strong></p>
       ${resume.dansEntreprise.periodes.length ? `
         <p>Durée d'emploi dans l'entreprise : <strong>${formatDureeEnMois(resume.dansEntreprise.mois)}</strong>${employee.dateEmbauche ? ` (embauche le ${formatDate(employee.dateEmbauche)})` : ''}.</p>
         <div class="mini-list">
-          ${resume.dansEntreprise.periodes.map(p => `<div class="mini-list-item"><span>${formatDate(p.debut)} au ${formatDate(p.fin)}${p.type ? ` · ${escapeHtml(p.type)}` : ''}</span></div>`).join('')}
+          ${resume.dansEntreprise.periodes.map(p => `<div class="mini-list-item"><span>${formatDate(p.debut)} au ${formatDate(p.fin)} · ${escapeHtml(companyRepository.getProfile().raisonSociale || 'Entreprise actuelle')}${p.type ? ` · ${escapeHtml(p.type)}` : ''}</span></div>`).join('')}
         </div>
       ` : '<p class="text-muted">Aucune période d\'emploi renseignée sur votre fiche pour l\'instant.</p>'}
+    </div>
+
+    <div class="card" style="margin-top: 14px;">
+      <h2>Tous mes employeurs</h2>
+      ${renderEmployeursRetraite(employee, externes)}
     </div>
 
     <div class="card" style="margin-top: 14px;">
@@ -10850,6 +10861,17 @@ function renderRetraite() {
       <p class="text-muted" style="margin-top: 10px;">Pour avoir votre historique de carrière complet ici : téléchargez votre relevé officiel sur info-retraite.fr, puis conservez-le dans vos ${hasModule('rh') ? '<a href="#" id="retraite-lien-documents">documents</a>' : 'documents'}. Nexus ne se connecte pas à ces services : aucune donnée de retraite ne sort de l'application.</p>
     </div>
   `;
+}
+
+/** Liste chronologique de tous les employeurs (précédents puis entreprise actuelle), avec les dates, pour avoir son parcours complet d'un coup d'œil. */
+function renderEmployeursRetraite(employee, externes) {
+  const actuel = companyRepository.getProfile().raisonSociale || 'Entreprise actuelle';
+  const lignes = [
+    ...externes.map(p => ({ debut: p.dateDebut, fin: p.dateFin, nom: p.employeur, actuel: false })),
+    ...(employee.dateEmbauche ? [{ debut: employee.dateEmbauche, fin: employee.dateDepart || '', nom: actuel, actuel: !employee.dateDepart }] : [])
+  ].sort((a, b) => a.debut.localeCompare(b.debut));
+  if (!lignes.length) return '<p class="text-muted">Aucun employeur renseigné pour l\'instant : ajoutez vos périodes précédentes ci-dessous.</p>';
+  return `<ol class="employeurs-liste">${lignes.map(l => `<li><strong>${escapeHtml(l.nom)}</strong>${l.actuel ? ' <span class="badge badge-success">actuel</span>' : ''}<span class="text-muted">${formatDate(l.debut)} au ${l.fin ? formatDate(l.fin) : 'aujourd\'hui'}</span></li>`).join('')}</ol>`;
 }
 
 function bindRetraiteEvents() {
@@ -19313,7 +19335,7 @@ function renderEstimationIndemnitesArret(r, employee) {
     return `<h2>Estimation des indemnités</h2><p class="text-muted">Non calculable : aucun salaire brut mensuel renseigné sur la fiche salarié.</p>`;
   }
   const allRequestsEmployee = leaveRepository.getForEmployee(employee.id);
-  const estimation = calculerEstimationIndemnitesArret(r, employee, allRequestsEmployee, { carenceMaintienMaladie: settingsRepository.getSettings().carenceMaintienMaladieJours, smicMensuelBrut: settingsRepository.getSettings().smicMensuelBrut });
+  const estimation = calculerEstimationIndemnitesArret(r, employee, allRequestsEmployee, { carenceMaintienMaladie: settingsRepository.getSettings().carenceMaintienMaladieJours, smicMensuelBrut: smicSaisiParLEntreprise(settingsRepository.getSettings()) });
   if (!estimation) return '';
   const m = estimation.maintien;
   return `
@@ -21411,7 +21433,7 @@ function renderLigneVacancesScolaires(days, vacances, zone) {
  * Seule la couleur d'ORIGINE est remplacée : un type dont la couleur a été choisie dans Paramètres garde la sienne. Rien n'est réécrit en base (affichage seulement). */
 const COULEURS_CALENDRIER_DISTINCTES = {
   'Congés payés': ['#2563eb', '#2563eb'],
-  'RTT': ['#7c3aed', '#7c3aed'],
+  'RTT': ['#7c3aed', '#0ea5e9'], // bleu ciel (retour du 03/12/2026)
   'Ancienneté': ['#0891b2', '#db2777'],
   'Maladie': ['#16a34a', '#dc2626'],
   'Formation': ['#059669', '#16a34a'],
@@ -21914,11 +21936,18 @@ function renderCalendarCell(cell, sharedData) {
   const teletravailValide = info.teletravail.filter(t => t.statut === 'Validé');
   const teletravailEnAttente = info.teletravail.filter(t => t.statut !== 'Validé');
 
+  const libelleDemi = (c) => c.demiJournee ? (c.demiJournee === 'matin' ? 'matin' : 'après-midi') : '';
+  const barresConges = filters.conge === false ? '' : [...congesValides.map(c => ({ c, enAttente: false })), ...congesEnAttente.map(c => ({ c, enAttente: true }))].slice(0, 3).map(({ c, enAttente }) =>
+    calendarAbsenceBar(c.type.nom, couleurCalendrierType(c.type), { demi: libelleDemi(c), enAttente, icone: c.type.icone ? escapeIcon(c.type.icone) : icon(ICONS.sun, 12), titre: `${nomCompletAffiche(c.emp)} · ${c.type.nom}${libelleDemi(c) ? ' (' + libelleDemi(c) + ')' : ''}${enAttente ? ' (en attente de validation)' : ''}` })).join('');
+  const barresTeletravail = filters.teletravail === false ? '' : [...teletravailValide.map(t => ({ t, enAttente: false })), ...teletravailEnAttente.map(t => ({ t, enAttente: true }))].slice(0, 2).map(({ t, enAttente }) =>
+    calendarAbsenceBar('Télétravail', '#0d9488', { enAttente, icone: icon(ICONS.laptop, 12), titre: `${nomCompletAffiche(t.emp)} · télétravail${enAttente ? ' (en attente de validation)' : ''}` })).join('');
+  const premierCongeValide = congesValides[0];
+  const classeAbsente = premierCongeValide && filters.conge !== false;
   const badges = [
-    congesValides.length && filters.conge !== false ? calendarBadge('conge', ICONS.sun, congesValides.map(c => `${nomCompletAffiche(c.emp)} · ${c.type.nom}${c.demiJournee ? ` (${c.demiJournee === 'matin' ? 'matin' : 'après-midi'})` : ''}`)) : '',
-    congesEnAttente.length && filters.conge !== false ? calendarBadge('conge', ICONS.sun, congesEnAttente.map(c => `${nomCompletAffiche(c.emp)} · ${c.type.nom}${c.demiJournee ? ` (${c.demiJournee === 'matin' ? 'matin' : 'après-midi'})` : ''} (en attente)`), true) : '',
-    teletravailValide.length && filters.teletravail !== false ? calendarBadge('teletravail', ICONS.laptop, teletravailValide.map(t => `${nomCompletAffiche(t.emp)}`)) : '',
-    teletravailEnAttente.length && filters.teletravail !== false ? calendarBadge('teletravail', ICONS.laptop, teletravailEnAttente.map(t => `${nomCompletAffiche(t.emp)} (en attente)`), true) : '',
+    false && congesValides.length && filters.conge !== false ? calendarBadge('conge', ICONS.sun, congesValides.map(c => `${nomCompletAffiche(c.emp)} · ${c.type.nom}${c.demiJournee ? ` (${c.demiJournee === 'matin' ? 'matin' : 'après-midi'})` : ''}`)) : '',
+    false && congesEnAttente.length && filters.conge !== false ? calendarBadge('conge', ICONS.sun, congesEnAttente.map(c => `${nomCompletAffiche(c.emp)} · ${c.type.nom}${c.demiJournee ? ` (${c.demiJournee === 'matin' ? 'matin' : 'après-midi'})` : ''} (en attente)`), true) : '',
+    false && teletravailValide.length && filters.teletravail !== false ? calendarBadge('teletravail', ICONS.laptop, teletravailValide.map(t => `${nomCompletAffiche(t.emp)}`)) : '',
+    false && teletravailEnAttente.length && filters.teletravail !== false ? calendarBadge('teletravail', ICONS.laptop, teletravailEnAttente.map(t => `${nomCompletAffiche(t.emp)} (en attente)`), true) : '',
     info.anniversaires.length && filters.anniversaire !== false ? calendarBadge('anniversaire', ICONS.cake, info.anniversaires.map(e => `${nomCompletAffiche(e)}`)) : '',
     info.arrivees.length && filters.arrivee !== false ? calendarBadge('arrivee', ICONS.rocket, info.arrivees.map(e => `${nomCompletAffiche(e)} (arrivée)`)) : '',
     info.departs.length && filters.depart !== false ? calendarBadge('depart', ICONS.exitDoor, info.departs.map(e => `${nomCompletAffiche(e)} (départ)`)) : ''
@@ -21936,7 +21965,7 @@ function renderCalendarCell(cell, sharedData) {
   // inutilisable au tactile et cache vite plusieurs infos à la fois sur un jour chargé — une case
   // avec du contenu est en plus rendue cliquable (clavier/tactile inclus, cf. le gestionnaire
   // role="button" générique déjà en place) pour ouvrir le détail complet du jour dans une modale.
-  const hasContent = Boolean(badges || info.ferie || info.vacances || quotaAlerte);
+  const hasContent = Boolean(badges || barresConges || barresTeletravail || info.ferie || info.vacances || quotaAlerte);
   const hasAbsence = Boolean(congesValides.length || congesEnAttente.length || teletravailValide.length || teletravailEnAttente.length);
 
   // §sprint calendrier interactif : un jour sans absence, en vue personnelle (jamais en vue
@@ -21949,16 +21978,23 @@ function renderCalendarCell(cell, sharedData) {
   const isClickable = hasContent || isCreateTarget;
 
   return `
-    <div class="${classes.join(' ')}${isClickable ? ' calendar-cell-clickable' : ''}"
+    <div class="${classes.join(' ')}${isClickable ? ' calendar-cell-clickable' : ''}${classeAbsente ? ' calendar-cell-absent' : ''}"${classeAbsente ? ` style="--abs-color:${escapeHtml(couleurCalendrierType(premierCongeValide.type))}"` : ''}
       ${isClickable ? `role="button" tabindex="0" data-calendar-day="${dateStr}" ${isCreateTarget ? 'data-calendar-create="1"' : ''} aria-label="${isCreateTarget ? 'Créer une demande le' : 'Détail du'} ${escapeHtml(formatDate(dateStr))}"` : ''}>
       <div class="calendar-cell-header">
         <span class="calendar-day-number">${cell.date.getDate()}</span>
       </div>
       ${ferieVisible ? `<div class="calendar-tag calendar-tag-holiday">${escapeHtml(info.ferie.label)}</div>` : ''}
       ${quotaAlerte ? `<div class="calendar-tag calendar-tag-quota" title="Un quota d'absences simultanées est atteint ce jour-là">${icon(ICONS.warningTriangle, 11)} Quota atteint</div>` : ''}
+      ${barresConges}${barresTeletravail}
       <div class="calendar-badges">${badges}</div>
     </div>
   `;
+}
+
+/** Une absence dans une case du calendrier : une barre pleine largeur, à la couleur du type, avec son nom en toutes lettres (« Congés payés », « Maladie »...), « matin » / « après-midi »
+ * pour une demi-journée et « en attente » tant qu'elle n'est pas validée (barre hachurée). Remplace la petite icône seule, jugée illisible (retour du 03/12/2026). */
+function calendarAbsenceBar(libelle, couleur, { demi = '', enAttente = false, icone = '', titre = '' } = {}) {
+  return `<div class="calendar-absence${enAttente ? ' calendar-absence-pending' : ''}" style="--abs-color:${escapeHtml(couleur)}" title="${escapeHtml(titre || libelle)}">${icone ? `<span class="calendar-absence-icone">${icone}</span>` : ''}<span class="calendar-absence-nom">${escapeHtml(libelle)}</span>${demi ? `<small>${escapeHtml(demi)}</small>` : (enAttente ? '<small>en attente</small>' : '')}</div>`;
 }
 
 function calendarBadge(category, icon, names, pending = false) {
@@ -22192,7 +22228,7 @@ const PARAMETRES_TABS = [
   { key: 'tickets-restaurant', label: 'Tickets restaurant', groupe: 'modules', icon: ICONS.utensils, isVisible: () => canManageParametres() && hasModule('tickets'), render: renderParametresTicketsRestaurant, bind: bindParametresTicketsRestaurantEvents },
   { key: 'integrations', label: 'Intégrations', groupe: 'modules', icon: ICONS.link, isVisible: () => canManageParametres() && (hasModule('conges') || hasModule('planning') || hasModule('frais')), render: renderParametresIntegrations, bind: bindParametresIntegrationsEvents },
   { key: 'modeles-documents', label: 'Modèles de documents', groupe: 'suivi', icon: ICONS.document, isVisible: canManageParametres, render: renderParametresModelesDocuments, bind: bindParametresModelesDocumentsEvents },
-  { key: 'registre-personnel', label: 'Registre du personnel', groupe: 'suivi', icon: ICONS.orgchart, isVisible: () => canManageParametres() && hasModule('rh'), render: renderParametresRegistrePersonnel, bind: bindParametresRegistrePersonnelEvents },
+  { key: 'attestations', label: 'Attestations employeur', groupe: 'suivi', icon: ICONS.document, isVisible: () => canManageParametres() && hasModule('rh'), render: renderParametresAttestations, bind: bindParametresAttestationsEvents },
   { key: 'audit', label: 'Audit', groupe: 'suivi', icon: ICONS.search, isVisible: canManageParametres, render: renderParametresAuditHub, bind: bindParametresAuditHubEvents },
   // Seul onglet accessible à TOUT rôle (voir le commentaire au-dessus) — photo de profil visible
   // ensuite dans le Planning et partout ailleurs où renderAvatar() est utilisé. Sans groupe : affiché
@@ -22217,6 +22253,8 @@ function renderParametres() {
   // §correctif audit du 23/08/2026 (§6.4) : "Qualité des données" et "Journal d'audit" fusionnent
   // en un seul onglet "audit" (sous-onglets internes, voir renderParametresAuditHub) — un lien
   // profond vers l'ancien onglet "qualite" retombe sur "audit", sous-onglet Contrôle des dossiers.
+  // Le registre du personnel n'est plus un onglet des Paramètres : un ancien lien ouvre l'écran Registre de l'espace Entreprise.
+  if (state.parametresTab === 'registre-personnel') state.parametresTab = 'listes';
   if (state.parametresTab === 'qualite') { state.parametresTab = 'audit'; state.parametresAuditSousTab = 'controle'; }
   // §correctif audit du 23/08/2026 (§6.6) : "Comptes salariés" n'est plus un onglet séparé — la
   // gestion se fait depuis la fiche du salarié (carte "Compte"), avec un repère dans le Centre
@@ -22764,9 +22802,9 @@ function renderParametresTypesAbsences() {
           <input class="input" type="number" min="0" max="30" step="1" id="f-carence-maintien-maladie" value="${escapeHtml(settings.carenceMaintienMaladieJours)}">
         </div>
         <div class="form-field">
-          <label for="f-smic-mensuel">SMIC brut mensuel (35 h, en €)</label>
-          <input class="input" type="number" min="0" step="0.01" id="f-smic-mensuel" value="${escapeHtml(settings.smicMensuelBrut)}">
-          <p class="form-hint">Sert au plafond des indemnités journalières de la Sécurité sociale (1,4 SMIC pour les arrêts commencés depuis le 01/04/2025, décret 2025-160). À mettre à jour à chaque revalorisation du SMIC. Valeur par défaut non validée.</p>
+          <label for="f-smic-mensuel">SMIC brut mensuel (35 h, en €) : valeur à forcer</label>
+          <input class="input" type="number" min="0" step="0.01" id="f-smic-mensuel" value="${escapeHtml(smicSaisiParLEntreprise(settings) || '')}" placeholder="${escapeHtml(formatNumberFR(smicALaDate()))} (valeur en vigueur)">
+          <p class="form-hint">Sert au plafond des indemnités journalières de la Sécurité sociale (1,4 SMIC pour les arrêts commencés depuis le 01/04/2025, décret 2025-160). Laissez vide : Nexus applique le SMIC en vigueur à la date de chaque arrêt (1 867,02 € depuis le 01/06/2026). Une valeur saisie ici remplace le SMIC pour tous les arrêts.</p>
         </div>
       </div>
     </div>
@@ -22829,7 +22867,14 @@ function bindParametresTypesAbsencesEvents() {
   bindWorkflowField('f-workflow-conges-default', 'workflowCongesDefault', 'Modèle de validation des congés mis à jour.');
   bindNumberField('f-rappel-perte-conges', 'delaiRappelPerteCongesJours', 60, 'Délai de rappel mis à jour.');
   bindNumberField('f-carence-maintien-maladie', 'carenceMaintienMaladieJours', 7, 'Carence du maintien de salaire mise à jour.');
-  bindNumberField('f-smic-mensuel', 'smicMensuelBrut', 1823.03, 'SMIC mis à jour.');
+  const champSmic = document.getElementById('f-smic-mensuel');
+  if (champSmic) champSmic.addEventListener('change', () => {
+    const reglages = settingsRepository.getSettings();
+    const valeur = Number(champSmic.value);
+    reglages.smicMensuelBrut = champSmic.value !== '' && Number.isFinite(valeur) && valeur > 0 ? valeur : null;
+    settingsRepository.saveSettings(reglages);
+    showToast(reglages.smicMensuelBrut ? 'SMIC forcé pour les arrêts.' : 'SMIC en vigueur appliqué.');
+  });
   document.querySelectorAll('[data-valeur-legale-verifiee], [data-valeur-legale-validee]').forEach(bouton => {
     bouton.addEventListener('click', () => {
       const verifiee = bouton.dataset.valeurLegaleVerifiee;
@@ -26230,6 +26275,90 @@ function renderParametresRegistrePersonnel() {
   `;
 }
 
+/** Registre du personnel : écran de l'espace Entreprise (il n'est plus un onglet des Paramètres). */
+function renderRegistreEcran() {
+  return `
+    <div class="view-header">
+      <h1>Registre du personnel</h1>
+      <p class="view-subtitle">Le registre unique du personnel, à présenter tel quel à un contrôle.</p>
+    </div>
+    ${renderParametresRegistrePersonnel()}
+  `;
+}
+
+/** Paramètres > Attestations employeur : une attestation par salarié (aperçu, impression ou PDF), toutes les attestations en un seul document à imprimer, et la liste en Excel. */
+function renderParametresAttestations() {
+  const employes = employeeRepository.getAll().filter(e => state.attestationsArchives || !e.archive).sort((a, b) => (a.nom || '').localeCompare(b.nom || ''));
+  return `
+    <div class="card table-card">
+      <div class="view-header-row" style="padding: 20px 20px 0;">
+        <div>
+          <h2>Attestations employeur</h2>
+          <p class="text-muted">Générées à partir du modèle « attestation employeur » (Paramètres > Modèles de documents). Une par salarié, ou toutes d'un coup.</p>
+        </div>
+        <div class="detail-header-actions">
+          <label class="checkbox-label"><input type="checkbox" id="attestations-archives" ${state.attestationsArchives ? 'checked' : ''}> Salariés partis</label>
+          <button class="btn btn-secondary btn-sm" id="btn-attestations-excel">Exporter la liste (Excel)</button>
+          <button class="btn btn-primary btn-sm" id="btn-attestations-toutes">Toutes les attestations (PDF)</button>
+        </div>
+      </div>
+      <table class="table">
+        <thead><tr><th>Salarié</th><th>Emploi</th><th>Entrée</th><th>Sortie</th><th></th></tr></thead>
+        <tbody>${employes.map(e => `
+          <tr><td>${escapeHtml(e.prenom)} ${escapeHtml(e.nom)}</td><td>${escapeHtml(getPosteAccorde(e, settingsRepository.getSettings()) || '—')}</td><td>${e.dateEmbauche ? formatDate(e.dateEmbauche) : '—'}</td><td>${e.dateDepart ? formatDate(e.dateDepart) : '—'}</td>
+          <td style="text-align:right;"><button class="btn btn-secondary btn-sm" data-attestation-employe="${escapeHtml(e.id)}">Attestation</button></td></tr>`).join('')}
+        </tbody>
+      </table>
+    </div>`;
+}
+
+function bindParametresAttestationsEvents() {
+  document.querySelectorAll('[data-attestation-employe]').forEach(b => b.addEventListener('click', () => openAttestationEmployeurModal(b.dataset.attestationEmploye)));
+  const archives = document.getElementById('attestations-archives');
+  if (archives) archives.addEventListener('change', () => { state.attestationsArchives = archives.checked; render(); });
+  const excel = document.getElementById('btn-attestations-excel');
+  if (excel) excel.addEventListener('click', exportAttestationsEmployeurExcel);
+  const toutes = document.getElementById('btn-attestations-toutes');
+  if (toutes) toutes.addEventListener('click', openAttestationsEmployeurLotModal);
+}
+
+function listeAttestationsEmployeur() {
+  return employeeRepository.getAll().filter(e => state.attestationsArchives || !e.archive).sort((a, b) => (a.nom || '').localeCompare(b.nom || ''));
+}
+
+function exportAttestationsEmployeurExcel() {
+  const settings = settingsRepository.getSettings();
+  const lignes = listeAttestationsEmployeur();
+  const entetes = ['Matricule', 'Nom', 'Prénom', 'Emploi', 'Type de contrat', 'Date d\'entrée', 'Date de sortie'];
+  const donnees = lignes.map(e => [e.matricule || '', e.nom || '', e.prenom || '', getPosteAccorde(e, settings) || '', e.typeContrat || '', e.dateEmbauche ? formatDate(e.dateEmbauche) : '', e.dateDepart ? formatDate(e.dateDepart) : '']);
+  downloadExcelXmlFile(buildExcelXmlWorkbook(entetes, donnees, 'Attestations employeur', { zebra: true }), 'attestations-employeur.xls');
+  auditLogRepository.logAudit('Export', 'Attestations employeur', lignes.length + ' salarié(s)');
+}
+
+/** Toutes les attestations dans une seule fenêtre, une par page : « Imprimer » puis « Enregistrer en PDF » donne un seul fichier. */
+function openAttestationsEmployeurLotModal() {
+  const company = DB.getCurrentCompany();
+  const template = documentTemplateRepository.getAll().find(t => t.cle === 'attestation_employeur') || seedDocumentTemplatesDefaut().find(t => t.cle === 'attestation_employeur');
+  const lignes = listeAttestationsEmployeur();
+  const pages = lignes.map(e => {
+    const brutes = construireValeursFusionModele(e, company);
+    const echappees = {};
+    Object.keys(brutes).forEach(champ => { echappees[champ] = escapeHtml(String(brutes[champ] ?? '')); });
+    return `<div class="attestation-page" style="page-break-after: always; margin-bottom: 24px;">${fusionnerModeleDocument(escapeHtml(template.corps), echappees)}</div>`;
+  }).join('');
+  const modalRoot = document.getElementById('modal-root');
+  modalRoot.innerHTML = `
+    <div class="modal modal-large">
+      <div class="modal-header"><h2>Attestations employeur (${lignes.length})</h2><button class="btn-icon" id="btn-close-modal" aria-label="Fermer" title="Fermer">${icon(ICONS.close, 14)}</button></div>
+      <div class="modal-body"><div class="print-area" id="attestations-lot-print-area">${pages || '<p class="text-muted">Aucun salarié.</p>'}</div></div>
+      <div class="modal-footer"><button type="button" class="btn btn-secondary" id="btn-cancel-modal">Fermer</button><button type="button" class="btn btn-primary" id="btn-attestations-lot-imprimer">Imprimer / Export PDF</button></div>
+    </div>`;
+  modalRoot.classList.add('open');
+  document.getElementById('btn-close-modal').addEventListener('click', closeModal);
+  document.getElementById('btn-cancel-modal').addEventListener('click', closeModal);
+  document.getElementById('btn-attestations-lot-imprimer').addEventListener('click', () => { auditLogRepository.logAudit('Export', 'Attestations employeur (lot)', lignes.length + ' attestation(s)'); window.print(); });
+}
+
 function bindParametresRegistrePersonnelEvents() {
   document.getElementById('btn-imprimer-registre').addEventListener('click', () => window.print());
 }
@@ -26450,7 +26579,6 @@ function renderPlanning() {
       <h1>Planning</h1>
       <p class="view-subtitle">Quarts de travail, par salarié.</p>
     </div>
-    ${renderMoiEquipeToggle('planningVue', 'equipe', 'Planning équipe')}
     ${renderPlanningPostes()}
   `;
 }
@@ -29654,8 +29782,7 @@ function renderFrais() {
     </div>
 
     ${renderDraftsCard('frais')}
-    ${renderExpenseDossiersCard()}
-    ${canValider ? renderRapprochementBancaireCard() : ''}
+    ${fraisVueEquipeActive() ? renderExpenseDossiersCard() : ''}
 
     <div class="toolbar card"${barreFraisInutile ? ' style="display:none"' : ''}>
       <!-- §retour Betty du 19/09/2026 (revue de la livraison, point 3, "restent sans recherche... Notes
@@ -29741,7 +29868,7 @@ function renderExpenseRow(n) {
       <td data-label="Catégorie">${escapeHtml(n.categorie)}</td>
       <td data-label="Libellé">${escapeHtml(n.libelle)}${dossier ? ` <span class="badge badge-info" title="Fait partie du dossier">${icon(ICONS.folder, 10)} ${escapeHtml(dossier.motif)}</span>` : ''}</td>
       <td class="cell-numeric" data-label="Montant TTC">${formatCurrencyFR(n.montantTTC)}</td>
-      <td data-label="Statut">${renderExpenseStatutBadge(n)}${releveBancaireRepository.getAll().some(l => l.expenseId === n.id) ? ` <span class="badge badge-success" title="Un mouvement du relevé bancaire importé correspond à cette note">${icon(ICONS.checkCircle, 10)} Rapproché</span>` : ''}</td>
+      <td data-label="Statut">${renderExpenseStatutBadge(n)}</td>
       <td class="table-actions">
         <button class="btn-link" data-view-nf="${n.id}">Détail</button>
         <button class="btn-link" data-history="${n.id}">Historique</button>
@@ -29931,7 +30058,6 @@ function openRegrouperDossierModal() {
 function bindFraisEvents() {
   document.getElementById('btn-new-expense').addEventListener('click', () => openExpenseModal());
   document.getElementById('btn-export-frais').addEventListener('click', exportExpensesCSV);
-  bindRapprochementBancaireEvents();
 
   document.querySelectorAll('[data-select-frais]').forEach(cb => cb.addEventListener('change', (e) => {
     const id = cb.dataset.selectFrais;
@@ -30666,9 +30792,8 @@ async function renderJustificatifPreview(containerId, justificatif) {
 function renderTicketsHub() {
   const user = authRepository.getCurrentUser();
   const canVoirEquipe = hasPermission(user, PERMISSIONS.CALCULER_TICKETS_RESTAURANT);
-  const vueEquipe = canVoirEquipe && state.ticketsRestaurantVue !== 'personnel';
+  const vueEquipe = canVoirEquipe && state.ticketsRestaurantVue === 'equipe';
   return `
-    ${canVoirEquipe ? renderMoiEquipeToggle('ticketsRestaurantVue', 'equipe', 'Tickets restaurant équipe') : ''}
     ${vueEquipe ? renderTicketsEquipe() : renderMesTicketsRestaurant()}
   `;
 }
@@ -30676,8 +30801,7 @@ function renderTicketsHub() {
 function bindTicketsHubEvents() {
   const user = authRepository.getCurrentUser();
   const canVoirEquipe = hasPermission(user, PERMISSIONS.CALCULER_TICKETS_RESTAURANT);
-  if (canVoirEquipe) bindMoiEquipeToggleEvents();
-  const vueEquipe = canVoirEquipe && state.ticketsRestaurantVue !== 'personnel';
+  const vueEquipe = canVoirEquipe && state.ticketsRestaurantVue === 'equipe';
   if (vueEquipe) bindTicketsEquipeEvents();
   else bindMesTicketsRestaurantEvents();
 }
@@ -30730,10 +30854,10 @@ function renderMesTicketsRestaurant() {
       ${kpiCard('Part salarié', formatCurrencyFR(result.partSalarie), ICONS.person)}
     </div>
 
-    <details class="collapsible-panel" style="margin-top: 12px;">
-      <summary class="text-muted">Détail du calcul</summary>
-      <p class="text-muted" style="margin: 6px 0 0;">${renderTicketsDetailText(result, year, month)}</p>
-    </details>
+    <div class="card ticket-calcul-carte" style="margin-top: 12px;">
+      <h2>Détail du calcul de ${escapeHtml(MONTH_NAMES[month])} ${year}</h2>
+      ${renderTicketsCalculDetail(result, settings)}
+    </div>
 
     ${result.regularisationsValidees && result.regularisationsValidees.length ? `
       <div class="card" style="margin-top: 12px;">
@@ -30747,23 +30871,20 @@ function renderMesTicketsRestaurant() {
       </div>
     ` : ''}
 
-    <div class="card table-card" style="margin-top: 16px;">
-      <div class="view-header-row" style="padding: 16px 20px 0;">
-        <h2>Historique</h2>
+    <div class="card" style="margin-top: 16px;">
+      <h2>Historique</h2>
+      <p class="text-muted">Les six mois précédents, avec le détail du calcul sous chaque mois. Cliquez sur un mois pour le voir en grand.</p>
+      <div class="tickets-mois-liste">
+        ${historique.map(h => `
+          <div class="tickets-mois" data-mes-tickets-month="${h.year}-${h.month}" role="button" tabindex="0">
+            <div class="tickets-mois-entete">
+              <strong>${MONTH_NAMES[h.month]} ${h.year}</strong>
+              <span><strong>${h.result.nbTickets}</strong> ticket${h.result.nbTickets > 1 ? 's' : ''} · ${formatCurrencyFR(h.result.montantTotal)} · à votre charge ${formatCurrencyFR(h.result.partSalarie)}</span>
+            </div>
+            ${renderTicketsCalculDetail(h.result, settings)}
+          </div>
+        `).join('')}
       </div>
-      <table class="table">
-        <thead><tr><th>Mois</th><th class="cell-numeric">Tickets</th><th class="cell-numeric">Montant total</th><th class="cell-numeric">Part salarié</th></tr></thead>
-        <tbody>
-          ${historique.map(h => `
-            <tr class="table-row" data-mes-tickets-month="${h.year}-${h.month}">
-              <td>${MONTH_NAMES[h.month]} ${h.year}</td>
-              <td class="cell-numeric">${h.result.nbTickets}${h.result.ajustement ? ` <span class="text-muted">(correction ${h.result.ajustement >= 0 ? '+' : ''}${h.result.ajustement})</span>` : ''}</td>
-              <td class="cell-numeric">${formatCurrencyFR(h.result.montantTotal)}</td>
-              <td class="cell-numeric">${formatCurrencyFR(h.result.partSalarie)}</td>
-            </tr>
-          `).join('')}
-        </tbody>
-      </table>
     </div>
   `;
 }
@@ -30919,6 +31040,28 @@ function renderTicketsEquipe() {
 /** §retour Betty du 22/09/2026 (défaut 1.1, "pour que le chiffre soit vérifiable") : même texte de
  * détail réutilisé par la vue équipe (renderTicketsEquipe) et la vue personnelle
  * (renderMesTicketsRestaurant) — jamais deux formulations différentes pour la même formule. */
+/** Détail du calcul d'un mois, toujours visible : jours ouvrés − fériés − congés (+ régularisation, + correction) = tickets, puis le montant et sa répartition (retour du 03/12/2026). */
+function renderTicketsCalculDetail(result, settings) {
+  const terme = (valeur, libelle, classe = '') => `<span class="calc-terme ${classe}"><strong>${valeur}</strong><small>${libelle}</small></span>`;
+  const op = (signe) => `<span class="calc-op" aria-hidden="true">${signe}</span>`;
+  const nb = (n) => Number.isInteger(Number(n)) ? String(Number(n)) : formatNumberFR(n);
+  const etapes = [
+    terme(nb(result.joursOuvres), result.joursOuvres > 1 ? 'jours ouvrés' : 'jour ouvré'),
+    op('−'), terme(nb(result.joursFeriesFermetures), 'fériés et fermetures', 'calc-moins'),
+    op('−'), terme(nb(result.joursAbsences), result.joursAbsences > 1 ? 'jours de congé' : 'jour de congé', 'calc-moins')
+  ];
+  if (result.regularisationTotal) etapes.push(op(result.regularisationTotal > 0 ? '+' : '−'), terme(nb(Math.abs(result.regularisationTotal)), 'régularisation validée', 'calc-ajust'));
+  if (result.ajustement) etapes.push(op(result.ajustement > 0 ? '+' : '−'), terme(nb(Math.abs(result.ajustement)), 'correction manuelle', 'calc-ajust'));
+  etapes.push(op('='), terme(nb(result.nbTickets), result.nbTickets > 1 ? 'tickets' : 'ticket', 'calc-total'));
+  const valeur = Number(settings.ticketsValeurFaciale) || 0;
+  return `
+    <div class="calc-eq" role="group" aria-label="Calcul du nombre de tickets">${etapes.join('')}</div>
+    <div class="calc-eq calc-eq-montant" role="group" aria-label="Calcul du montant">
+      ${terme(nb(result.nbTickets), result.nbTickets > 1 ? 'tickets' : 'ticket')}${op('×')}${terme(formatCurrencyFR(valeur), 'valeur du ticket')}${op('=')}${terme(formatCurrencyFR(result.montantTotal), 'montant total', 'calc-total')}
+      <span class="calc-repartition">dont <strong>${formatCurrencyFR(result.partEmployeur)}</strong> pris en charge par l'employeur et <strong>${formatCurrencyFR(result.partSalarie)}</strong> à votre charge</span>
+    </div>`;
+}
+
 function renderTicketsDetailText(result, year, month) {
   const moisPrecedentIndex = month === 0 ? 11 : month - 1;
   const parts = [

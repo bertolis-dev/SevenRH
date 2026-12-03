@@ -78,6 +78,6 @@ Salariés et fiches, congés et absences (demi-journées, compteurs à clôture,
 ## En attente (au 27/11/2026)
 
 - Migrations 0077 et 0078 et fonction `connecteur-tickets` : écrites, à confirmer appliquées en production.
-- Durcissement des règles d'accès côté serveur (audit du 26/11/2026, section 1) : préparé hors du dépôt public, à passer en recette puis en production.
+- Plan interne de mise en production des règles d'accès côté serveur : suivi hors du dépôt.
 - Correction du double décompte des congés : codée, désactivée, à activer après validation du comparatif par l'expert-comptable.
 - Feuille de route de l'audit : lots A et B avant toute autre évolution.

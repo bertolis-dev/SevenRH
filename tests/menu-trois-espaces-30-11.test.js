@@ -24,11 +24,12 @@ function menu(role, vue, params, apercu) {
 const libelles = (html) => [...html.matchAll(/aria-label="([^"]*)"/g)].map(m => m[1].replace(/&#39;/g, "'"));
 const onglets = (html) => [...html.matchAll(/data-nav-espace="([a-z]+)"/g)].map(m => m[1]);
 
-// Salarié : Mon espace et Entreprise (boîte à idées), jamais Équipe
+// Salarié : un seul espace (pas d'onglets), la boîte à idées reste dans Mon espace faute d'autre entrée Entreprise
 let m = menu('salarie', 'dashboard');
-assert.deepStrictEqual(onglets(m.nav), ['personnel', 'administration']);
-assert.ok(m.nav.includes('<span>Mon espace</span>') && m.nav.includes('<span>Entreprise</span>'));
-assert.ok(!libelles(m.nav).includes('Boîte à idées'), 'la boîte à idées n\'est pas dans Mon espace');
+assert.deepStrictEqual(onglets(m.nav), [], 'un seul espace : pas d\'onglets');
+assert.ok(libelles(m.nav).includes('Boîte à idées') && libelles(m.nav).includes('Accueil'), 'la boîte à idées reste dans Mon espace');
+assert.ok(!libelles(m.nav).includes('Plus') && !libelles(m.nav).includes('Moins'), 'plus de repli « Plus / Moins »');
+assert.ok(libelles(m.nav).includes('Formation') && libelles(m.nav).includes('Ma retraite'), 'toutes les entrées de Mon espace sont visibles');
 
 // RH sur l'accueil : trois espaces, le menu affiche Mon espace (mémorisé par défaut)
 m = menu('rh', 'dashboard');
@@ -50,12 +51,13 @@ assert.ok(/nav-espace-tab active" data-nav-espace="administration"/.test(m.nav))
 ['Préparation de paie', 'Registre du personnel', 'Boîte à idées'].forEach(l => assert.ok(libelles(m.nav).includes(l), l + ' dans Entreprise'));
 assert.ok(!libelles(m.nav).includes('Paramètres'));
 
-// Manager : Mon espace + Équipe ; propriétaire : les trois
-assert.deepStrictEqual(onglets(menu('manager', 'dashboard').nav), ['personnel', 'equipe', 'administration']);
+// Manager : Mon espace + Équipe (la boîte à idées reste dans Mon espace) ; propriétaire : les trois
+assert.deepStrictEqual(onglets(menu('manager', 'dashboard').nav), ['personnel', 'equipe']);
 assert.deepStrictEqual(onglets(menu('proprietaire', 'dashboard').nav), ['personnel', 'equipe', 'administration']);
 
 // Le registre mène bien à l'onglet Paramètres correspondant, et la clé historique « administration » est conservée
 const app = require('fs').readFileSync(require('path').join(__dirname, '..', 'app.js'), 'utf8');
-assert.ok(app.includes("navParams: { parametresTab: 'registre-personnel' }"));
+assert.ok(app.includes("{ key: 'registre', label: 'Registre du personnel'"), "le registre est un vrai écran de l'espace Entreprise");
+assert.ok(!app.includes("{ key: 'registre-personnel', label: 'Registre du personnel', groupe"), 'et plus un onglet des Paramètres');
 assert.ok(app.includes("['administration', 'Entreprise']"));
 console.log('OK — menu-trois-espaces-30-11.test.js');

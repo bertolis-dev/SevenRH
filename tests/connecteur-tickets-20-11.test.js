@@ -16,7 +16,7 @@ const finClient = source.indexOf('Deno.serve(');
 assert.ok(debutClient > 0 && finClient > debutClient, 'client Swile repéré');
 
 const code = source.slice(debutCoeur, finCoeur) + '\n' + source.slice(debutClient, finClient) + `
-  return { doitEtreProvisionne, estParti, profilSouhaite, differences, synchroniser, periodeLibelle, echapperCsv, validerLignesCommande, construireCsvCommande, validerFichierCommande, entierBorne, clientSwile, nettoyerEnTete, MAX_CHANGEMENTS_PAR_APPEL };`;
+  return { signatureCommande, controleDoubleValidation, doitEtreProvisionne, estParti, profilSouhaite, differences, synchroniser, periodeLibelle, echapperCsv, validerLignesCommande, construireCsvCommande, validerFichierCommande, entierBorne, clientSwile, nettoyerEnTete, MAX_CHANGEMENTS_PAR_APPEL };`;
 const C = new Function(code)();
 
 const AUJ = '2026-11-20';
@@ -179,5 +179,21 @@ const rows = [
   assert.ok(/revoke all on connecteurs_tickets_secrets from public, anon, authenticated/.test(sql), 'droits retirés');
   assert.ok(/insert into schema_migrations \(version\) values \('0078_connecteurs_tickets_restaurant'\)/.test(sql), 'la migration s\'enregistre');
 
-  console.log('OK — connecteur-tickets-20-11.test.js');
+  // ---- Audit du 02/12/2026 : double validation contrôlée par le serveur ----
+{
+  const b64 = Buffer.from('MR;A;B\r\n').toString('base64');
+  const sig = C.signatureCommande(b64, 2, 10);
+  assert.ok(/^2:10:\d+$/.test(sig), 'signature : bénéficiaires, titres, somme de contrôle');
+  const reglages = (entree) => ({ ticketsCommandeDoubleValidation: true, ticketsCommandesAValider: { '2026-11': entree } });
+  assert.strictEqual(C.controleDoubleValidation(reglages(null), 2, '2026-11', b64, 2, 10).ok, false, 'commande jamais soumise : refusée');
+  assert.strictEqual(C.controleDoubleValidation(reglages({ signature: sig, preparePar: 'a' }), 2, '2026-11', b64, 2, 10).ok, false, 'soumise mais non validée : refusée');
+  assert.strictEqual(C.controleDoubleValidation(reglages({ signature: sig, preparePar: 'a', validePar: 'a' }), 2, '2026-11', b64, 2, 10).ok, false, 'validée par la même personne : refusée');
+  assert.strictEqual(C.controleDoubleValidation(reglages({ signature: sig, preparePar: 'a', validePar: 'b' }), 2, '2026-11', Buffer.from('autre contenu').toString('base64'), 2, 10).ok, false, 'fichier modifié depuis la validation : refusée');
+  assert.strictEqual(C.controleDoubleValidation(reglages({ signature: sig, preparePar: 'a', validePar: 'b' }), 2, '2026-11', b64, 2, 10).ok, true, 'validée par une autre personne, fichier identique : acceptée');
+  assert.strictEqual(C.controleDoubleValidation(reglages({ signature: sig, preparePar: 'a', validePar: 'b' }), 2, '2026-11', null, 2, 10).ok, false, 'sans fichier, la signature ne peut pas être vérifiée');
+  assert.strictEqual(C.controleDoubleValidation(reglages(null), 1, '2026-11', b64, 2, 10).ok, true, 'une seule personne habilitée : pas de double validation possible');
+  assert.strictEqual(C.controleDoubleValidation({ ticketsCommandeDoubleValidation: false }, 3, '2026-11', b64, 2, 10).ok, true, 'réglage désactivé');
+}
+
+console.log('OK — connecteur-tickets-20-11.test.js');
 })().catch(err => { console.error(err); process.exit(1); });

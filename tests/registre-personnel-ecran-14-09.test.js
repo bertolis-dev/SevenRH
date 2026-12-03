@@ -10,9 +10,10 @@ const { loadAppJs } = require('./load-app-js');
 function run() {
   // ---- L'onglet existe, réservé à gererParametres + module RH ----
   {
-    const { PARAMETRES_TABS } = loadAppJs();
-    const tab = PARAMETRES_TABS.find(t => t.key === 'registre-personnel');
-    assert.ok(tab, 'l\'onglet "Registre du personnel" doit exister');
+    // Retour du 03/12/2026 : le registre n'est plus un onglet des Paramètres, c'est un écran de l'espace Entreprise.
+    const { PARAMETRES_TABS, NAV_ITEMS } = loadAppJs();
+    assert.ok(!PARAMETRES_TABS.some(t => t.key === 'registre-personnel'), 'plus d\'onglet Registre dans les Paramètres');
+    assert.ok(NAV_ITEMS.some(i => i.key === 'registre' && i.group === 'administration'), 'écran Registre de l\'espace Entreprise');
   }
 
   // ---- Le tableau contient les mentions obligatoires, trié par date d'entrée, y compris un

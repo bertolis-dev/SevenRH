@@ -154,10 +154,11 @@ async function runEcran() {
   assert.ok(htmlApresImport.includes('Train Paris-Lyon'), 'la note associée doit être rappelée sur la ligne rapprochée');
   assert.ok(!htmlApresImport.includes('Rapprocher automatiquement'), 'plus rien à rapprocher : le bouton ne doit pas s\'afficher pour rien');
 
+  // Retour du 03/12/2026 : le rapprochement bancaire ne s'affiche plus dans Notes de frais (la logique d'import et de rapprochement reste disponible).
   const htmlListe = renderFrais();
-  assert.ok(htmlListe.includes('Rapproché'), 'la note elle-même doit afficher le badge "Rapproché" dans la liste des notes de frais');
+  assert.ok(!htmlListe.includes('Rapproché') && !htmlListe.includes('Rapprochement bancaire') && !htmlListe.includes('releve-bancaire-file'), 'plus de rapprochement bancaire dans la liste des notes de frais');
 
-  console.log('OK — rapprochement-bancaire-14-09.test.js (écran : import toujours accessible, note rapprochée rappelée, badge visible dans la liste des notes)');
+  console.log('OK — rapprochement-bancaire-14-09.test.js (la logique reste, mais l\'écran Notes de frais ne montre plus le rapprochement bancaire)');
 }
 
 runImport()

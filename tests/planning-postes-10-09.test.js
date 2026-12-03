@@ -161,7 +161,7 @@ async function run() {
     // rien d'autre (recherche, navigation semaine, sélecteur de vue) ne doit être revenu avec lui.
     assert.ok(planningHtml.includes('id="planning-postes-filter-service"'), 'le filtre service doit être réintroduit en vue équipe');
     assert.ok(!planningHtml.includes('id="planning-search"') && !planningHtml.includes('btn-planning-week'), 'seul le filtre service doit être revenu, jamais la recherche ni la navigation semaine retirées le 10/09/2026');
-    assert.ok(planningHtml.includes('data-moi-equipe'), 'le bascule "Planning équipe / Moi" doit rester');
+    assert.ok(!planningHtml.includes('data-moi-equipe'), 'plus de bascule Planning équipe / Moi : une entrée de menu par vue (retour du 03/12/2026)');
     assert.ok(planningHtml.includes('09:00-16:00'), 'la grille de quarts doit être affichée directement dans Planning');
 
     // "Moi" doit filtrer la grille au seul utilisateur courant (RH ici, sans quart) — le quart de

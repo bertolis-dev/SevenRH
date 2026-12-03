@@ -85,7 +85,14 @@ const refDate = '2026-08-27'; // previous = 01/06/2025-31/05/2026, previous2 = 0
 // ---- Réglages : SMIC et échéances ----
 {
   const s = DB.getSettings();
-  assert.ok(s.smicMensuelBrut > 1800, 'SMIC paramétrable, valeur par défaut renseignée');
+  assert.strictEqual(s.smicMensuelBrut, null, "SMIC : aucune valeur figée, la table datée s'applique");
+  assert.strictEqual(sandbox.smicALaDate('2026-06-01'), 1867.02, 'SMIC au 01/06/2026');
+  assert.strictEqual(sandbox.smicALaDate('2026-05-31'), 1823.03, 'SMIC avant le 01/06/2026');
+  assert.strictEqual(sandbox.smicALaDate('2025-03-01'), 1801.8, 'SMIC en 2025');
+  assert.strictEqual(sandbox.smicSaisiParLEntreprise({ smicMensuelBrut: 1823.03 }), null, "l'ancienne valeur par défaut enregistrée n'est pas un choix");
+  assert.strictEqual(sandbox.smicSaisiParLEntreprise({ smicMensuelBrut: 1900 }), 1900, 'une valeur saisie est conservée');
+  assert.ok(Math.abs(sandbox.calculerPlafondSJBIndicatif('2026-07-01') - 1867.02 * 1.4 * 3 / 91.25) < 0.01, "plafond calculé avec le SMIC en vigueur à la date de l'arrêt");
+  assert.ok(Math.abs(sandbox.calculerPlafondSJBIndicatif('2026-02-01') - 1823.03 * 1.4 * 3 / 91.25) < 0.01);
   assert.strictEqual(s.entretienProfessionnelPeriodiciteAnnees, 4);
   assert.strictEqual(s.bilanRecapitulatifAnnees, 8);
 }

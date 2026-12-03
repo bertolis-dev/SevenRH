@@ -4989,3 +4989,44 @@ h1, h2, h3 { letter-spacing: -0.01em; }
 .login-logo .logo-mark { width: 52px; height: 52px; padding: 5px; box-shadow: 0 6px 16px -8px rgba(23, 40, 77, 0.45); }
 .login-card h1 { font-size: 30px; }
 .login-card .btn-primary { padding: 12px 18px; font-size: 15px; }
+
+/* Titre de l'espace en tête du menu : clairement un titre (majuscules, gras, couleur de l'espace, trait dessous), pas un bouton (02/12/2026) */
+#sidebar-nav .nav-espace-titre { margin: 2px 0 10px; padding: 6px 4px 10px; gap: 10px; border-bottom: 2px solid var(--espace-accent, var(--color-primary)); font-size: 13px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--espace-accent, var(--color-primary)); cursor: default; user-select: none; }
+
+/* Absences lisibles dans le calendrier personnel : barre à la couleur du type avec son nom, case teintée (03/12/2026) */
+.calendar-absence { display: flex; align-items: center; gap: 5px; margin-top: 4px; padding: 4px 7px; border-radius: 8px; border-left: 4px solid var(--abs-color); background: color-mix(in srgb, var(--abs-color) 18%, var(--color-surface)); color: var(--color-text-strong); font-size: 12px; font-weight: 700; line-height: 1.2; overflow: hidden; }
+.calendar-absence-icone { display: inline-flex; color: var(--abs-color); flex-shrink: 0; }
+.calendar-absence-nom { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.calendar-absence small { margin-left: auto; padding-left: 4px; font-size: 10px; font-weight: 700; opacity: 0.8; white-space: nowrap; }
+.calendar-absence-pending { border: 1px dashed color-mix(in srgb, var(--abs-color) 70%, transparent); border-left: 4px solid var(--abs-color); background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--abs-color) 8%, var(--color-surface)) 0 6px, color-mix(in srgb, var(--abs-color) 20%, var(--color-surface)) 6px 12px); }
+.calendar-cell.calendar-cell-absent { background: color-mix(in srgb, var(--abs-color) 8%, var(--color-surface)); box-shadow: inset 0 3px 0 var(--abs-color); }
+
+/* Tickets restaurant : détail du calcul en toutes lettres sous chaque mois (03/12/2026) */
+.calc-eq { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+.calc-terme { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; min-width: 78px; padding: 8px 12px; border-radius: 12px; background: var(--color-muted-soft); border: 1px solid var(--color-border-soft); text-align: center; }
+.calc-terme strong { font-family: var(--font-serif); font-size: 21px; font-weight: 600; line-height: 1.1; color: var(--color-text-strong); }
+.calc-terme small { margin-top: 2px; font-size: 11px; color: var(--color-text-muted); line-height: 1.2; }
+.calc-terme.calc-moins strong { color: var(--color-danger); }
+.calc-terme.calc-ajust { background: var(--color-gold-soft); border-color: color-mix(in srgb, var(--color-gold) 50%, transparent); }
+.calc-terme.calc-total { background: linear-gradient(135deg, var(--landing-navy-700), var(--landing-navy-900)); border-color: transparent; }
+.calc-terme.calc-total strong { color: var(--landing-gold-300); }
+.calc-terme.calc-total small { color: rgba(255, 255, 255, 0.8); }
+.calc-op { font-size: 22px; font-weight: 700; color: var(--color-gold); }
+.calc-repartition { flex-basis: 100%; font-size: 13px; color: var(--color-text-muted); }
+.tickets-mois-liste { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
+.tickets-mois { padding: 12px 14px; border: 1px solid var(--color-border-soft); border-radius: 14px; background: var(--color-surface); cursor: pointer; transition: box-shadow 0.15s ease, border-color 0.15s ease; }
+.tickets-mois:hover { border-color: color-mix(in srgb, var(--color-gold) 55%, var(--color-border)); box-shadow: var(--shadow-md); }
+.tickets-mois-entete { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+.employeurs-liste { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
+.employeurs-liste li span.text-muted { margin-left: 8px; }
+
+/* Paramètres : menu plus compact, les rubriques de modules ne prennent plus la place de deux lignes (03/12/2026) */
+@media (min-width: 861px) {
+  :root[data-espace="parametres"] .parametres-sidebar-desktop { width: 300px; }
+  .parametres-sidebar-desktop .nav-item { padding: 4px 8px; gap: 9px; font-size: 13.5px; }
+  .parametres-sidebar-desktop .nav-icon { width: 24px; height: 24px; border-radius: 8px; }
+  .parametres-sidebar-desktop .nav-icon svg { width: 14px; height: 14px; }
+  .parametres-sidebar-desktop .parametres-groupe { padding: 10px 8px 4px; }
+  .parametres-sidebar-desktop .nav-label { white-space: nowrap; }
+  .parametres-sidebar-desktop .badge { padding: 1px 7px; }
+}

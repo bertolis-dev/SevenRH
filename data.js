@@ -568,7 +568,7 @@ const DEFAULT_SETTINGS = {
   ticketsCommandeDoubleValidation: true,
   ticketsCommandesAValider: {},
   // Audit du 26/11/2026 : SMIC brut mensuel (35 h) qui sert au plafond des IJ (1,4 SMIC depuis le 01/04/2025). À mettre à jour à chaque revalorisation ; valeur par défaut non validée.
-  smicMensuelBrut: 1823.03,
+  smicMensuelBrut: null,
   // Audit du 26/11/2026 (loi n° 2025-989 du 24/10/2025) : entretien de parcours professionnel dans l'année qui suit l'arrivée, puis tous les 4 ans ; état des lieux récapitulatif tous les 8 ans. Réglables (un accord peut prévoir mieux, jamais plus de 4 ans).
   entretienProfessionnelPremierAnnees: 1,
   entretienProfessionnelPeriodiciteAnnees: 4,
@@ -9093,7 +9093,7 @@ function libelleAbsencePartage(leaveType) {
  * dateVerification vide = jamais vérifiée (traitée comme à vérifier). Une valeur est « validée » seulement quand l'entreprise l'a confirmée (expert-comptable, juriste) dans Paramètres ;
  * sinon elle porte la mention « valeur par défaut non validée ». La date de vérification est celle où la source a été relue pour la dernière fois, pas la date de validation. */
 const VALEURS_LEGALES = [
-  { id: 'smic', libelle: 'SMIC brut mensuel (35 h)', source: 'Décret annuel de revalorisation du SMIC', dateEffet: '2026-01-01', dateVerification: '2026-11-27', reglage: 'smicMensuelBrut' },
+  { id: 'smic', libelle: 'SMIC brut mensuel (35 h) : 1 867,02 € depuis le 01/06/2026', source: 'Arrêté du 22 mai 2026 relatif au relèvement du SMIC (ministère du Travail)', dateEffet: '2026-06-01', dateVerification: '2026-12-03', reglage: 'smicMensuelBrut' },
   { id: 'ij-plafond', libelle: 'Plafond des IJ maladie : 1,4 SMIC (1,8 avant le 01/04/2025)', source: 'Décret n° 2025-160 du 20/02/2025, art. R323-4 du Code de la sécurité sociale', dateEffet: '2025-04-01', dateVerification: '2026-11-26' },
   { id: 'entretien-4-8', libelle: 'Entretien de parcours tous les 4 ans, bilan récapitulatif tous les 8 ans', source: 'Loi n° 2025-989 du 24/10/2025', dateEffet: '2025-10-24', dateVerification: '2026-11-26', reglage: 'entretienProfessionnelPeriodiciteAnnees' },
   { id: 'seuils-effectif', libelle: 'Seuils d\'effectif 11, 50 et 250 salariés', source: 'Loi PACTE n° 2019-486 du 22/05/2019, Code du travail', dateEffet: '2020-01-01', dateVerification: '2026-09-01' },
@@ -9154,7 +9154,26 @@ function isArretTravailType(leaveType) {
 // approximer le plafond légal de l'IJ sécurité sociale (1,8 SMIC), même esprit que les barèmes
 // kilométriques moto/cyclomoteur : valeur affichée comme estimation, jamais comme un montant CPAM
 // garanti.
-const SMIC_MENSUEL_BRUT_INDICATIF = 1823.03; // SMIC brut mensuel 35 h au 01/01/2026 ; l'entreprise le met à jour dans Paramètres (settings.smicMensuelBrut)
+/** SMIC brut mensuel (35 h) par période, du plus récent au plus ancien. Le SMIC d'un arrêt est celui en vigueur à son début. Chaque ligne reprend une revalorisation officielle ;
+ * 1 867,02 € au 01/06/2026 vérifié le 03/12/2026 (arrêté du 22 mai 2026, ministère du Travail). L'entreprise peut forcer une valeur dans Paramètres (settings.smicMensuelBrut). */
+const SMIC_MENSUEL_BRUT_PAR_PERIODE = [
+  { debut: '2026-06-01', mensuel: 1867.02 },
+  { debut: '2026-01-01', mensuel: 1823.03 },
+  { debut: '2024-11-01', mensuel: 1801.80 }
+];
+
+/** SMIC brut mensuel applicable à une date (aujourd'hui par défaut). */
+function smicALaDate(dateISO) {
+  const date = String(dateISO || toISODate(new Date()));
+  const periode = SMIC_MENSUEL_BRUT_PAR_PERIODE.find(p => date >= p.debut);
+  return (periode || SMIC_MENSUEL_BRUT_PAR_PERIODE[SMIC_MENSUEL_BRUT_PAR_PERIODE.length - 1]).mensuel;
+}
+
+/** SMIC saisi à la main par l'entreprise, ou null. L'ancienne valeur par défaut (1 823,03 €), enregistrée telle quelle avec les réglages avant la table datée, n'est pas un choix : elle est ignorée. */
+function smicSaisiParLEntreprise(settings) {
+  const v = Number(settings && settings.smicMensuelBrut);
+  return Number.isFinite(v) && v > 0 && v !== 1823.03 ? v : null;
+}
 
 /** Plafond des IJ maladie en multiple du SMIC : 1,8 jusqu'au 31/03/2025, 1,4 pour les arrêts commencés à partir du 01/04/2025 (décret n° 2025-160 du 20/02/2025, art. R323-4 CSS). */
 function coefficientPlafondIJ(dateDebutArret) {
@@ -9215,7 +9234,7 @@ function calculerSalaireJournalierBase(salaireBrutMensuel) {
 }
 
 function calculerPlafondSJBIndicatif(dateDebutArret, smicMensuelBrut) {
-  const smic = Number(smicMensuelBrut) > 0 ? Number(smicMensuelBrut) : SMIC_MENSUEL_BRUT_INDICATIF;
+  const smic = Number(smicMensuelBrut) > 0 ? Number(smicMensuelBrut) : smicALaDate(dateDebutArret);
   return round2(smic * coefficientPlafondIJ(dateDebutArret) * 3 / 91.25);
 }
 
