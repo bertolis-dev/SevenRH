@@ -2814,13 +2814,14 @@ function openAboutModal() {
 /** Numéro de la version de l'application, affiché dans le menu du compte, le guide et les Nouveautés. À changer À CHAQUE mise en ligne,
  * en même temps que le ?v= d'index.html et la première entrée de CHANGELOG_ENTRIES : le test version-application-26-10 vérifie qu'ils
  * restent alignés. */
-const APP_VERSION = '2026.12.03.3';
+const APP_VERSION = '2026.12.03.4';
 
 const CHANGELOG_ENTRIES = [
   {
     date: 'Novembre 2026',
     version: APP_VERSION,
     items: [
+      "Paramètres : les compteurs de progression (1/5, 0/2...) à côté des rubriques du menu sont retirés.",
       "Couleurs de l'entreprise : quand un choix de couleur enregistré (vert, violet, orange...) n'existe plus et a été remplacé par celle de la marque, Paramètres > Couleurs l'explique (quel espace, quelle couleur, remplacée par laquelle) et le Centre d'action de l'accueil le signale aux personnes qui gèrent les paramètres, jusqu'à ce que le message soit lu. La première sauvegarde des couleurs remplace définitivement les anciens choix.",
       "Conditions d'utilisation : à chaque nouvelle version, le propriétaire de l'entreprise doit les accepter à l'ouverture de l'application (fenêtre avec le résumé de ce qui change, liens vers les textes, case à cocher). L'acceptation est conservée avec la date et l'heure, la version, son nom et la circonstance, dans un journal des acceptations et dans le journal d'audit. Nouvel onglet Paramètres > Contrat et RGPD : état des conditions, journal et liste des sous-traitants. La case d'inscription ne fait plus accepter un contrat de sous-traitance qui n'est pas encore publié.",
       "Mon espace : plus de repli « Plus / Moins », toutes les entrées sont visibles ; les titres-restaurant sont juste après les congés, Ma fiche et Documents tout en bas ; l'Accueil de Mon espace ne montre que votre espace (le tableau de bord de l'équipe ou de l'entreprise est dans son espace) ; le titre de l'espace en tête du menu est en majuscules, gras et dans la couleur de l'espace ; la boîte à idées reste dans Mon espace pour un salarié ou un manager (plus de deuxième espace pour une seule entrée).",
@@ -22447,7 +22448,7 @@ function renderParametres() {
       ${tabsDuGroupe.map(t => `
         <button class="nav-item ${state.parametresTab === t.key ? 'active' : ''}" data-parametres-tab="${t.key}">
           <span class="nav-icon">${icon(t.icon, 16)}</span>
-          <span class="nav-label">${t.label}${parametresTabCompletionBadge(t.key)}</span>
+          <span class="nav-label">${t.label}</span>
         </button>
       `).join('')}
     `;
@@ -22478,7 +22479,7 @@ function renderParametres() {
       <!-- §demande 18/08/2026, conservé : sous 860px (voir style.css), un menu déroulant remplace
            la barre latérale — même sélection (state.parametresTab). -->
       <select class="input parametres-tab-select" id="parametres-tab-select">
-        ${visibleTabs.map(t => `<option value="${t.key}" ${state.parametresTab === t.key ? 'selected' : ''}>${t.label}${parametresTabCompletionBadge(t.key, true)}</option>`).join('')}
+        ${visibleTabs.map(t => `<option value="${t.key}" ${state.parametresTab === t.key ? 'selected' : ''}>${t.label}</option>`).join('')}
       </select>
       <div id="parametres-tab-content" class="parametres-content">
         <div class="parametres-onglet-entete">
