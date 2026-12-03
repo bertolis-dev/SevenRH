@@ -478,10 +478,24 @@ function appliquerCouleursEntreprise() {
   balise.textContent = genererCssCouleursEntreprise(couleursEntrepriseEffectives());
 }
 
+/** Noms des palettes qui ne sont plus proposées (depuis le 02/12/2026 : bleu foncé, bleu marine et doré seulement). */
+const NOMS_ANCIENNES_PALETTES = { 'bleu-canard': 'Bleu canard', bleu: 'Bleu', 'bleu-nuit': 'Bleu nuit', violet: 'Violet', lavande: 'Lavande', vert: 'Vert', bordeaux: 'Bordeaux', 'terre-cuite': 'Terre cuite', ardoise: 'Ardoise' };
+
+/** Espaces dont la palette enregistrée par l'entreprise n'existe plus et a été remplacée par la couleur par défaut de l'espace. */
+function palettesIgnorees(settings) {
+  const choisies = ((settings || settingsRepository.getSettings()).couleurs || {}).palettes || {};
+  return ESPACES_COULEURS.filter(e => choisies[e.key] && !PALETTES_COULEURS.some(p => p.key === choisies[e.key])).map(e => {
+    const defaut = PALETTES_COULEURS.find(p => p.key === DEFAULT_SETTINGS.couleurs.palettes[e.key]);
+    return { espace: e.key, libelleEspace: e.label, ancienne: NOMS_ANCIENNES_PALETTES[choisies[e.key]] || choisies[e.key], remplacePar: defaut ? defaut.nom : '' };
+  });
+}
+
 function enregistrerCouleursEntreprise(modification) {
   const reglages = settingsRepository.getSettings();
   const actuelles = Object.assign({}, DEFAULT_SETTINGS.couleurs, reglages.couleurs || {});
-  reglages.couleurs = Object.assign({}, actuelles, modification, { palettes: Object.assign({}, actuelles.palettes, (modification && modification.palettes) || {}) });
+  // Seules les palettes proposées sont conservées : une ancienne valeur (vert, violet...) est remplacée par la valeur par défaut de l'espace à la première sauvegarde.
+  const palettesValides = couleursEntrepriseEffectives().palettes;
+  reglages.couleurs = Object.assign({}, actuelles, modification, { palettes: Object.assign({}, palettesValides, (modification && modification.palettes) || {}) });
   settingsRepository.saveSettings(reglages);
   appliquerCouleursEntreprise();
 }
@@ -505,7 +519,17 @@ function renderParametresCouleurs() {
           </button>`).join('')}
       </div>
     </div>`;
+  const ignorees = palettesIgnorees(settingsRepository.getSettings());
+  const avertissement = ignorees.length && !settingsRepository.getSettings().couleursAvertissementVu ? `
+    <div class="card" role="alert" style="border-left: 5px solid var(--color-gold);">
+      <h2>Certaines couleurs enregistrées ont été remplacées</h2>
+      <p>Nexus ne propose plus que les couleurs de la marque (bleu foncé, bleu marine et doré). Les choix suivants n'existent plus et ont été remplacés par la couleur par défaut de l'espace :</p>
+      <ul>${ignorees.map(p => `<li>Espace « ${escapeHtml(p.libelleEspace)} » : ${escapeHtml(p.ancienne)} remplacé par ${escapeHtml(p.remplacePar)}</li>`).join('')}</ul>
+      <p class="text-muted">Choisissez ci-dessous une palette parmi les trois proposées pour chaque espace, ou gardez le remplacement.</p>
+      <button type="button" class="btn btn-secondary btn-sm" id="btn-couleurs-avertissement-compris">J'ai compris</button>
+    </div>` : '';
   return `
+    ${avertissement}
     <div class="card">
       <h2>Couleurs</h2>
       <p class="text-muted">Personnalisez l'apparence de Nexus aux couleurs de votre entreprise. Chaque changement s'applique tout de suite à tous vos salariés.</p>
@@ -530,6 +554,13 @@ function renderParametresCouleurs() {
 }
 
 function bindParametresCouleursEvents() {
+  const compris = document.getElementById('btn-couleurs-avertissement-compris');
+  if (compris) compris.addEventListener('click', () => {
+    const reglages = settingsRepository.getSettings();
+    reglages.couleursAvertissementVu = true;
+    settingsRepository.saveSettings(reglages);
+    render();
+  });
   const themeClair = document.getElementById('btn-couleurs-theme-clair');
   if (themeClair) themeClair.addEventListener('click', () => { applyThemePreference('light'); render(); });
   document.querySelectorAll('[data-couleur]').forEach(champ => {
@@ -2783,13 +2814,14 @@ function openAboutModal() {
 /** Numéro de la version de l'application, affiché dans le menu du compte, le guide et les Nouveautés. À changer À CHAQUE mise en ligne,
  * en même temps que le ?v= d'index.html et la première entrée de CHANGELOG_ENTRIES : le test version-application-26-10 vérifie qu'ils
  * restent alignés. */
-const APP_VERSION = '2026.12.03.2';
+const APP_VERSION = '2026.12.03.3';
 
 const CHANGELOG_ENTRIES = [
   {
     date: 'Novembre 2026',
     version: APP_VERSION,
     items: [
+      "Couleurs de l'entreprise : quand un choix de couleur enregistré (vert, violet, orange...) n'existe plus et a été remplacé par celle de la marque, Paramètres > Couleurs l'explique (quel espace, quelle couleur, remplacée par laquelle) et le Centre d'action de l'accueil le signale aux personnes qui gèrent les paramètres, jusqu'à ce que le message soit lu. La première sauvegarde des couleurs remplace définitivement les anciens choix.",
       "Conditions d'utilisation : à chaque nouvelle version, le propriétaire de l'entreprise doit les accepter à l'ouverture de l'application (fenêtre avec le résumé de ce qui change, liens vers les textes, case à cocher). L'acceptation est conservée avec la date et l'heure, la version, son nom et la circonstance, dans un journal des acceptations et dans le journal d'audit. Nouvel onglet Paramètres > Contrat et RGPD : état des conditions, journal et liste des sous-traitants. La case d'inscription ne fait plus accepter un contrat de sous-traitance qui n'est pas encore publié.",
       "Mon espace : plus de repli « Plus / Moins », toutes les entrées sont visibles ; les titres-restaurant sont juste après les congés, Ma fiche et Documents tout en bas ; l'Accueil de Mon espace ne montre que votre espace (le tableau de bord de l'équipe ou de l'entreprise est dans son espace) ; le titre de l'espace en tête du menu est en majuscules, gras et dans la couleur de l'espace ; la boîte à idées reste dans Mon espace pour un salarié ou un manager (plus de deuxième espace pour une seule entrée).",
       "Calendrier : une absence est une barre à la couleur de son type avec son nom en toutes lettres (« Congés payés », « Maladie »...), « matin » ou « après-midi » pour une demi-journée, hachurée et « en attente » tant qu'elle n'est pas validée, et la case du jour est teintée. Les RTT passent en bleu ciel.",
@@ -9243,6 +9275,12 @@ function renderDashboardActionCenter(employees, employeeIds) {
       const contractEnds = getUpcomingContractEnds(60, employees, Infinity);
       if (contractEnds.length) items.push({ icon: ICONS.document, label: `${contractEnds.length} contrat${contractEnds.length > 1 ? 's' : ''} arrivant à échéance (60 jours)`, nav: 'employees', navParams: {} });
     }
+  }
+
+  // Couleurs d'entreprise remplacées : prévenu une fois, jusqu'à ce que le message soit lu dans Paramètres > Couleurs.
+  if (hasPermission(user, PERMISSIONS.GERER_PARAMETRES) && !settingsRepository.getSettings().couleursAvertissementVu) {
+    const nbIgnorees = palettesIgnorees(settingsRepository.getSettings()).length;
+    if (nbIgnorees) items.push({ icon: ICONS.palette, label: `Les couleurs de ${nbIgnorees} espace${nbIgnorees > 1 ? 's' : ''} ont été remplacées par celles de la marque`, nav: 'parametres', navParams: { parametresTab: 'couleurs' } });
   }
 
   // Audit du 26/11/2026 (lot B) : alerte quand une valeur légale n'a pas été vérifiée depuis plus de 12 mois (ou jamais).
