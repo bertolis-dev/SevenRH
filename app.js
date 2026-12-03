@@ -2395,7 +2395,26 @@ function renderMentionReserve(source) {
 }
 
 /** Audit du 26/11/2026 : version des conditions (CGU/CGV, politique de confidentialité, contrat de sous-traitance) acceptées à l'inscription. À changer à chaque nouvelle version : la date et la version acceptées sont conservées avec le compte. */
-const CONDITIONS_VERSION = '2026-11-27';
+const CONDITIONS_VERSION = '2026-12-03';
+
+/** Ce qui change dans cette version des conditions : affiché au propriétaire à la réacceptation et conservé dans le journal. */
+const CONDITIONS_RESUME_CHANGEMENTS = [
+  "Liste complète des sous-traitants et destinataires des données : Supabase, GitHub Pages, Stripe, Resend, Anthropic et, selon les intégrations que vous activez, Slack, Microsoft Teams, Google Chat et Swile.",
+  "Le contrat de sous-traitance prévu par l'article 28 du RGPD sera soumis à votre acceptation dès sa publication.",
+  "Votre engagement à vérifier et valider les paramètres légaux (convention collective, accords d'entreprise, valeurs par défaut) avant tout usage réel.",
+  "Mentions de réserve : les informations juridiques et les calculs indicatifs de Nexus sont donnés sous réserve de l'évolution de la législation, de la convention collective et des accords d'entreprise."
+];
+
+/** Sous-traitants et destinataires listés dans Paramètres > Contrat et RGPD. */
+const SOUS_TRAITANTS = [
+  { nom: 'Supabase', role: 'Base de données et authentification' },
+  { nom: 'GitHub Pages', role: 'Hébergement du site' },
+  { nom: 'Stripe', role: 'Paiement des abonnements' },
+  { nom: 'Resend', role: 'Envoi des e-mails de notification' },
+  { nom: 'Anthropic', role: 'Analyse des demandes de support et assistant Boussole (uniquement lorsque ces fonctions sont utilisées)' },
+  { nom: 'Slack, Microsoft Teams, Google Chat', role: 'Notifications, selon l\'activation par l\'entreprise cliente' },
+  { nom: 'Swile', role: 'Titres-restaurant, selon l\'activation par l\'entreprise cliente' }
+];
 
 const LEGAL_CONTENT = {
   mentions: {
@@ -2440,7 +2459,7 @@ const LEGAL_CONTENT = {
     title: 'Politique de confidentialité',
     body: `
       <p style="margin-top:0;"><strong>Qui est responsable de vos données ?</strong><br>
-      Pour les données des salariés d'une entreprise cliente (congés, notes de frais, documents RH, arrêts de travail...), c'est cette entreprise qui est responsable du traitement au sens du RGPD ; BERTOLIS agit en qualité de sous-traitant au sens de l'article 28 du RGPD ; le contrat de sous-traitance qui encadre ce traitement est communiqué sur demande à ${LEGAL_CONTACT_EMAIL}. Pour les données de contact d'une entreprise prospect ou cliente elle-même (facturation, compte), BERTOLIS est responsable du traitement.</p>
+      Pour les données des salariés d'une entreprise cliente (congés, notes de frais, documents RH, arrêts de travail...), c'est cette entreprise qui est responsable du traitement au sens du RGPD ; BERTOLIS agit en qualité de sous-traitant au sens de l'article 28 du RGPD ; le contrat de sous-traitance prévu par l'article 28 du RGPD sera soumis à l'acceptation du client dès sa publication. Pour les données de contact d'une entreprise prospect ou cliente elle-même (facturation, compte), BERTOLIS est responsable du traitement.</p>
       <p><strong>Quelles données, pour quoi et pendant combien de temps</strong><br>
       Nexus traite les données nécessaires à la gestion des ressources humaines des entreprises clientes (identité, contrat, absences, notes de frais, documents RH...), sur la base de l'exécution du contrat conclu avec l'entreprise cliente. Les durées de conservation sont configurables par chaque entreprise (voir Paramètres → Types d'absences / Confidentialité) ; passé ce délai après le départ d'un salarié, sa fiche est anonymisée automatiquement, jamais supprimée sans trace pour les besoins de compteurs et de rapports.</p>
       <p><strong>Donnée de santé</strong><br>
@@ -2764,13 +2783,14 @@ function openAboutModal() {
 /** Numéro de la version de l'application, affiché dans le menu du compte, le guide et les Nouveautés. À changer À CHAQUE mise en ligne,
  * en même temps que le ?v= d'index.html et la première entrée de CHANGELOG_ENTRIES : le test version-application-26-10 vérifie qu'ils
  * restent alignés. */
-const APP_VERSION = '2026.12.03.1';
+const APP_VERSION = '2026.12.03.2';
 
 const CHANGELOG_ENTRIES = [
   {
     date: 'Novembre 2026',
     version: APP_VERSION,
     items: [
+      "Conditions d'utilisation : à chaque nouvelle version, le propriétaire de l'entreprise doit les accepter à l'ouverture de l'application (fenêtre avec le résumé de ce qui change, liens vers les textes, case à cocher). L'acceptation est conservée avec la date et l'heure, la version, son nom et la circonstance, dans un journal des acceptations et dans le journal d'audit. Nouvel onglet Paramètres > Contrat et RGPD : état des conditions, journal et liste des sous-traitants. La case d'inscription ne fait plus accepter un contrat de sous-traitance qui n'est pas encore publié.",
       "Mon espace : plus de repli « Plus / Moins », toutes les entrées sont visibles ; les titres-restaurant sont juste après les congés, Ma fiche et Documents tout en bas ; l'Accueil de Mon espace ne montre que votre espace (le tableau de bord de l'équipe ou de l'entreprise est dans son espace) ; le titre de l'espace en tête du menu est en majuscules, gras et dans la couleur de l'espace ; la boîte à idées reste dans Mon espace pour un salarié ou un manager (plus de deuxième espace pour une seule entrée).",
       "Calendrier : une absence est une barre à la couleur de son type avec son nom en toutes lettres (« Congés payés », « Maladie »...), « matin » ou « après-midi » pour une demi-journée, hachurée et « en attente » tant qu'elle n'est pas validée, et la case du jour est teintée. Les RTT passent en bleu ciel.",
       "Mes tickets restaurant : le détail du calcul est toujours visible, sous le mois affiché et sous chacun des six mois précédents (jours ouvrés − fériés − congés, plus régularisation ou correction, égale tickets, puis tickets × valeur égale montant et sa répartition). La bascule « Tickets restaurant équipe » disparaît de Mon espace, ainsi que celle de Mon planning.",
@@ -3553,6 +3573,8 @@ function showApp() {
   if (pendingCompanyId) DB.retryPendingSyncNow(pendingCompanyId).then(() => renderSyncFailureBanner());
   // Connecteur de prestataire de titres-restaurant : synchronisation des salariés, au plus une fois par jour (silencieuse).
   setTimeout(() => lancerSynchroTicketsAuto(), 4000);
+  // Réacceptation des conditions : présentée au propriétaire quand la version a changé (après les autres fenêtres d'accueil).
+  setTimeout(() => { if (!document.querySelector('#modal-root.open')) verifierAcceptationConditions(); }, 1500);
 }
 
 /** Après une première connexion avec un mot de passe temporaire (voir openCreerCompteConnexionModal
@@ -4089,6 +4111,100 @@ function bindBertolisErreursEvents() {
 // changement de mot de passe, menu utilisateur
 // ---------------------------------------------------------------------------
 
+/** Réacceptation des conditions (audit du 02/12/2026) : l'état d'acceptation de l'entreprise, lu dans ses réglages. */
+function etatAcceptationConditions(settings) {
+  const a = settings && settings.acceptationConditions;
+  return { aJour: Boolean(a && a.version === CONDITIONS_VERSION), derniere: a || null };
+}
+
+/** Enregistre l'acceptation de la version courante par une personne : date et heure, version, auteur, circonstance ; ajoutée au journal des acceptations et au journal d'audit. */
+function enregistrerAcceptationConditions(user, origine) {
+  const reglages = settingsRepository.getSettings();
+  const entree = { version: CONDITIONS_VERSION, date: new Date().toISOString(), parId: user.id, parNom: nomCompletAffiche(user), parEmail: user.email || '', origine };
+  reglages.acceptationConditions = entree;
+  reglages.historiqueAcceptationsConditions = [...(reglages.historiqueAcceptationsConditions || []), entree];
+  settingsRepository.saveSettings(reglages);
+  auditLogRepository.logAudit('Acceptation', 'Conditions générales et politique de confidentialité', 'version ' + CONDITIONS_VERSION, 'par ' + entree.parNom + ' (' + origine + ')');
+  return entree;
+}
+
+/** À l'ouverture de l'application par le propriétaire : si la version courante des conditions n'a pas été acceptée, on la lui présente (fenêtre à valider). Une acceptation faite à l'inscription avec la
+ * version courante est simplement reprise dans le journal. Les autres profils ne sont jamais bloqués : le contrat est celui de l'entreprise, accepté par son propriétaire. */
+async function verifierAcceptationConditions() {
+  const user = authRepository.getCurrentUser();
+  if (!user || user.role !== ROLES.PROPRIETAIRE) return;
+  if (etatAcceptationConditions(settingsRepository.getSettings()).aJour) return;
+  try {
+    const session = window.SupabaseSync && window.SupabaseSync.getSession ? await window.SupabaseSync.getSession() : null;
+    const meta = session && session.user && session.user.user_metadata && session.user.user_metadata.acceptationConditions;
+    if (meta && meta.version === CONDITIONS_VERSION) { enregistrerAcceptationConditions(user, 'inscription'); return; }
+  } catch (err) { /* sans session lisible : on présente simplement la fenêtre */ }
+  openAcceptationConditionsModal();
+}
+
+function openAcceptationConditionsModal() {
+  const dejaAcceptee = (settingsRepository.getSettings().acceptationConditions || null);
+  const modalRoot = document.getElementById('modal-root');
+  modalRoot.innerHTML = `
+    <div class="modal" data-blocking="true">
+      <div class="modal-header"><h2>Conditions d'utilisation mises à jour</h2></div>
+      <div class="modal-body">
+        <p>${dejaAcceptee ? 'Les conditions que vous aviez acceptées ont changé. ' : 'Vous n\'avez pas encore accepté les conditions d\'utilisation de Nexus RH. '}Version du ${escapeHtml(formatDate(CONDITIONS_VERSION))}. Voici ce qui change :</p>
+        <ul>${CONDITIONS_RESUME_CHANGEMENTS.map(l => `<li>${escapeHtml(l)}</li>`).join('')}</ul>
+        <p><button type="button" class="btn-link" data-legal-trigger="cgu">Lire les conditions générales d'utilisation et de vente</button> · <button type="button" class="btn-link" data-legal-trigger="confidentialite">Lire la politique de confidentialité</button></p>
+        <label class="checkbox-label" style="align-items:flex-start;"><input type="checkbox" id="f-accepter-conditions"> <span>J'ai lu et j'accepte, pour mon entreprise, les conditions générales d'utilisation et de vente et la politique de confidentialité. Je m'engage à vérifier et valider les paramètres légaux avant tout usage réel.</span></label>
+        <p class="text-muted" style="margin-top:8px;">Votre acceptation est conservée avec la date, l'heure, la version et votre nom, et inscrite au journal d'audit.</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="btn-refuser-conditions">Se déconnecter</button>
+        <button type="button" class="btn btn-primary" id="btn-accepter-conditions" disabled>Accepter et continuer</button>
+      </div>
+    </div>`;
+  modalRoot.classList.add('open');
+  // Lire un document puis le fermer ramène à cette fenêtre : elle ne se ferme que par une acceptation ou une déconnexion.
+  modalRoot.querySelectorAll('[data-legal-trigger]').forEach(b => b.addEventListener('click', () => {
+    openLegalModal(b.dataset.legalTrigger);
+    ['btn-cancel-modal', 'btn-close-modal'].forEach(id => { const el = document.getElementById(id); if (el) el.addEventListener('click', () => openAcceptationConditionsModal(), { once: true }); });
+  }));
+  const caseAcceptation = document.getElementById('f-accepter-conditions');
+  const bouton = document.getElementById('btn-accepter-conditions');
+  caseAcceptation.addEventListener('change', () => { bouton.disabled = !caseAcceptation.checked; });
+  bouton.addEventListener('click', () => {
+    if (!caseAcceptation.checked) return;
+    enregistrerAcceptationConditions(authRepository.getCurrentUser(), dejaAcceptee ? 'réacceptation' : 'première acceptation');
+    closeModal();
+    showToast('Conditions acceptées. Merci.');
+  });
+  document.getElementById('btn-refuser-conditions').addEventListener('click', async () => { closeModal(); await authRepository.logout(); showLogin(); });
+}
+
+function renderParametresContratRgpd() {
+  const reglages = settingsRepository.getSettings();
+  const etat = etatAcceptationConditions(reglages);
+  const journal = (reglages.historiqueAcceptationsConditions || []).slice().reverse();
+  return `
+    <div class="card">
+      <h2>Conditions acceptées</h2>
+      ${etat.aJour
+        ? `<p><span class="badge badge-success">À jour</span> Version du ${escapeHtml(formatDate(CONDITIONS_VERSION))}, acceptée le ${escapeHtml(formatDateTime(etat.derniere.date))} par ${escapeHtml(etat.derniere.parNom)} (${escapeHtml(etat.derniere.origine)}).</p>`
+        : `<p><span class="badge badge-warning">À accepter</span> La version du ${escapeHtml(formatDate(CONDITIONS_VERSION))} n'a pas encore été acceptée par le propriétaire${etat.derniere ? ' (dernière version acceptée : ' + escapeHtml(formatDate(etat.derniere.version)) + ')' : ''}.</p>`}
+      <p><button type="button" class="btn btn-secondary btn-sm" data-legal-trigger="cgu">Conditions générales d'utilisation et de vente</button> <button type="button" class="btn btn-secondary btn-sm" data-legal-trigger="confidentialite">Politique de confidentialité</button></p>
+      <p class="text-muted">Le contrat de sous-traitance (article 28 du RGPD) sera soumis à l'acceptation du propriétaire dès sa publication. L'adresse IP n'est pas conservée avec l'acceptation.</p>
+    </div>
+    <div class="card">
+      <h2>Journal des acceptations</h2>
+      ${journal.length ? `<table class="table"><thead><tr><th>Date et heure</th><th>Version</th><th>Personne</th><th>Circonstance</th></tr></thead><tbody>${journal.map(j => `<tr><td>${escapeHtml(formatDateTime(j.date))}</td><td>${escapeHtml(formatDate(j.version))}</td><td>${escapeHtml(j.parNom)}</td><td>${escapeHtml(j.origine)}</td></tr>`).join('')}</tbody></table>` : '<p class="text-muted">Aucune acceptation enregistrée pour l\'instant.</p>'}
+    </div>
+    <div class="card">
+      <h2>Sous-traitants et destinataires</h2>
+      <table class="table"><thead><tr><th>Prestataire</th><th>Rôle</th></tr></thead><tbody>${SOUS_TRAITANTS.map(t => `<tr><td>${escapeHtml(t.nom)}</td><td>${escapeHtml(t.role)}</td></tr>`).join('')}</tbody></table>
+    </div>`;
+}
+
+function bindParametresContratRgpdEvents() {
+  document.querySelectorAll('#parametres-tab-content [data-legal-trigger]').forEach(b => b.addEventListener('click', () => openLegalModal(b.dataset.legalTrigger)));
+}
+
 function renderLoginScreen() {
   const root = document.getElementById('login-root');
 
@@ -4215,7 +4331,7 @@ function renderSignupCompanyView() {
           <span class="password-match-indicator" id="f-signup-company-password-confirm-match"></span>
         </div>
         <div class="form-field">
-          <label class="checkbox-label" style="align-items:flex-start;"><input type="checkbox" id="f-signup-company-accept" required> <span>J'ai lu et j'accepte les <button type="button" class="btn-link" data-legal-trigger="cgu">conditions générales d'utilisation et de vente</button> et la <button type="button" class="btn-link" data-legal-trigger="confidentialite">politique de confidentialité</button> (y compris le contrat de sous-traitance de l'article 28 du RGPD). Je m'engage à vérifier et valider les paramètres légaux (convention collective, accords d'entreprise, valeurs par défaut) avant tout usage réel.</span></label>
+          <label class="checkbox-label" style="align-items:flex-start;"><input type="checkbox" id="f-signup-company-accept" required> <span>J'ai lu et j'accepte les <button type="button" class="btn-link" data-legal-trigger="cgu">conditions générales d'utilisation et de vente</button> et la <button type="button" class="btn-link" data-legal-trigger="confidentialite">politique de confidentialité</button>. Je m'engage à vérifier et valider les paramètres légaux (convention collective, accords d'entreprise, valeurs par défaut) avant tout usage réel.</span></label>
         </div>
         ${state.authError ? `<p class="login-error" role="alert">${escapeHtml(state.authError)}</p>` : ''}
         <button type="submit" class="btn btn-primary" id="btn-signup-company-submit" style="width: 100%;">Créer mon entreprise</button>
@@ -22228,6 +22344,7 @@ const PARAMETRES_TABS = [
   { key: 'tickets-restaurant', label: 'Tickets restaurant', groupe: 'modules', icon: ICONS.utensils, isVisible: () => canManageParametres() && hasModule('tickets'), render: renderParametresTicketsRestaurant, bind: bindParametresTicketsRestaurantEvents },
   { key: 'integrations', label: 'Intégrations', groupe: 'modules', icon: ICONS.link, isVisible: () => canManageParametres() && (hasModule('conges') || hasModule('planning') || hasModule('frais')), render: renderParametresIntegrations, bind: bindParametresIntegrationsEvents },
   { key: 'modeles-documents', label: 'Modèles de documents', groupe: 'suivi', icon: ICONS.document, isVisible: canManageParametres, render: renderParametresModelesDocuments, bind: bindParametresModelesDocumentsEvents },
+  { key: 'contrat-rgpd', label: 'Contrat et RGPD', groupe: 'entreprise', icon: ICONS.shield, isVisible: canManageParametres, render: renderParametresContratRgpd, bind: bindParametresContratRgpdEvents },
   { key: 'attestations', label: 'Attestations employeur', groupe: 'suivi', icon: ICONS.document, isVisible: () => canManageParametres() && hasModule('rh'), render: renderParametresAttestations, bind: bindParametresAttestationsEvents },
   { key: 'audit', label: 'Audit', groupe: 'suivi', icon: ICONS.search, isVisible: canManageParametres, render: renderParametresAuditHub, bind: bindParametresAuditHubEvents },
   // Seul onglet accessible à TOUT rôle (voir le commentaire au-dessus) — photo de profil visible

@@ -19,7 +19,7 @@ const politique = /confidentialite: \{[\s\S]*?\n  \}\n\};/.exec(app)[0];
 assert.ok(!/contrôlé[es]? côté serveur/.test(politique), 'plus de promesse de contrôle côté serveur');
 assert.ok(!/strictement limité/.test(politique));
 assert.ok(!/conforme à l'article 28/.test(politique), 'plus d\'affirmation d\'un contrat conforme non fourni');
-assert.ok(/communiqué sur demande/.test(politique));
+assert.ok(/sera soumis à l'acceptation du client/.test(politique), 'le contrat de sous-traitance est annoncé, pas affirmé existant');
 
 // ---- Inscription : case d'acceptation obligatoire, version conservée ----
 const formulaire = /id="f-signup-company-accept"[^>]*>/.exec(app)[0];

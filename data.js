@@ -558,6 +558,9 @@ const DEFAULT_SETTINGS = {
   priseEnMainEtapes: {},
   // Revue du 13/10/2026 : carence du maintien de salaire par l'employeur en maladie ordinaire (jours). 7 = à partir du 8e jour (D1226-3) ; distinct des 3 jours de carence des IJ Sécurité sociale. Valeur à valider (docs/regles-a-valider.md).
   carenceMaintienMaladieJours: 7,
+  // Réacceptation des conditions (audit du 02/12/2026) : dernière acceptation par le propriétaire et journal de toutes les acceptations ({ version, date, parId, parNom, parEmail, origine }).
+  acceptationConditions: null,
+  historiqueAcceptationsConditions: [],
   // Audit du 26/11/2026 (lot B) : validation des valeurs légales par l'entreprise ({ [id]: { validePar, valideLe, verifieLe } }) et délai d'alerte quand une vérification est ancienne.
   valeursLegalesSuivi: {},
   valeursLegalesAlerteMois: 12,
