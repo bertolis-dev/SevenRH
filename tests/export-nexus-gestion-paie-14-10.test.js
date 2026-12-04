@@ -11,7 +11,7 @@ const base = (extra) => ({
   profile: { siret: '443 061 841 00025' }, lignesPaie: [], expenses: [], employees: [], settings: {}, modules: { frais: true, tickets: true },
   ...extra
 });
-const journal = { brut: '6 500,00', charges_salariales: '1400,5', charges_patronales: 2820.25, net_a_payer: '5099,50', date_paiement: '2026-10-31', detail_par_organisme: [{ organisme: 'URSSAF', montant: '2 000' }, { organisme: 'Retraite complémentaire', montant: 300.1 }] };
+const journal = { brut: '6 500,00', charges_salariales: '1400,5', charges_patronales: 2820.25, net_a_payer: '5099,50', date_paiement: '2026-10-31', detail_par_organisme: [{ organisme: 'URSSAF', montant: '3 920,65' }, { organisme: 'Retraite complémentaire', montant: 300.1 }] };
 
 function run() {
   const { construireExportNexusGestion } = loadAppJs().sandbox;
@@ -27,7 +27,7 @@ function run() {
   validerFormatV1(x);
   assert.deepStrictEqual(x.paie, {
     brut: 6500, charges_salariales: 1400.5, charges_patronales: 2820.25, net_a_payer: 5099.5, date_paiement: '2026-10-31',
-    detail_par_organisme: [{ organisme: 'URSSAF', montant: 2000 }, { organisme: 'Retraite complémentaire', montant: 300.1 }]
+    detail_par_organisme: [{ organisme: 'URSSAF', montant: 3920.65 }, { organisme: 'Retraite complémentaire', montant: 300.1 }]
   });
   assert.deepStrictEqual(Object.keys(x), ['format', 'version', 'siren', 'periode', 'genere_le', 'notes_de_frais', 'tickets_restaurant', 'paie'], 'contrat inchangé : mêmes clés, même ordre');
 

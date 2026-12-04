@@ -8160,6 +8160,7 @@ function normaliserEnteteJournalPaie(texte) {
  *  non reconnue reste absente du résultat (à choisir à la main). Retourne { champ: indexDeColonne }. */
 function devinerColonnesJournalPaie(entetes) {
   const regles = [
+    ['prelevement_source', /prelevement.*source|impot.*(source|revenu)|^pas$|\bpas\b.*(retenu|source)/],
     ['charges_patronales', /(cotis|charge).*(patron|employeur)|part patron|patronal/],
     ['charges_salariales', /(cotis|charge).*(salari|employ(?!eur)|ouvrier)|part salari|salarial/],
     ['net_a_payer', /net.*(payer|verser|paye)|a payer|a verser/],
@@ -8180,7 +8181,7 @@ function devinerColonnesJournalPaie(entetes) {
 /** Additionne les lignes d'un journal de paie importé (une ligne par salarié ou par organisme). Les lignes « Total » du
  *  fichier sont ignorées pour ne pas compter deux fois. Colonne non associée = 0, à compléter à la main. */
 function agregerJournalPaie(lignes, colonnes) {
-  const somme = { brut: 0, charges_salariales: 0, charges_patronales: 0, net_a_payer: 0 };
+  const somme = { brut: 0, charges_salariales: 0, charges_patronales: 0, prelevement_source: 0, net_a_payer: 0 };
   const organismes = new Map();
   let lignesLues = 0;
   const lire = (ligne, champ) => (colonnes && Number.isInteger(colonnes[champ])) ? parseMontantFR(ligne[colonnes[champ]]) : null;
@@ -8204,13 +8205,79 @@ function agregerJournalPaie(lignes, colonnes) {
     brut: round2(somme.brut),
     charges_salariales: round2(somme.charges_salariales),
     charges_patronales: round2(somme.charges_patronales),
+    prelevement_source: round2(somme.prelevement_source),
     net_a_payer: round2(somme.net_a_payer),
-    detail_par_organisme: Array.from(organismes, ([organisme, montant]) => ({ organisme, montant: round2(montant) })),
+    detail_par_organisme: Array.from(organismes, ([organisme, montant]) => ({ organisme, montant: round2(montant), prelevement_source: estOrganismePrelevementSource({ organisme }) })),
     lignesLues
   };
 }
 
-/** Contrôle et normalise la saisie d'un journal de paie : montants positifs ou nuls, date réelle, organismes complets.
+/** Montant en centimes entiers (comparaisons « au centime » : jamais de test d'égalité sur des décimaux). */
+function centimesJournalPaie(n) { return Math.round(Number(n) * 100 + (n < 0 ? -1e-6 : 1e-6)); }
+
+/** Un organisme est celui du prélèvement à la source quand la ligne est cochée comme telle ou quand son nom le dit. */
+function estOrganismePrelevementSource(ligne) {
+  if (!ligne) return false;
+  if (typeof ligne.prelevement_source === 'boolean') return ligne.prelevement_source; // choix explicite de la personne
+  return /pr[eé]l[eè]vement\s+(a|à)\s+la\s+source|imp[oô]t\s+sur\s+le\s+revenu|\bPAS\b|dgfip/i.test(String(ligne.organisme || ''));
+}
+
+/** Audit du 02/12/2026 : le journal saisi ou importé doit être cohérent AVANT d'être enregistré ou exporté. Cinq égalités, au centime :
+ *   1. net avant impôt = brut − cotisations salariales (calculé, jamais saisi) ;
+ *   2. net à payer = brut − cotisations salariales − prélèvement à la source ± autres éléments ;
+ *   3. somme des organismes (hors prélèvement à la source) = cotisations salariales + cotisations patronales (les lignes d'organismes
+ *      portent un seul montant dû : les contrôles « salarial » et « patronal » de la spécification v2 seront séparés avec l'export v2) ;
+ *   4. somme des organismes du prélèvement à la source = prélèvement à la source.
+ * Les contrôles 3 et 4 ne s'appliquent que si des organismes sont renseignés (liste facultative). Fonction pure, tolérante : un montant
+ * illisible ou vide rend le contrôle « indéterminé » (ok: null), jamais faux. Retourne { ok, controles:[{ cle, libelle, attendu, obtenu, ok, message }], erreurs:[message] }. */
+function controlerCoherenceJournalPaie(saisie) {
+  const s = saisie || {};
+  const lire = (v) => { const n = parseMontantFR(v); return n === null ? null : n; };
+  const brut = lire(s.brut), sal = lire(s.charges_salariales), pat = lire(s.charges_patronales), net = lire(s.net_a_payer);
+  const pasBrut = s.prelevement_source;
+  const pas = (pasBrut === '' || pasBrut == null) ? 0 : lire(pasBrut);
+  const euro = (n) => formatCurrencyFR(round2(n));
+  const controles = [];
+  const ajouter = (cle, libelle, attendu, obtenu, message) => {
+    const determine = attendu !== null && obtenu !== null;
+    const ok = determine ? centimesJournalPaie(attendu) === centimesJournalPaie(obtenu) : null;
+    controles.push({ cle, libelle, attendu: determine ? round2(attendu) : null, obtenu: determine ? round2(obtenu) : null, ok, message: ok === false ? message(round2(attendu), round2(obtenu)) : '' });
+  };
+
+  // 2. Net à payer
+  let autres = 0, autresLisibles = true;
+  (s.autres_elements || []).forEach(l => {
+    const vide = !l || l.montant === '' || l.montant == null;
+    if (vide) return;
+    const m = lire(l.montant);
+    if (m === null) autresLisibles = false; else autres += m;
+  });
+  const netAvantImpot = (brut !== null && sal !== null) ? brut - sal : null;
+  ajouter('net_avant_impot', 'Net avant impôt = brut − cotisations salariales', netAvantImpot, netAvantImpot, () => '');
+  const netAttendu = (netAvantImpot !== null && pas !== null && autresLisibles) ? netAvantImpot - pas + autres : null;
+  ajouter('net_a_payer', 'Net à payer = brut − cotisations salariales − prélèvement à la source ± autres éléments', netAttendu, net,
+    (att, obt) => 'Le net à payer saisi (' + euro(obt) + ') ne correspond pas au calcul : brut ' + euro(brut) + ' − cotisations salariales ' + euro(sal) + ' − prélèvement à la source ' + euro(pas) + (autres ? ' ' + (autres < 0 ? '−' : '+') + ' autres éléments ' + euro(Math.abs(autres)) : '') + ' = ' + euro(att) + '.');
+
+  // 3 et 4. Organismes
+  const lignes = (s.detail_par_organisme || []).filter(l => l && (String(l.organisme || '').trim() || (l.montant !== '' && l.montant != null)));
+  if (lignes.length) {
+    let socialLisible = true, pasLisible = true, social = 0, prel = 0;
+    lignes.forEach(l => {
+      const m = lire(l.montant);
+      if (estOrganismePrelevementSource(l)) { if (m === null) pasLisible = false; else prel += m; }
+      else if (m === null) socialLisible = false; else social += m;
+    });
+    const cotisations = (sal !== null && pat !== null) ? sal + pat : null;
+    ajouter('organismes_cotisations', 'Somme des organismes = cotisations salariales + patronales', cotisations, socialLisible ? social : null,
+      (att, obt) => 'La somme des montants dus aux organismes (' + euro(obt) + ') ne correspond pas aux cotisations salariales et patronales (' + euro(att) + ').');
+    ajouter('organismes_prelevement_source', 'Organisme du prélèvement à la source = prélèvement à la source', pas, pasLisible ? prel : null,
+      (att, obt) => 'Le montant dû au titre du prélèvement à la source (' + euro(obt) + ' sur les lignes d\'organismes) ne correspond pas au prélèvement saisi (' + euro(att) + '). Cochez « Prélèvement à la source » sur la ligne concernée.');
+  }
+  const erreurs = controles.filter(c => c.ok === false).map(c => c.message);
+  return { ok: erreurs.length === 0, controles, erreurs };
+}
+
+/** Contrôle et normalise la saisie d'un journal de paie : montants positifs ou nuls, date réelle, organismes complets, et cohérence des totaux (voir controlerCoherenceJournalPaie).
  *  Retourne { ok, journal } (clés dans l'ordre du contrat) ou { ok:false, error } en français. */
 function validerJournalPaie(saisie) {
   const s = saisie || {};
@@ -8241,10 +8308,33 @@ function validerJournalPaie(saisie) {
     const montant = parseMontantFR(montantBrut);
     if (montant === null) return { ok: false, error: 'Le montant dû à ' + organisme + " n'est pas un montant valide." };
     if (montant < 0) return { ok: false, error: 'Le montant dû à ' + organisme + ' ne peut pas être négatif.' };
-    detail.push({ organisme, montant: round2(montant) });
+    const entree = { organisme, montant: round2(montant) };
+    entree.prelevement_source = estOrganismePrelevementSource(ligne);
+    detail.push(entree);
   }
   journal.detail_par_organisme = detail;
-  return { ok: true, journal };
+  // Prélèvement à la source (vide = 0) et autres éléments du net (primes nettes, acomptes, retenues… signés).
+  const pasBrut = s.prelevement_source;
+  const pas = (pasBrut === '' || pasBrut == null) ? 0 : parseMontantFR(pasBrut);
+  if (pas === null) return { ok: false, error: "Le prélèvement à la source n'est pas un montant valide." };
+  if (pas < 0) return { ok: false, error: 'Le prélèvement à la source ne peut pas être négatif.' };
+  journal.prelevement_source = round2(pas);
+  const autres = [];
+  for (const ligne of (s.autres_elements || [])) {
+    const libelle = String((ligne && ligne.libelle) || '').trim();
+    const montantBrut = ligne ? ligne.montant : '';
+    const vide = montantBrut === '' || montantBrut == null;
+    if (!libelle && vide) continue;
+    if (!libelle) return { ok: false, error: "Un montant « autre élément » n'a pas de libellé." };
+    if (vide) return { ok: false, error: 'Indiquez le montant de « ' + libelle + ' » (ou supprimez la ligne).' };
+    const montant = parseMontantFR(montantBrut);
+    if (montant === null) return { ok: false, error: 'Le montant de « ' + libelle + " » n'est pas un montant valide." };
+    autres.push({ libelle, montant: round2(montant) });
+  }
+  journal.autres_elements = autres;
+  const coherence = controlerCoherenceJournalPaie(journal);
+  if (!coherence.ok) return { ok: false, error: coherence.erreurs[0], erreurs: coherence.erreurs, controles: coherence.controles };
+  return { ok: true, journal, controles: coherence.controles };
 }
 
 /** Construit l'export « nexus-rh-export » version 1 d'un mois. Pure : aucune lecture de la base, aucun appel réseau.
@@ -8261,7 +8351,10 @@ function construireExportNexusGestion({ annee, mois, maintenant, profile, lignes
   if (journalPaie) {
     const controle = validerJournalPaie(journalPaie);
     if (!controle.ok) return { ok: false, error: 'Le journal de paie enregistré pour ce mois est incomplet : ' + controle.error + ' Corrigez-le dans Préparation de paie > Journal de paie.' };
-    paie = controle.journal;
+    // Le format v1 n'a ni prélèvement à la source ni autres éléments : ils sont contrôlés à l'enregistrement et iront dans l'export v2.
+    const { prelevement_source: _pas, autres_elements: _autres, ...contratV1 } = controle.journal;
+    contratV1.detail_par_organisme = contratV1.detail_par_organisme.map(o => ({ organisme: o.organisme, montant: o.montant }));
+    paie = contratV1;
   }
   const periode = annee + '-' + String(mois + 1).padStart(2, '0');
   const parId = new Map((employees || []).map(e => [e.id, e]));

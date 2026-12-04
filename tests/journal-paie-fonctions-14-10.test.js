@@ -55,15 +55,15 @@ function runLAgregationSommeLesLignesEtIgnoreLesTotaux() {
 
 function runLaSaisieEstControlee() {
   const { validerJournalPaie } = S();
-  const bon = validerJournalPaie({ brut: '6 500,00', charges_salariales: '1400,5', charges_patronales: 2820.25, net_a_payer: '5099,50', date_paiement: '2026-10-31', detail_par_organisme: [{ organisme: ' URSSAF ', montant: '2 000' }, { organisme: '', montant: '' }] });
+  const bon = validerJournalPaie({ brut: '6 500,00', charges_salariales: '1400,5', charges_patronales: 2820.25, net_a_payer: '5099,50', date_paiement: '2026-10-31', detail_par_organisme: [{ organisme: ' URSSAF ', montant: '4 220,75' }, { organisme: '', montant: '' }] });
   assert.strictEqual(bon.ok, true, bon.error);
   assert.strictEqual(bon.journal.brut, 6500);
   assert.strictEqual(bon.journal.charges_salariales, 1400.5);
   assert.strictEqual(bon.journal.date_paiement, '2026-10-31');
-  assert.deepStrictEqual(Array.from(bon.journal.detail_par_organisme, o => [o.organisme, o.montant]), [['URSSAF', 2000]], 'ligne vide ignorée, nom nettoyé');
-  assert.deepStrictEqual(Object.keys(bon.journal), ['brut', 'charges_salariales', 'charges_patronales', 'net_a_payer', 'date_paiement', 'detail_par_organisme'], 'clés dans l\'ordre du contrat');
+  assert.deepStrictEqual(Array.from(bon.journal.detail_par_organisme, o => [o.organisme, o.montant]), [['URSSAF', 4220.75]], 'ligne vide ignorée, nom nettoyé');
+  assert.deepStrictEqual(Object.keys(bon.journal), ['brut', 'charges_salariales', 'charges_patronales', 'net_a_payer', 'date_paiement', 'detail_par_organisme', 'prelevement_source', 'autres_elements'], 'clés dans l\'ordre du contrat');
 
-  const refus = (extra, motif) => assert.strictEqual(validerJournalPaie({ brut: 100, charges_salariales: 10, charges_patronales: 20, net_a_payer: 80, date_paiement: '2026-10-31', detail_par_organisme: [], ...extra }).ok, false, motif);
+  const refus = (extra, motif) => assert.strictEqual(validerJournalPaie({ brut: 100, charges_salariales: 10, charges_patronales: 20, net_a_payer: 90, date_paiement: '2026-10-31', detail_par_organisme: [], ...extra }).ok, false, motif);
   refus({ brut: '' }, 'brut obligatoire');
   refus({ net_a_payer: 'abc' }, 'net non numérique');
   refus({ charges_patronales: -5 }, 'montant négatif');
@@ -74,7 +74,61 @@ function runLaSaisieEstControlee() {
   console.log('OK — journal-paie-fonctions-14-10.test.js (saisie contrôlée : obligatoires, nombres, dates réelles, organismes)');
 }
 
+/** Audit du 02/12/2026 : les égalités du journal sont contrôlées au centime à l'enregistrement. */
+function runLesEgalitesDuJournalSontControlees() {
+  const { validerJournalPaie, controlerCoherenceJournalPaie, estOrganismePrelevementSource, devinerColonnesJournalPaie, agregerJournalPaie } = S();
+  const base = { brut: '3000', charges_salariales: '650,50', charges_patronales: '1300,25', prelevement_source: '180,40', net_a_payer: '2169,10', date_paiement: '2026-10-31', autres_elements: [], detail_par_organisme: [] };
+  // 3000 − 650,50 − 180,40 = 2169,10
+  assert.strictEqual(validerJournalPaie(base).ok, true, 'net = brut − salariales − PAS');
+  const avecAutres = validerJournalPaie({ ...base, net_a_payer: '2199,10', autres_elements: [{ libelle: 'Prime nette', montant: '50' }, { libelle: 'Acompte', montant: '-20' }] });
+  assert.strictEqual(avecAutres.ok, true, avecAutres.error);
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(avecAutres.journal.autres_elements)), [{ libelle: 'Prime nette', montant: 50 }, { libelle: 'Acompte', montant: -20 }]);
+
+  // Un centime d'écart suffit pour refuser, avec un message qui détaille le calcul
+  const centime = validerJournalPaie({ ...base, net_a_payer: '2169,11' });
+  assert.strictEqual(centime.ok, false, 'un centime d\'écart est refusé');
+  assert.ok(/2\s169,11/.test(centime.error) && /2\s169,10/.test(centime.error) && /prélèvement à la source/.test(centime.error), centime.error);
+  // L'oubli du prélèvement à la source (net = brut − salariales) est refusé
+  assert.strictEqual(validerJournalPaie({ ...base, net_a_payer: '2349,50' }).ok, false, 'PAS oublié dans le net');
+  assert.strictEqual(validerJournalPaie({ ...base, prelevement_source: '' , net_a_payer: '2349,50' }).ok, true, 'PAS vide = 0 : net = brut − salariales');
+  assert.strictEqual(validerJournalPaie({ ...base, prelevement_source: '-5' }).ok, false, 'PAS négatif refusé');
+  assert.strictEqual(validerJournalPaie({ ...base, autres_elements: [{ libelle: '', montant: '10' }] }).ok, false, 'autre élément sans libellé');
+  assert.strictEqual(validerJournalPaie({ ...base, autres_elements: [{ libelle: 'Prime', montant: '' }] }).ok, false, 'autre élément sans montant');
+
+  // Organismes : somme = cotisations (hors PAS) ; organisme PAS = PAS
+  const organismes = [{ organisme: 'URSSAF', montant: '1500,75' }, { organisme: 'Retraite complémentaire', montant: '450' }, { organisme: 'Prévoyance', montant: '0' }, { organisme: 'Mutuelle', montant: '0' }];
+  assert.strictEqual(validerJournalPaie({ ...base, detail_par_organisme: organismes }).ok, false, 'cotisations couvertes mais PAS absent des organismes');
+  const complets = [{ organisme: 'URSSAF', montant: '1500,75' }, { organisme: 'Retraite complémentaire', montant: '450' }, { organisme: 'DGFiP prélèvement à la source', montant: '180,40' }];
+  const ok = validerJournalPaie({ ...base, detail_par_organisme: complets });
+  assert.strictEqual(ok.ok, true, ok.error);
+  assert.strictEqual(ok.journal.detail_par_organisme[2].prelevement_source, true, 'organisme du PAS reconnu par son nom');
+  assert.strictEqual(ok.journal.detail_par_organisme[0].prelevement_source, false);
+  const ecartCotisations = validerJournalPaie({ ...base, detail_par_organisme: [{ organisme: 'URSSAF', montant: '1500,74' }, { organisme: 'Retraite', montant: '450' }, { organisme: 'DGFiP', montant: '180,40', prelevement_source: true }] });
+  assert.strictEqual(ecartCotisations.ok, false);
+  assert.ok(/organismes/.test(ecartCotisations.error), ecartCotisations.error);
+  const ecartPas = validerJournalPaie({ ...base, detail_par_organisme: [{ organisme: 'URSSAF', montant: '1950,75' }, { organisme: 'Autre', montant: '180,40' }] });
+  assert.strictEqual(ecartPas.ok, false, 'PAS dû à un organisme non coché comme prélèvement à la source');
+  assert.ok(ecartPas.erreurs.some(e => /prélèvement à la source/.test(e)), ecartPas.erreurs.join(' | '));
+  // Choix explicite de la personne : une ligne nommée « PAS » décochée n'est plus un prélèvement à la source
+  assert.strictEqual(estOrganismePrelevementSource({ organisme: 'DGFiP', prelevement_source: false }), false);
+  assert.strictEqual(estOrganismePrelevementSource({ organisme: 'URSSAF' }), false);
+
+  // Contrôles indéterminés tant que les montants ne sont pas lus : jamais « faux » à tort
+  const vide = controlerCoherenceJournalPaie({ brut: '', charges_salariales: '', net_a_payer: '' });
+  assert.ok(vide.ok && vide.controles.every(c => c.ok === null), 'saisie vide : aucun écart annoncé');
+  // Le calcul se fait en centimes entiers : 0,1 + 0,2 ne fausse pas l'égalité
+  assert.strictEqual(validerJournalPaie({ ...base, brut: '0,30', charges_salariales: '0,10', charges_patronales: '0', prelevement_source: '', net_a_payer: '0,20' }).ok, true, 'arrondi flottant sans effet');
+
+  // Import : la colonne « Prélèvement à la source » est reconnue et additionnée
+  const cols = devinerColonnesJournalPaie(['Matricule', 'Brut', 'Cotisations salariales', 'Cotisations patronales', 'Prélèvement à la source', 'Net à payer']);
+  assert.strictEqual(cols.prelevement_source, 4);
+  const agrege = agregerJournalPaie([['A', '3 000', '650,50', '1 300,25', '180,40', '2 169,10'], ['B', '1 000', '210', '420', '50', '740']], cols);
+  assert.strictEqual(agrege.prelevement_source, 230.4);
+  console.log('OK — journal-paie-fonctions-14-10.test.js (égalités du journal contrôlées au centime : net, PAS, autres éléments, organismes)');
+}
+
 try {
+  runLesEgalitesDuJournalSontControlees();
   runLesMontantsALaFrancaisSontLus();
   runLesColonnesSontDevinees();
   runLAgregationSommeLesLignesEtIgnoreLesTotaux();

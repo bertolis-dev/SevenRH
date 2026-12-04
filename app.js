@@ -2814,7 +2814,7 @@ function openAboutModal() {
 /** Numéro de la version de l'application, affiché dans le menu du compte, le guide et les Nouveautés. À changer À CHAQUE mise en ligne,
  * en même temps que le ?v= d'index.html et la première entrée de CHANGELOG_ENTRIES : le test version-application-26-10 vérifie qu'ils
  * restent alignés. */
-const APP_VERSION = '2026.12.03.5';
+const APP_VERSION = '2026.12.04.1';
 
 const CHANGELOG_ENTRIES = [
   {
@@ -32149,11 +32149,13 @@ function brouillonJournalPaie(journal, periode) {
       brut: montantVersSaisie(journal.brut), charges_salariales: montantVersSaisie(journal.charges_salariales),
       charges_patronales: montantVersSaisie(journal.charges_patronales), net_a_payer: montantVersSaisie(journal.net_a_payer),
       date_paiement: journal.date_paiement || '',
-      detail_par_organisme: (journal.detail_par_organisme || []).map(o => ({ organisme: o.organisme, montant: montantVersSaisie(o.montant) }))
+      prelevement_source: journal.prelevement_source ? montantVersSaisie(journal.prelevement_source) : '',
+      autres_elements: (journal.autres_elements || []).map(a => ({ libelle: a.libelle, montant: montantVersSaisie(a.montant) })),
+      detail_par_organisme: (journal.detail_par_organisme || []).map(o => ({ organisme: o.organisme, montant: montantVersSaisie(o.montant), prelevement_source: o.prelevement_source }))
     };
   }
   const [annee, mois] = periode.split('-').map(Number);
-  return { brut: '', charges_salariales: '', charges_patronales: '', net_a_payer: '', date_paiement: toISODate(new Date(annee, mois, 0)), detail_par_organisme: [] };
+  return { brut: '', charges_salariales: '', charges_patronales: '', net_a_payer: '', date_paiement: toISODate(new Date(annee, mois, 0)), prelevement_source: '', autres_elements: [], detail_par_organisme: [] };
 }
 
 function chargerJournalPaie() {
@@ -32182,6 +32184,20 @@ function chargerJournalPaie() {
     });
 }
 
+/** Récapitulatif des contrôles de cohérence, recalculé à chaque frappe (sans refaire l'écran, pour ne pas perdre le curseur). */
+function renderControlesJournalPaie(brouillon) {
+  const { controles } = controlerCoherenceJournalPaie(brouillon);
+  const utiles = controles.filter(c => c.cle !== 'net_avant_impot');
+  const netAvantImpot = controles.find(c => c.cle === 'net_avant_impot');
+  const ligne = (c) => {
+    const badge = c.ok === true ? '<span class="badge badge-success">Cohérent</span>' : c.ok === false ? '<span class="badge badge-danger">Écart</span>' : '<span class="badge">À compléter</span>';
+    return `<li style="margin-bottom:6px;">${badge} ${escapeHtml(c.libelle)}${c.ok === false ? `<div class="text-muted" style="margin-top:2px;">${escapeHtml(c.message)}</div>` : ''}</li>`;
+  };
+  return `<h4 style="margin: 16px 0 6px;">Contrôles de cohérence</h4>
+    <p class="text-muted" style="margin-bottom:6px;">Le journal ne peut pas être enregistré tant qu'un écart subsiste (comparaison au centime).${netAvantImpot && netAvantImpot.attendu !== null ? ` Net avant impôt calculé : <strong>${escapeHtml(formatCurrencyFR(netAvantImpot.attendu))}</strong>.` : ''}</p>
+    <ul style="list-style:none;padding:0;margin:0;">${utiles.map(ligne).join('')}</ul>`;
+}
+
 function renderExportPaieJournalTab() {
   const j = state.journalPaie;
   const periode = periodeJournalPaie();
@@ -32207,19 +32223,32 @@ function renderExportPaieJournalTab() {
         ${textField('jp-brut', 'Salaire brut total (€)', b.brut, true)}
         ${textField('jp-charges_salariales', 'Charges salariales (€)', b.charges_salariales, true)}
         ${textField('jp-charges_patronales', 'Charges patronales (€)', b.charges_patronales, true)}
+        ${textField('jp-prelevement_source', 'Prélèvement à la source (€)', b.prelevement_source, false)}
         ${textField('jp-net_a_payer', 'Net à payer (€)', b.net_a_payer, true)}
         ${textField('jp-date_paiement', 'Date de paiement des salaires', b.date_paiement, true, 'date')}
       </div>
-      <h4 style="margin: 16px 0 6px;">Montants dus par organisme <span class="text-muted">(facultatif)</span></h4>
+      <h4 style="margin: 16px 0 6px;">Autres éléments du net <span class="text-muted">(primes nettes, acomptes, retenues… négatif pour une retenue)</span></h4>
+      <div id="jp-autres">
+        ${b.autres_elements.map((a, i) => `
+          <div class="form-grid" style="align-items: end; margin-bottom: 6px;">
+            ${textField(`jp-aut-${i}`, 'Libellé', a.libelle, false)}
+            ${textField(`jp-autm-${i}`, 'Montant (€, signé)', a.montant, false)}
+            <div class="form-field"><button type="button" class="btn btn-secondary btn-sm" data-jp-autre-remove="${i}">Retirer</button></div>
+          </div>`).join('')}
+      </div>
+      <div style="margin-top: 8px;"><button type="button" class="btn btn-secondary btn-sm" id="btn-jp-add-autre">+ Ajouter un élément</button></div>
+      <h4 style="margin: 16px 0 6px;">Montants dus par organisme <span class="text-muted">(facultatif ; s'ils sont renseignés, leur somme doit égaler les cotisations)</span></h4>
       <div id="jp-organismes">
         ${b.detail_par_organisme.map((o, i) => `
           <div class="form-grid" style="align-items: end; margin-bottom: 6px;">
             ${textField(`jp-org-${i}`, 'Organisme', o.organisme, false)}
             ${textField(`jp-mont-${i}`, 'Montant (€)', o.montant, false)}
+            <div class="form-field"><label class="checkbox-label"><input type="checkbox" id="f-jp-pas-${i}" ${estOrganismePrelevementSource(o) ? 'checked' : ''}> Prélèvement à la source</label></div>
             <div class="form-field"><button type="button" class="btn btn-secondary btn-sm" data-jp-remove="${i}">Retirer</button></div>
           </div>`).join('')}
       </div>
       <div style="margin-top: 8px;"><button type="button" class="btn btn-secondary btn-sm" id="btn-jp-add-org">+ Ajouter un organisme</button></div>
+      <div id="jp-controles">${renderControlesJournalPaie(b)}</div>
       <div style="display: flex; gap: 8px; margin-top: 16px;">
         <button type="button" class="btn btn-primary" id="btn-jp-save">Enregistrer le journal</button>
         ${j.enregistre ? '<button type="button" class="btn btn-secondary" id="btn-jp-delete">Supprimer le journal</button>' : ''}
@@ -32235,15 +32264,30 @@ function bindJournalPaieEvents() {
   if (j.periode !== periodeJournalPaie()) { chargerJournalPaie(); render(); return; }
   const b = j.brouillon;
   if (!b) return;
-  ['brut', 'charges_salariales', 'charges_patronales', 'net_a_payer', 'date_paiement'].forEach(champ => {
+  const majControles = () => { const zone = document.getElementById('jp-controles'); if (zone) zone.innerHTML = renderControlesJournalPaie(b); };
+  ['brut', 'charges_salariales', 'charges_patronales', 'prelevement_source', 'net_a_payer', 'date_paiement'].forEach(champ => {
     const el = document.getElementById(`f-jp-${champ}`);
-    if (el) el.addEventListener('input', () => { b[champ] = el.value; });
+    if (el) el.addEventListener('input', () => { b[champ] = el.value; majControles(); });
   });
+  b.autres_elements.forEach((ligne, i) => {
+    const lib = document.getElementById(`f-jp-aut-${i}`);
+    const mont = document.getElementById(`f-jp-autm-${i}`);
+    if (lib) lib.addEventListener('input', () => { ligne.libelle = lib.value; majControles(); });
+    if (mont) mont.addEventListener('input', () => { ligne.montant = mont.value; majControles(); });
+  });
+  document.querySelectorAll('[data-jp-autre-remove]').forEach(btn => btn.addEventListener('click', () => {
+    b.autres_elements.splice(Number(btn.dataset.jpAutreRemove), 1);
+    render();
+  }));
+  const ajoutAutre = document.getElementById('btn-jp-add-autre');
+  if (ajoutAutre) ajoutAutre.addEventListener('click', () => { b.autres_elements.push({ libelle: '', montant: '' }); render(); });
   b.detail_par_organisme.forEach((ligne, i) => {
     const org = document.getElementById(`f-jp-org-${i}`);
     const mont = document.getElementById(`f-jp-mont-${i}`);
-    if (org) org.addEventListener('input', () => { ligne.organisme = org.value; });
-    if (mont) mont.addEventListener('input', () => { ligne.montant = mont.value; });
+    const pas = document.getElementById(`f-jp-pas-${i}`);
+    if (org) org.addEventListener('input', () => { ligne.organisme = org.value; majControles(); });
+    if (mont) mont.addEventListener('input', () => { ligne.montant = mont.value; majControles(); });
+    if (pas) pas.addEventListener('change', () => { ligne.prelevement_source = pas.checked; majControles(); });
   });
   document.querySelectorAll('[data-jp-remove]').forEach(btn => btn.addEventListener('click', () => {
     b.detail_par_organisme.splice(Number(btn.dataset.jpRemove), 1);
@@ -32304,7 +32348,7 @@ async function supprimerJournalPaie() {
 
 const CHAMPS_IMPORT_JOURNAL_PAIE = [
   ['brut', 'Salaire brut'], ['charges_salariales', 'Charges salariales'], ['charges_patronales', 'Charges patronales'],
-  ['net_a_payer', 'Net à payer'], ['organisme', 'Organisme (nom)'], ['montant_organisme', 'Montant dû à l\'organisme']
+  ['prelevement_source', 'Prélèvement à la source'], ['net_a_payer', 'Net à payer'], ['organisme', 'Organisme (nom)'], ['montant_organisme', 'Montant dû à l\'organisme']
 ];
 
 /** Lit un fichier CSV/Excel en tableau de lignes. Les nombres restent des nombres (jamais convertis en texte : « 1.234 » serait
@@ -32360,7 +32404,7 @@ function openImportJournalPaieModal() {
   const recalculer = () => {
     resultat = agregerJournalPaie(lignes, colonnes);
     document.getElementById('jp-import-resume').innerHTML = resultat.lignesLues
-      ? `<strong>${resultat.lignesLues} ligne${resultat.lignesLues > 1 ? 's' : ''} lue${resultat.lignesLues > 1 ? 's' : ''}</strong> : brut ${formatCurrencyFR(resultat.brut)} · charges salariales ${formatCurrencyFR(resultat.charges_salariales)} · charges patronales ${formatCurrencyFR(resultat.charges_patronales)} · net à payer ${formatCurrencyFR(resultat.net_a_payer)}${resultat.detail_par_organisme.length ? ` · ${resultat.detail_par_organisme.length} organisme${resultat.detail_par_organisme.length > 1 ? 's' : ''}` : ''}`
+      ? `<strong>${resultat.lignesLues} ligne${resultat.lignesLues > 1 ? 's' : ''} lue${resultat.lignesLues > 1 ? 's' : ''}</strong> : brut ${formatCurrencyFR(resultat.brut)} · charges salariales ${formatCurrencyFR(resultat.charges_salariales)} · charges patronales ${formatCurrencyFR(resultat.charges_patronales)} · prélèvement à la source ${formatCurrencyFR(resultat.prelevement_source)} · net à payer ${formatCurrencyFR(resultat.net_a_payer)}${resultat.detail_par_organisme.length ? ` · ${resultat.detail_par_organisme.length} organisme${resultat.detail_par_organisme.length > 1 ? 's' : ''}` : ''}`
       : `<span class="login-error" role="alert">Aucune ligne exploitable avec ces colonnes : choisissez les bonnes colonnes ci-dessus.</span>`;
     reprendre.style.display = resultat.lignesLues ? '' : 'none';
   };
@@ -32410,10 +32454,12 @@ function openImportJournalPaieModal() {
     b.charges_salariales = montantVersSaisie(resultat.charges_salariales);
     b.charges_patronales = montantVersSaisie(resultat.charges_patronales);
     b.net_a_payer = montantVersSaisie(resultat.net_a_payer);
-    if (resultat.detail_par_organisme.length) b.detail_par_organisme = resultat.detail_par_organisme.map(o => ({ organisme: o.organisme, montant: montantVersSaisie(o.montant) }));
+    if (resultat.prelevement_source) b.prelevement_source = montantVersSaisie(resultat.prelevement_source);
+    if (resultat.detail_par_organisme.length) b.detail_par_organisme = resultat.detail_par_organisme.map(o => ({ organisme: o.organisme, montant: montantVersSaisie(o.montant), prelevement_source: o.prelevement_source }));
     closeModal();
     render();
-    showToast('Montants repris du fichier : vérifiez-les, puis cliquez sur « Enregistrer le journal ».');
+    const ecarts = controlerCoherenceJournalPaie(b).erreurs;
+    showToast(ecarts.length ? 'Montants repris du fichier, mais ils ne sont pas cohérents entre eux : voir « Contrôles de cohérence » avant d\'enregistrer.' : 'Montants repris du fichier : vérifiez-les, puis cliquez sur « Enregistrer le journal ».', ecarts.length ? 'error' : undefined);
   });
 }
 

@@ -32,7 +32,7 @@ function setup(role) {
   return { api, stockage, appels };
 }
 
-const saisie = { brut: '6 500,00', charges_salariales: '1400,5', charges_patronales: '2820,25', net_a_payer: '5099,5', date_paiement: '2026-10-31', detail_par_organisme: [{ organisme: 'URSSAF', montant: '2000' }] };
+const saisie = { brut: '6 500,00', charges_salariales: '1400,5', charges_patronales: '2820,25', net_a_payer: '5099,5', date_paiement: '2026-10-31', detail_par_organisme: [{ organisme: 'URSSAF', montant: '4220,75' }] };
 
 async function runLOngletEstReserveAuxDroitsFinanciers() {
   const rh = setup('rh');
@@ -71,7 +71,7 @@ async function runLeJournalSeChargeSEnregistreEtSeSupprime() {
   await api.sandbox.enregistrerJournalPaie();
   assert.deepStrictEqual(JSON.parse(JSON.stringify(stockage.get('2026-10'))), {
     brut: 6500, charges_salariales: 1400.5, charges_patronales: 2820.25, net_a_payer: 5099.5, date_paiement: '2026-10-31',
-    detail_par_organisme: [{ organisme: 'URSSAF', montant: 2000 }]
+    detail_par_organisme: [{ organisme: 'URSSAF', montant: 4220.75, prelevement_source: false }], prelevement_source: 0, autres_elements: []
   });
   const audit = api.DB.getAuditLog();
   assert.strictEqual(audit.length, avant + 1);
@@ -105,7 +105,7 @@ async function runLExportContientLeJournalDuMois() {
   assert.strictEqual(fichier.donnees.paie, null, 'pas de journal : bloc paie null');
   assert.ok(messages.some(m => /sans bloc « paie »/.test(m.t)), 'le message dit pourquoi il n\'y a pas de paie');
 
-  stockage.set('2026-10', { brut: 6500, charges_salariales: 1400.5, charges_patronales: 2820.25, net_a_payer: 5099.5, date_paiement: '2026-10-31', detail_par_organisme: [{ organisme: 'URSSAF', montant: 2000 }] });
+  stockage.set('2026-10', { brut: 6500, charges_salariales: 1400.5, charges_patronales: 2820.25, net_a_payer: 5099.5, date_paiement: '2026-10-31', detail_par_organisme: [{ organisme: 'URSSAF', montant: 4220.75 }] });
   fichier = null;
   await api.sandbox.exporterVersNexusGestion();
   validerFormatV1(fichier.donnees);
