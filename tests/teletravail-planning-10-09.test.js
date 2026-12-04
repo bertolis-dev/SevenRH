@@ -21,7 +21,16 @@ async function run() {
   state.teletravailWeekOffset = 0;
   state.teletravailSortDir = 'asc';
 
+  // Audit du 02/12/2026 : depuis Mon espace (vue personnelle) le planning ne montre que soi ; la vue Équipe garde tout le périmètre du rôle.
+  state.absencesVue = 'personnel';
+  const perso = renderTeletravailPlanning();
+  assert.ok(perso.includes(rh.prenom), 'la vue personnelle montre la personne connectée');
+  const autre = DB.getEmployees().find(e => e.id !== rh.id && !e.archive);
+  assert.ok(!perso.includes(autre.prenom + ' ' + autre.nom) && !perso.includes(autre.nom), 'la vue personnelle ne montre aucun collègue');
+  state.absencesVue = 'equipe';
+
   const html = renderTeletravailPlanning();
+  assert.ok(html.includes(autre.nom), 'la vue Équipe montre les collègues');
   // Structure reprise de la grille de quarts : en-tête triable, regroupement par service SEUL.
   assert.ok(html.includes('↕ Prénom (A-Z)'), 'l\'en-tête "Prénom" doit être triable, comme sur la grille de quarts');
   assert.ok(html.includes('teletravail-planning-card'), 'la carte du tableau doit porter la classe scopée qui donne la forme flottante (voir style.css)');

@@ -2814,13 +2814,16 @@ function openAboutModal() {
 /** Numéro de la version de l'application, affiché dans le menu du compte, le guide et les Nouveautés. À changer À CHAQUE mise en ligne,
  * en même temps que le ?v= d'index.html et la première entrée de CHANGELOG_ENTRIES : le test version-application-26-10 vérifie qu'ils
  * restent alignés. */
-const APP_VERSION = '2026.12.04.1';
+const APP_VERSION = '2026.12.04.2';
 
 const CHANGELOG_ENTRIES = [
   {
     date: 'Novembre 2026',
     version: APP_VERSION,
     items: [
+      "Menu des initiales : « Mon compte » y est maintenant directement accessible ; « Paramètres » n'y apparaît que pour les personnes qui gèrent les paramètres de l'entreprise.",
+      "Mon espace : le planning du télétravail ne montre plus que vous quand vous l'ouvrez depuis votre espace personnel ; la vue Équipe garde l'équipe.",
+      "Préparation de paie > Journal de paie : on peut maintenant saisir le prélèvement à la source et les autres éléments du net (primes nettes, acomptes, retenues). Un encart « Contrôles de cohérence » compare au centime le net à payer (brut − cotisations salariales − prélèvement à la source ± autres éléments) et les montants dus aux organismes (cotisations, prélèvement à la source) : le journal ne s'enregistre pas tant qu'un écart subsiste, et le message dit où est l'écart. L'import d'un journal reconnaît aussi la colonne « Prélèvement à la source ».",
       "Mes tickets restaurant : le détail du calcul est plus petit, et les deux cartes « Régularisation validée par le RH » et « Correction manuelle » sont remplacées par une seule carte « Pourquoi ce nombre a changé » en phrases simples (par exemple : « Il vous manquait 2 tickets en octobre : ils sont ajoutés à ce mois-ci » ; « Le RH a retiré 1 ticket à la main sur ce mois-ci (motif : ...) »). Dans le calcul, les termes s'appellent maintenant « rattrapage » et « ajustement du RH ».",
       "Paramètres : les compteurs de progression (1/5, 0/2...) à côté des rubriques du menu sont retirés.",
       "Couleurs de l'entreprise : quand un choix de couleur enregistré (vert, violet, orange...) n'existe plus et a été remplacé par celle de la marque, Paramètres > Couleurs l'explique (quel espace, quelle couleur, remplacée par laquelle) et le Centre d'action de l'accueil le signale aux personnes qui gèrent les paramètres, jusqu'à ce que le message soit lu. La première sauvegarde des couleurs remplace définitivement les anciens choix.",
@@ -4759,7 +4762,8 @@ function renderUserMenuPanel() {
       ${currentCompany && currentCompany.raisonSociale ? `<span class="text-muted" style="font-size:12px;">${escapeHtml(currentCompany.raisonSociale)}</span>` : ''}
     </div>
     <div class="user-menu-divider"></div>
-    <button type="button" class="user-menu-item" id="btn-user-menu-parametres">${icon(ICONS.gear, 14)} Paramètres</button>
+    <button type="button" class="user-menu-item" id="btn-user-menu-compte">${icon(ICONS.idCard, 14)} Mon compte</button>
+    ${canManageParametres() ? `<button type="button" class="user-menu-item" id="btn-user-menu-parametres">${icon(ICONS.gear, 14)} Paramètres</button>` : ''}
     <button type="button" class="user-menu-item" id="btn-user-menu-support">${icon(ICONS.headset, 14)} Aide / Signaler un problème</button>
     <button type="button" class="user-menu-item user-menu-item-guide" id="btn-user-menu-guide">${icon(ICONS.helpCircle, 14)} Guide de l'application</button>
     <div class="user-menu-divider"></div>
@@ -4769,7 +4773,12 @@ function renderUserMenuPanel() {
 
   // Visible pour TOUT rôle : seule porte d'entrée vers Mon compte pour qui n'a pas gererParametres
   // (renderParametres retombe sur Mon compte, seul onglet visible dans ce cas).
-  document.getElementById('btn-user-menu-parametres').addEventListener('click', () => {
+  document.getElementById('btn-user-menu-compte').addEventListener('click', () => {
+    document.getElementById('user-menu-panel').classList.remove('open');
+    navigateTo('parametres', { parametresTab: 'mon-compte' });
+  });
+  const boutonParametres = document.getElementById('btn-user-menu-parametres');
+  if (boutonParametres) boutonParametres.addEventListener('click', () => {
     document.getElementById('user-menu-panel').classList.remove('open');
     navigateTo('parametres');
   });
@@ -10639,6 +10648,14 @@ function getScopedEmployeesForFilters() {
   const employees = employeeRepository.getAll().filter(e => !e.archive);
   const visibleIds = getVisibleEmployeeIdsForCurrentUser();
   return visibleIds === null ? employees : employees.filter(e => visibleIds.includes(e.id));
+}
+
+/** Filtre commun « strictement moi » (audit du 02/12/2026) : dans la vue personnelle d'un écran (« Mon espace »), seul l'utilisateur courant est concerné, quel que soit son rôle ;
+ * dans la vue d'équipe, c'est le périmètre habituel du rôle (null = toute l'entreprise). Tous les écrans de Mon espace passent par cette fonction plutôt que de refaire le test chacun. */
+function getEmployeeIdsPourVue(vueEquipe) {
+  const user = authRepository.getCurrentUser();
+  if (!user) return [];
+  return vueEquipe ? getVisibleEmployeeIdsForCurrentUser() : [user.id];
 }
 
 function getVisibleEmployeeIdsForCurrentUser() {
@@ -26710,7 +26727,7 @@ function getPlanningEmployees(periodStart, periodEnd) {
   const user = authRepository.getCurrentUser();
   // Sprint SIRH premium §5 : "Mon planning" (espace Personnel) restreint à l'utilisateur courant
   // seul, quel que soit son rôle — même principe que calendrierVue (§2).
-  const visibleIds = (user.role !== ROLES.SALARIE && state.planningVue === 'personnel') ? [user.id] : getVisibleEmployeeIdsForCurrentUser();
+  const visibleIds = getEmployeeIdsPourVue(state.planningVue !== 'personnel');
   let employees = employeeRepository.getAll().filter(e => !e.archive && isEmployedDuringPeriod(e, periodStart, periodEnd));
   if (visibleIds !== null) employees = employees.filter(e => visibleIds.includes(e.id));
   if (state.planningFilters.service) employees = employees.filter(e => e.service === state.planningFilters.service);
@@ -27518,7 +27535,7 @@ function getPlanningPostesEmployees(f, weekStartStr, weekEndStr) {
   // limiter la grille au seul utilisateur courant en "Moi", même principe que l'ancien
   // getPlanningEmployees (Semaine/Mois, retiré de l'écran mais toujours dans le fichier).
   const user = authRepository.getCurrentUser();
-  const visibleIds = (user.role !== ROLES.SALARIE && state.planningVue === 'personnel') ? [user.id] : getVisibleEmployeeIdsForCurrentUser();
+  const visibleIds = getEmployeeIdsPourVue(state.planningVue !== 'personnel');
   let employees = employeeRepository.getAll().filter(e => !e.archive);
   if (visibleIds !== null) employees = employees.filter(e => visibleIds.includes(e.id));
   if (f.etablissementId) employees = employees.filter(e => e.etablissementId === f.etablissementId);
@@ -28796,7 +28813,8 @@ function getWeekDates(weekOffset) {
  * reste inchangée en bas de tableau. */
 function renderTeletravailPlanning() {
   const weekDates = getWeekDates(state.teletravailWeekOffset);
-  const visibleIds = getVisibleEmployeeIdsForCurrentUser();
+  // Depuis Mon espace (vue personnelle), le planning du télétravail ne montre que soi ; la vue Équipe garde le périmètre du rôle.
+  const visibleIds = getEmployeeIdsPourVue(absencesVueEquipeActive());
   let employees = employeeRepository.getAll().filter(e => !e.archive && isEmployedDuringPeriod(e, toISODate(weekDates[0]), toISODate(weekDates[6])));
   if (visibleIds !== null) employees = employees.filter(e => visibleIds.includes(e.id));
   const teleworkRequests = teleworkRepository.getAll().filter(r => r.statut === 'Validé' || r.statut === 'En attente');

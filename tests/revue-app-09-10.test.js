@@ -22,8 +22,8 @@ function runLeMenuUtilisateurOffreParametresATousLesRoles() {
     api.DB._currentEmployeeId = emp.id;
     api.renderUserMenuPanel();
     const html = api.sandbox.document.getElementById('user-menu-panel').innerHTML;
-    assert.ok(html.includes('id="btn-user-menu-parametres"'), `rôle ${role} : "Paramètres" doit rester atteignable depuis le menu utilisateur`);
-    assert.ok(!html.includes('btn-user-menu-mon-compte'), 'plus d\'entrée "Mon compte" en doublon dans ce menu');
+    assert.ok(html.includes('id="btn-user-menu-compte"'), `rôle ${role} : "Mon compte" est atteignable depuis le menu des initiales (audit du 02/12/2026)`);
+    assert.strictEqual(html.includes('id="btn-user-menu-parametres"'), role === 'rh', `rôle ${role} : "Paramètres" n'apparaît que pour qui gère les paramètres`);
   }
   console.log('OK — revue-app-09-10.test.js (menu utilisateur : "Paramètres" visible de tout rôle, aucun doublon "Mon compte")');
 }
