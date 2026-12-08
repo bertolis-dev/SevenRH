@@ -83,7 +83,7 @@ function loadAppJs() {
   sandbox.location = { origin: 'https://nexus-rh.com', pathname: '/index.html', search: '' };
   sandbox.addEventListener = () => {};
   sandbox.removeEventListener = () => {};
-  sandbox.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
+  sandbox.matchMedia = (q) => ({ matches: Boolean(process.env.MOBILE_PREVIEW) && /max-width:\s*860px/.test(String(q)), addEventListener() {}, removeEventListener() {} });
   // §retour QA du 26/08/2026 (point 6.5) : fetch() n'existe pas nativement dans ce bac à sable —
   // absent par défaut (lève une erreur claire si un test oublie de le fournir), plutôt qu'un appel
   // réseau réel accidentel vers une API externe pendant les tests.

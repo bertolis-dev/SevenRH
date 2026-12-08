@@ -2814,13 +2814,14 @@ function openAboutModal() {
 /** Numéro de la version de l'application, affiché dans le menu du compte, le guide et les Nouveautés. À changer À CHAQUE mise en ligne,
  * en même temps que le ?v= d'index.html et la première entrée de CHANGELOG_ENTRIES : le test version-application-26-10 vérifie qu'ils
  * restent alignés. */
-const APP_VERSION = '2026.12.04.2';
+const APP_VERSION = '2026.12.08.1';
 
 const CHANGELOG_ENTRIES = [
   {
     date: 'Novembre 2026',
     version: APP_VERSION,
     items: [
+      "Téléphone : l'application est réorganisée. Une barre en bas de l'écran donne un accès direct à l'accueil, aux congés, aux notes de frais et à la pointeuse (ou au planning), avec un bouton « Menu » qui ouvre tous les écrans en deux colonnes. Les trois espaces (Mon espace, Équipe, Entreprise) se choisissent en haut de ce menu, sans texte coupé, et la barre du bas suit l'espace choisi. La barre du haut est allégée (logo, recherche, aide, notifications, compte), les boutons d'accueil s'alignent sur deux colonnes, et les tableaux en cartes n'ont plus de double cadre.",
       "Menu des initiales : « Mon compte » y est maintenant directement accessible ; « Paramètres » n'y apparaît que pour les personnes qui gèrent les paramètres de l'entreprise.",
       "Mon espace : le planning du télétravail ne montre plus que vous quand vous l'ouvrez depuis votre espace personnel ; la vue Équipe garde l'équipe.",
       "Préparation de paie > Journal de paie : on peut maintenant saisir le prélèvement à la source et les autres éléments du net (primes nettes, acomptes, retenues). Un encart « Contrôles de cohérence » compare au centime le net à payer (brut − cotisations salariales − prélèvement à la source ± autres éléments) et les montants dus aux organismes (cotisations, prélèvement à la source) : le journal ne s'enregistre pas tant qu'un écart subsiste, et le message dit où est l'écart. L'import d'un journal reconnaît aussi la colonne « Prélèvement à la source ».",
@@ -8668,6 +8669,8 @@ function renderSidebar() {
     });
   });
 
+  renderBarreMobile(items, espaceAfficheMenu);
+
   [nav, pinnedNav].forEach(container => {
     container.querySelectorAll('.nav-item[data-nav-index]').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -8676,6 +8679,54 @@ function renderSidebar() {
       });
     });
   });
+}
+
+/** Téléphone (retour du 08/12/2026) : barre de navigation du bas avec les quatre écrans de tous les jours (accueil, congés, frais, pointeuse ou planning) et un bouton « Menu » qui ouvre
+ * le menu complet (espaces, autres écrans) en feuille remontant du bas. Les raccourcis suivent les droits et les modules : un écran absent du menu n'apparaît pas non plus ici. */
+const RACCOURCIS_BARRE_MOBILE = [['dashboard', 'Accueil'], ['absences', 'Congés'], ['frais', 'Frais'], ['pointeuse', 'Pointeuse'], ['planning', 'Planning'], ['calendrier', 'Calendrier']];
+
+function raccourcisBarreMobile(items, espace) {
+  const choisis = [];
+  const espaceBarre = espace || 'personnel';
+  const ajouter = (item, libelle) => { if (item && choisis.length < 4 && !choisis.some(c => c.item === item)) choisis.push({ item, libelle: libelle || item.label }); };
+  // L'accueil d'abord, puis les écrans courants DE L'ESPACE AFFICHÉ (la barre suit Mon espace, Équipe ou Entreprise), puis le reste de cet espace s'il en manque.
+  ajouter(items.find(i => i.key === 'dashboard'), 'Accueil');
+  RACCOURCIS_BARRE_MOBILE.forEach(([cle, libelle]) => { if (cle !== 'dashboard') ajouter(items.find(i => i.key === cle && i.group === espaceBarre), libelle); });
+  items.filter(i => i.group === espaceBarre && i.key !== 'parametres' && i.key !== 'mes-tickets').forEach(i => ajouter(i));
+  return choisis;
+}
+
+function renderBarreMobile(items, espace) {
+  const barre = document.getElementById('mobile-tabbar');
+  const champRecherche = document.getElementById('global-search-input');
+  if (champRecherche) {
+    if (!champRecherche.dataset) champRecherche.dataset = {};
+    if (!champRecherche.dataset.placeholderBureau) champRecherche.dataset.placeholderBureau = champRecherche.placeholder || '';
+    champRecherche.placeholder = MOBILE_NAV_QUERY.matches ? 'Rechercher…' : champRecherche.dataset.placeholderBureau;
+  }
+  if (!barre) return;
+  if (!MOBILE_NAV_QUERY.matches) { barre.innerHTML = ''; return; }
+  const choisis = raccourcisBarreMobile(items, espace);
+  barre.innerHTML = choisis.map(({ item, libelle }, i) => `
+    <button type="button" class="mobile-tab${isNavItemActive(item, items) ? ' active' : ''}" data-mobile-tab="${i}" aria-label="${escapeHtml(item.label)}">
+      <span class="mobile-tab-icone">${item.icon}</span><span class="mobile-tab-libelle">${escapeHtml(libelle)}</span>
+    </button>`).join('') + `
+    <button type="button" class="mobile-tab" data-mobile-tab="menu" aria-label="Menu complet" aria-expanded="false">
+      <span class="mobile-tab-icone">${ICONS.menu}</span><span class="mobile-tab-libelle">Menu</span>
+    </button>`;
+  barre.querySelectorAll('[data-mobile-tab]').forEach(btn => btn.addEventListener('click', (e) => {
+    if (btn.dataset.mobileTab === 'menu') {
+      // Même ouverture que l'ancien bouton ☰ (masqué sur téléphone) ; on arrête la propagation pour que le clic extérieur ne referme pas aussitôt le menu.
+      e.stopPropagation();
+      document.getElementById('btn-mobile-nav-toggle').click();
+      const ouvert = document.getElementById('sidebar-nav').classList.contains('open');
+      btn.classList.toggle('active', ouvert);
+      btn.setAttribute('aria-expanded', String(ouvert));
+      return;
+    }
+    const { item } = choisis[Number(btn.dataset.mobileTab)];
+    navigateTo(item.key, item.navParams || {});
+  }));
 }
 
 // ---------------------------------------------------------------------------

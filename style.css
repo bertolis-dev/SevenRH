@@ -5043,3 +5043,72 @@ h1, h2, h3 { letter-spacing: -0.01em; }
 .tickets-mois-entete { font-size: 13px; }
 .ticket-calcul-carte h2 { font-size: 15px; }
 .tickets-pourquoi { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+
+
+/* =====================================================================
+   Téléphone (08/12/2026) : navigation du bas, menu en feuille remontant du bas, barre du haut allégée, accueil en deux colonnes.
+   ===================================================================== */
+:root { --tabbar-h: 62px; }
+.mobile-tabbar { display: none; }
+@media (max-width: 860px) {
+  /* Barre du bas : quatre raccourcis et « Menu » */
+  .mobile-tabbar { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 46; height: calc(var(--tabbar-h) + env(safe-area-inset-bottom)); padding: 0 6px env(safe-area-inset-bottom); background: color-mix(in srgb, var(--color-surface) 94%, transparent); -webkit-backdrop-filter: saturate(1.5) blur(12px); backdrop-filter: saturate(1.5) blur(12px); border-top: 1px solid var(--color-border); box-shadow: 0 -8px 24px -16px rgba(16, 24, 40, 0.35); }
+  .mobile-tabbar:empty { display: none; }
+  .mobile-tab { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 6px 2px 4px; border: none; background: none; color: var(--color-text-muted); font: inherit; font-size: 11px; font-weight: 600; cursor: pointer; position: relative; -webkit-tap-highlight-color: transparent; }
+  .mobile-tab-icone { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 28px; border-radius: 14px; transition: background-color 0.15s ease, color 0.15s ease; }
+  .mobile-tab-icone svg { width: 22px; height: 22px; }
+  .mobile-tab-libelle { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mobile-tab.active { color: var(--espace-accent, var(--color-primary)); }
+  .mobile-tab.active .mobile-tab-icone { background: color-mix(in srgb, var(--espace-accent, var(--color-primary)) 16%, transparent); }
+  .mobile-tab:active .mobile-tab-icone { background: var(--color-muted-soft); }
+
+  /* La page ne passe pas sous la barre du bas */
+  #view-root { padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 20px); }
+  #toast-root { bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 12px); }
+  .bandeau-nouvelle-version { bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 12px); }
+
+  /* Barre du haut : logo, recherche, aide, notifications, compte (le ☰ et le rechargement sont remplacés par la barre du bas et la détection de nouvelle version) */
+  .mobile-nav-toggle { display: none; }
+  .topbar-brand { display: flex; flex-shrink: 0; padding: 0; margin: 0; }
+  .topbar-brand .logo-mark { margin: 0; }
+  #btn-reload-app { display: none; }
+  #topbar { gap: 8px; }
+  .topbar-search { flex: 1; min-width: 0; }
+  .topbar-user { gap: 2px; }
+
+  /* Menu complet : feuille remontant du bas, au-dessus de la barre ; espaces en haut sur toute la largeur, écrans en deux colonnes */
+  #sidebar-nav { top: auto; left: 0; right: 0; bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom)); min-width: 0; max-width: none; max-height: min(76vh, calc(100vh - var(--topbar-height) - var(--tabbar-h) - 40px)); border: none; border-top: 1px solid var(--color-border); border-radius: 22px 22px 0 0; padding: 10px 12px 16px; gap: 8px; overscroll-behavior: contain; box-shadow: 0 0 0 100vmax rgba(10, 18, 36, 0.5), 0 -12px 32px -14px rgba(0, 0, 0, 0.45); }
+  #sidebar-nav.open { display: grid; grid-template-columns: 1fr 1fr; align-content: start; }
+  #sidebar-nav::before { content: ''; grid-column: 1 / -1; justify-self: center; width: 42px; height: 4px; border-radius: 4px; background: var(--color-border); margin-bottom: 2px; }
+  #sidebar-nav > .nav-espaces, #sidebar-nav > .nav-espace-titre { grid-column: 1 / -1; }
+  .nav-espaces { gap: 6px; padding: 0 0 6px; }
+  .nav-espace-tab { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 9px 4px; font-size: 12.5px; opacity: 0.85; overflow: visible; text-overflow: clip; border-radius: 12px; background: var(--color-muted-soft); }
+  .nav-espace-tab.active { background: color-mix(in srgb, var(--espace-accent, var(--color-gold)) 22%, transparent); box-shadow: inset 0 0 0 2px var(--espace-accent, var(--color-gold)); }
+  .nav-espaces + .nav-espace-titre { display: none; }
+  .nav-espace-titre { padding: 4px 4px 2px; }
+  #sidebar-nav .nav-item { padding: 10px 10px; gap: 10px; border-radius: 12px; border: 1px solid var(--color-border-soft, var(--color-border)); background: var(--color-surface); min-height: 54px; align-items: center; }
+  #sidebar-nav .nav-item.active { border-color: var(--espace-accent, var(--color-primary)); background: color-mix(in srgb, var(--espace-accent, var(--color-primary)) 12%, var(--color-surface)); }
+  #sidebar-nav .nav-label { font-size: 13px; line-height: 1.25; font-weight: 600; }
+  #sidebar-nav .nav-icon svg { width: 20px; height: 20px; }
+}
+
+/* Accueil : l'action principale en pleine largeur, les autres en deux colonnes égales */
+@media (max-width: 600px) {
+  .raccourcis-accueil-boutons { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .raccourcis-accueil-boutons .btn-lg { grid-column: 1 / -1; }
+  .raccourcis-accueil-boutons .btn:not(.btn-lg) { width: 100%; justify-content: center; text-align: center; padding: 12px 8px; white-space: normal; line-height: 1.25; min-height: 48px; }
+  /* Cibles tactiles confortables */
+  .btn { min-height: 40px; }
+  .btn-sm { min-height: 36px; }
+  .input, select.input { min-height: 40px; font-size: 16px; }
+}
+@media (max-width: 860px) {
+  #sidebar-nav .nav-item:last-child { grid-column: 1 / -1; }
+}
+@media (max-width: 600px) {
+  .raccourcis-accueil-boutons .btn:not(.btn-lg):last-child:nth-child(even) { grid-column: 1 / -1; }
+}
+@media (max-width: 860px) {
+  /* Tableaux en cartes : pas de cadre de carte autour des cartes */
+  .table-card:has(> .table.mobile-cards), .table-card:has(.table.mobile-cards) { background: none; border: 0; box-shadow: none; overflow: visible; }
+}
