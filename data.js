@@ -638,6 +638,8 @@ const DEFAULT_SETTINGS = {
   // §8 sprint amélioration — personnalise un férié NATIONAL (jamais stocké tel quel, voir
   // getFrenchPublicHolidays) sans le dupliquer dans joursFeriesPersonnalises. Clé = date 'AAAA-MM-JJ'.
   feriesOverrides: {},
+  // Règle d'un férié national pour TOUTES les années, par nom d'origine (revue du 09/12/2026, demande 28) : { 'Lundi de Pentecôte': { travaillable: true, exceptionsCategories: [] } }. La date de Pâques, de l'Ascension et de la Pentecôte change chaque année, une règle par date ne suivait pas.
+  feriesReglesToutesAnnees: {},
   // Retour du 20/11/2026 : noms personnalisés des fériés nationaux, par nom d'origine (valable pour toutes les années, la date de Pâques/Pentecôte changeant chaque année) : { 'Lundi de Pentecôte': 'Journée de solidarité' }.
   feriesNoms: {},
   // §9 sprint amélioration — fermetures d'entreprise (plage de dates, pas un jour isolé comme un
@@ -10295,12 +10297,14 @@ function calculerJoursRTTAutoForfaitJours(annee, nombreJoursForfait) {
  * (jamais stocké tel quel, seulement calculé) sans avoir à le dupliquer dans joursFeriesPersonnalises. */
 function getAllPublicHolidays(year, settings) {
   const overrides = settings?.feriesOverrides || {};
+  const reglesToutesAnnees = settings?.feriesReglesToutesAnnees || {};
   const noms = settings?.feriesNoms || {};
   const national = getFrenchPublicHolidays(year).map(h => ({
     travaillable: false,
     exceptionsCategories: [],
     ...h,
     labelOriginal: h.label,
+    ...(reglesToutesAnnees[h.label] || {}),
     ...(overrides[h.date] || {}),
     label: noms[h.label] || h.label
   }));

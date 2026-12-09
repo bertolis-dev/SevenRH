@@ -2814,13 +2814,14 @@ function openAboutModal() {
 /** Numéro de la version de l'application, affiché dans le menu du compte, le guide et les Nouveautés. À changer À CHAQUE mise en ligne,
  * en même temps que le ?v= d'index.html et la première entrée de CHANGELOG_ENTRIES : le test version-application-26-10 vérifie qu'ils
  * restent alignés. */
-const APP_VERSION = '2026.12.08.1';
+const APP_VERSION = '2026.12.09.1';
 
 const CHANGELOG_ENTRIES = [
   {
     date: 'Novembre 2026',
     version: APP_VERSION,
     items: [
+      "Jours fériés (revue du 09/12, demande 28) : quand vous déclarez un férié national « travaillé » (par exemple le lundi de Pentecôte), une case « Appliquer à toutes les années » (cochée par défaut) fait suivre le réglage d'une année à l'autre, alors que la date de la Pentecôte change chaque année. Avant, le réglage ne valait que pour la date où il avait été saisi : le 25/05/2026 pouvait être corrigé, mais pas le 17/05/2027. Un réglage propre à une date reste prioritaire.",
       "Téléphone : l'application est réorganisée. Une barre en bas de l'écran donne un accès direct à l'accueil, aux congés, aux notes de frais et à la pointeuse (ou au planning), avec un bouton « Menu » qui ouvre tous les écrans en deux colonnes. Les trois espaces (Mon espace, Équipe, Entreprise) se choisissent en haut de ce menu, sans texte coupé, et la barre du bas suit l'espace choisi. La barre du haut est allégée (logo, recherche, aide, notifications, compte), les boutons d'accueil s'alignent sur deux colonnes, et les tableaux en cartes n'ont plus de double cadre.",
       "Menu des initiales : « Mon compte » y est maintenant directement accessible ; « Paramètres » n'y apparaît que pour les personnes qui gèrent les paramètres de l'entreprise.",
       "Mon espace : le planning du télétravail ne montre plus que vous quand vous l'ouvrez depuis votre espace personnel ; la vue Équipe garde l'équipe.",
@@ -26126,6 +26127,10 @@ function openJourFerieModal(existingHoliday) {
             <input type="checkbox" id="f-jour-ferie-travaillable" ${existingHoliday?.travaillable ? 'checked' : ''}>
             <label for="f-jour-ferie-travaillable">Ce jour est travaillé normalement (par défaut personne ne travaille)</label>
           </div>
+          ${!isNew && !existingHoliday.custom ? `<div class="form-field form-field-checkbox" style="margin-top: 8px;">
+            <input type="checkbox" id="f-jour-ferie-toutes-annees" ${(!(settingsRepository.getSettings().feriesOverrides || {})[existingHoliday.date]) ? 'checked' : ''}>
+            <label for="f-jour-ferie-toutes-annees">Appliquer à toutes les années (le ${escapeHtml(existingHoliday.labelOriginal || existingHoliday.label)} change de date chaque année : le réglage suit)</label>
+          </div>` : ''}
           <div class="form-field" style="margin-top: 12px;">
             <label>Catégories qui font exception à la règle ci-dessus</label>
             ${renderExceptionsCategoriesField(existingHoliday?.exceptionsCategories, categoriesSalarie)}
@@ -26160,9 +26165,18 @@ function openJourFerieModal(existingHoliday) {
         { date, label, travaillable, exceptionsCategories }
       ];
     } else {
-      settings.feriesOverrides = { ...(settings.feriesOverrides || {}), [date]: { travaillable, exceptionsCategories } };
-      // Nom : mémorisé par nom d'origine (valable pour toutes les années) ; le nom d'origine retiré de la liste des noms personnalisés.
       const original = existingHoliday.labelOriginal || existingHoliday.label;
+      const toutesAnnees = document.getElementById('f-jour-ferie-toutes-annees');
+      if (toutesAnnees && toutesAnnees.checked) {
+        // Règle par nom d'origine, valable pour toutes les années ; l'éventuel réglage propre à cette date est retiré pour ne pas la contredire.
+        settings.feriesReglesToutesAnnees = { ...(settings.feriesReglesToutesAnnees || {}), [original]: { travaillable, exceptionsCategories } };
+        const restants = { ...(settings.feriesOverrides || {}) };
+        delete restants[date];
+        settings.feriesOverrides = restants;
+      } else {
+        settings.feriesOverrides = { ...(settings.feriesOverrides || {}), [date]: { travaillable, exceptionsCategories } };
+      }
+      // Nom : mémorisé par nom d'origine (valable pour toutes les années) ; le nom d'origine retiré de la liste des noms personnalisés.
       const noms = { ...(settings.feriesNoms || {}) };
       if (label && label !== original) noms[original] = label; else delete noms[original];
       settings.feriesNoms = noms;
