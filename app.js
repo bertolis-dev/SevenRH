@@ -2814,13 +2814,15 @@ function openAboutModal() {
 /** Numéro de la version de l'application, affiché dans le menu du compte, le guide et les Nouveautés. À changer À CHAQUE mise en ligne,
  * en même temps que le ?v= d'index.html et la première entrée de CHANGELOG_ENTRIES : le test version-application-26-10 vérifie qu'ils
  * restent alignés. */
-const APP_VERSION = '2026.12.09.1';
+const APP_VERSION = '2026.12.11.1';
 
 const CHANGELOG_ENTRIES = [
   {
     date: 'Novembre 2026',
     version: APP_VERSION,
     items: [
+      "Salaires (revue du 09/12, demande 33) : Salariés > Plus d'actions > « Importer les salaires (Excel) ». Un fichier avec Matricule (ou Email), Salaire brut mensuel et, si besoin, Date d'effet ; un modèle prérempli est téléchargeable. L'aperçu signale les erreurs, les salaires inchangés et refuse une date future ; chaque salaire modifié est enregistré comme un avenant de type Rémunération et apparaît dans l'historique des salaires. Réservé aux personnes qui voient les informations financières et gèrent les salariés.",
+      "Congés (revue du 09/12, demandes 18 et 20) : seul le propriétaire (ou le mode mise en service) peut supprimer une demande, les autres l'annulent, et l'historique garde la trace. Un congé déjà passé ne peut plus être annulé que par la RH ou le propriétaire.",
       "Jours fériés (revue du 09/12, demande 28) : quand vous déclarez un férié national « travaillé » (par exemple le lundi de Pentecôte), une case « Appliquer à toutes les années » (cochée par défaut) fait suivre le réglage d'une année à l'autre, alors que la date de la Pentecôte change chaque année. Avant, le réglage ne valait que pour la date où il avait été saisi : le 25/05/2026 pouvait être corrigé, mais pas le 17/05/2027. Un réglage propre à une date reste prioritaire.",
       "Téléphone : l'application est réorganisée. Une barre en bas de l'écran donne un accès direct à l'accueil, aux congés, aux notes de frais et à la pointeuse (ou au planning), avec un bouton « Menu » qui ouvre tous les écrans en deux colonnes. Les trois espaces (Mon espace, Équipe, Entreprise) se choisissent en haut de ce menu, sans texte coupé, et la barre du bas suit l'espace choisi. La barre du haut est allégée (logo, recherche, aide, notifications, compte), les boutons d'accueil s'alignent sur deux colonnes, et les tableaux en cartes n'ont plus de double cadre.",
       "Menu des initiales : « Mon compte » y est maintenant directement accessible ; « Paramètres » n'y apparaît que pour les personnes qui gèrent les paramètres de l'entreprise.",
@@ -10757,6 +10759,7 @@ function renderEmployeesList() {
   const isManager = user.role === ROLES.MANAGER;
   const canCreate = hasPermission(user, PERMISSIONS.CREER_SALARIE);
   const canImportSoldes = hasPermission(user, PERMISSIONS.MODIFIER_COMPTEURS);
+  const canImportSalaires = hasPermission(user, PERMISSIONS.VOIR_INFOS_FINANCIERES) && hasPermission(user, PERMISSIONS.GERER_UTILISATEURS);
   // Le registre unique du personnel est un document légal de l'entreprise entière (voir
   // openRegistreUniquePersonnelModal) — il ne doit être accessible qu'aux rôles qui ont déjà une
   // visibilité entreprise entière sans restriction (getVisibleEmployeeIdsForCurrentUser() === null),
@@ -10793,6 +10796,7 @@ function renderEmployeesList() {
           <div class="menu-actions-liste">
         ${canCreate ? '<button class="menu-actions-item" id="btn-import-employees">Importer des salariés (Excel)</button>' : ''}
         ${canImportSoldes ? '<button class="menu-actions-item" id="btn-import-soldes">Importer les soldes initiaux</button>' : ''}
+        ${canImportSalaires ? '<button class="menu-actions-item" id="btn-import-salaires">Importer les salaires (Excel)</button>' : ''}
         <button class="menu-actions-item" id="btn-export-employees">Exporter la liste (Excel)</button>
         <!-- §retour Betty du 17/09/2026 (audit "millimètre par millimètre") : le Registre du personnel
              est aussi un onglet de Paramètres (PARAMETRES_TABS, clé 'registre-personnel'), lui
@@ -12263,6 +12267,159 @@ function openImportSoldesInitiauxModal() {
   }
 }
 
+/** Revue du 09/12/2026, demande 33 : import Excel des salaires bruts mensuels (« en attendant l'import des salaires… »). Mêmes principes que l'import des soldes : fichier → aperçu
+ * ligne par ligne → import. Colonnes : Matricule ou Email | Salaire brut mensuel | Date d'effet (facultative). Chaque salaire modifié passe par un AVENANT de type Rémunération
+ * (donc par l'historique des salaires, avec l'auteur et le motif) ; sans date d'effet, la date du jour est prise. Une date d'effet future est refusée : l'avenant changerait le
+ * salaire immédiatement, ce qui serait faux avant cette date. Réservé à qui voit les informations financières ET gère les salariés. */
+function guessSalairesColumnMapping(headers) {
+  const mapping = { identifiant: undefined, salaire: undefined, dateEffet: undefined, ignorees: [] };
+  const alias = (liste, norm) => liste.some(a => normaliserEnteteImport(a) === norm);
+  headers.forEach((h, i) => {
+    const norm = normaliserEnteteImport(h);
+    if (!norm) return;
+    if (mapping.identifiant === undefined && alias(['matricule', 'id', 'identifiant'], norm)) { mapping.identifiant = { field: 'matricule', index: i }; return; }
+    if (mapping.identifiant === undefined && alias(['email', 'e-mail', 'mail'], norm)) { mapping.identifiant = { field: 'email', index: i }; return; }
+    if (mapping.salaire === undefined && alias(['salaire brut mensuel', 'salaire brut', 'salaire mensuel brut', 'brut mensuel', 'salaire', 'remuneration brute mensuelle'], norm)) { mapping.salaire = i; return; }
+    if (mapping.dateEffet === undefined && alias(["date d'effet", 'date effet', 'date de debut', 'date debut', 'effet', 'a compter du'], norm)) { mapping.dateEffet = i; return; }
+    mapping.ignorees.push(String(h).trim());
+  });
+  return mapping;
+}
+
+function buildSalairesPreviewRows(dataRows, mapping) {
+  const employees = employeeRepository.getAll().filter(e => !e.archive);
+  const aujourdhui = toISODate(new Date());
+  const findEmployee = (value) => {
+    if (!value) return null;
+    const norm = normalizeForSearch(value);
+    const principal = mapping.identifiant.field === 'matricule' ? 'matricule' : 'email';
+    const secondaire = principal === 'matricule' ? 'email' : 'matricule';
+    return employees.find(e => normalizeForSearch(e[principal] || '') === norm) || employees.find(e => normalizeForSearch(e[secondaire] || '') === norm) || null;
+  };
+  const vus = new Set();
+  return dataRows.map((cells, i) => {
+    const cellule = (index) => (index === undefined || cells[index] == null ? '' : cells[index]);
+    const idValue = String(cellule(mapping.identifiant.index)).trim();
+    const employee = findEmployee(idValue);
+    const brut = cellule(mapping.salaire);
+    const valeur = String(brut).trim();
+    const montant = typeof brut === 'number' ? (Number.isFinite(brut) ? brut : null) : parseMontantFR(valeur);
+    const dateTexte = String(cellule(mapping.dateEffet)).trim();
+    const dateEffet = dateTexte ? parseImportDate(dateTexte) : aujourdhui;
+    let status = 'ok', message = '';
+    if (!idValue) { status = 'error'; message = 'Identifiant manquant.'; }
+    else if (!employee) { status = 'error'; message = 'Salarié introuvable.'; }
+    else if (vus.has(employee.id)) { status = 'error'; message = 'Salarié déjà présent plus haut dans le fichier.'; }
+    else if (valeur === '') { status = 'error'; message = 'Salaire manquant.'; }
+    else if (montant === null || montant < 0) { status = 'error'; message = 'Le salaire n\'est pas un montant valide.'; }
+    else if (dateTexte && !dateEffet) { status = 'error'; message = 'Date d\'effet illisible (attendu JJ/MM/AAAA).'; }
+    else if (dateEffet > aujourdhui) { status = 'error'; message = 'Date d\'effet dans le futur : le salaire changerait dès maintenant. Importez-le à cette date.'; }
+    else if (Number(employee.salaireBrutMensuel || 0) === round2(montant)) { status = 'inchange'; message = 'Salaire identique à la fiche : rien à modifier.'; }
+    if (employee) vus.add(employee.id);
+    return { rowIndex: i + 2, idValue, employee, montant: montant === null ? null : round2(montant), avant: employee ? Number(employee.salaireBrutMensuel || 0) : 0, dateEffet, status, message };
+  });
+}
+
+function importSalairesRows(previewRows) {
+  const results = { employes: 0, inchanges: previewRows.filter(r => r.status === 'inchange').length };
+  previewRows.filter(r => r.status === 'ok').forEach(r => {
+    DB.addAvenant(r.employee.id, {
+      type: 'Rémunération', date: r.dateEffet, description: 'Import des salaires (Excel)',
+      champModifie: 'salaireBrutMensuel', nouvelleValeur: r.montant
+    });
+    results.employes++;
+  });
+  return results;
+}
+
+function buildSalairesImportTemplateWorkbook() {
+  const employees = employeeRepository.getAll().filter(e => !e.archive).slice().sort((a, b) => `${a.nom} ${a.prenom}`.localeCompare(`${b.nom} ${b.prenom}`));
+  const aideRows = [
+    ['Matricule', 'Déjà rempli pour chaque salarié actif. Une colonne « Email » est acceptée à la place. Ne modifiez pas les matricules.'],
+    ['Salaire brut mensuel', 'Un montant en euros : 2450 ou 2 450,50. Une case vide : la ligne est refusée dans l\'aperçu (rien n\'est modifié).'],
+    ['Date d\'effet', 'Facultative, au format JJ/MM/AAAA, passée ou du jour. Vide : la date du jour est prise. Une date future est refusée.'],
+    ['Historique', 'Chaque salaire modifié est enregistré comme un avenant « Rémunération » : l\'ancien montant et la date restent consultables sur la fiche du salarié.'],
+    ['Salaire identique', 'Si le montant est le même que sur la fiche, la ligne est ignorée sans erreur.']
+  ];
+  return buildMultiSheetExcelXmlWorkbook([
+    { name: 'Modèle', headers: ['Matricule', 'Nom', 'Salaire brut mensuel', 'Date d\'effet'], rows: employees.map(e => [e.matricule || '', `${e.nom} ${e.prenom}`, e.salaireBrutMensuel || '', '']) },
+    { name: 'Aide', headers: ['Colonne', 'Ce qu\'il faut écrire'], rows: aideRows }
+  ]);
+}
+
+function openImportSalairesModal() {
+  if (!peutVoirSalaireContrat()) { showToast('Réservé aux personnes autorisées à voir les informations financières.', 'error'); return; }
+  loadXLSXLibrary().catch(() => {});
+  const html = `
+    <div class="modal modal-large">
+      <div class="modal-header">
+        <h2>Importer les salaires bruts mensuels</h2>
+        <button class="btn-icon" id="btn-close-modal" aria-label="Fermer" title="Fermer">${icon(ICONS.close, 14)}</button>
+      </div>
+      <div class="modal-body">
+        <p class="text-muted">Fichier Excel (.xlsx) ou CSV : une colonne d'identification (Matricule ou Email), « Salaire brut mensuel » et, si besoin, « Date d'effet ». Chaque modification est tracée dans l'historique des salaires.</p>
+        <div class="card" style="padding: 14px; margin-bottom: 14px;">
+          <button type="button" class="btn btn-secondary" id="btn-telecharger-modele-salaires">Télécharger le modèle</button>
+          <p class="form-hint" style="margin-top: 8px; margin-bottom: 0;">Un salarié par ligne (matricule et salaire actuel déjà remplis) : modifiez la colonne « Salaire brut mensuel » puis importez le fichier.</p>
+        </div>
+        <input type="file" id="f-import-file" accept=".xlsx,.xls,.csv">
+        <div id="import-preview-zone" style="margin-top: 16px;"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="btn-cancel-modal">Fermer</button>
+        <button type="button" class="btn btn-primary" id="btn-confirm-import" style="display: none;">Importer</button>
+      </div>
+    </div>
+  `;
+  const modalRoot = document.getElementById('modal-root');
+  modalRoot.innerHTML = html;
+  modalRoot.classList.add('open');
+  document.getElementById('btn-close-modal').addEventListener('click', closeModal);
+  document.getElementById('btn-cancel-modal').addEventListener('click', closeModal);
+  document.getElementById('btn-telecharger-modele-salaires').addEventListener('click', () => {
+    downloadExcelXmlFile(buildSalairesImportTemplateWorkbook(), 'modele-import-salaires.xls');
+  });
+  const zone = () => document.getElementById('import-preview-zone');
+  let apercu = [];
+  document.getElementById('f-import-file').addEventListener('change', (evt) => {
+    const file = evt.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async () => {
+      try { await loadXLSXLibrary(); } catch (err) { zone().innerHTML = `<p class="login-error" role="alert">${escapeHtml(err.message)}</p>`; return; }
+      let rows;
+      try { rows = lireTableurEnLignes(reader.result, { garderNombres: true }); }
+      catch (err) { zone().innerHTML = '<p class="login-error" role="alert">Fichier illisible : vérifiez qu\'il s\'agit bien d\'un fichier Excel (.xlsx) valide.</p>'; return; }
+      if (rows.length < 2) { zone().innerHTML = '<p class="login-error" role="alert">Fichier vide ou illisible (au moins une ligne d\'en-têtes + une ligne de données attendues).</p>'; return; }
+      const [headerRow, ...dataRows] = rows;
+      const mapping = guessSalairesColumnMapping(headerRow);
+      if (!mapping.identifiant) { zone().innerHTML = '<p class="login-error" role="alert">Aucune colonne d\'identification reconnue (attendu : « Matricule » ou « Email »).</p>'; return; }
+      if (mapping.salaire === undefined) { zone().innerHTML = '<p class="login-error" role="alert">Colonne « Salaire brut mensuel » introuvable.</p>'; return; }
+      apercu = buildSalairesPreviewRows(dataRows, mapping);
+      const ok = apercu.filter(r => r.status === 'ok').length;
+      const err = apercu.filter(r => r.status === 'error').length;
+      const inchanges = apercu.filter(r => r.status === 'inchange').length;
+      zone().innerHTML = `
+        ${(mapping.ignorees || []).length ? `<p class="text-muted">Colonnes ignorées : ${mapping.ignorees.map(h => `« ${escapeHtml(h)} »`).join(', ')}.</p>` : ''}
+        <p><span class="badge badge-success">${ok} à modifier</span> <span class="badge badge-danger">${err} erreur${err > 1 ? 's' : ''}</span> <span class="badge">${inchanges} inchangé${inchanges > 1 ? 's' : ''}</span></p>
+        <div class="table-scroll"><table class="table">
+          <thead><tr><th>Ligne</th><th>Identifiant</th><th>Salarié</th><th>Salaire : avant → après</th><th>Effet</th><th>Statut</th></tr></thead>
+          <tbody>${apercu.map(r => `<tr><td>${r.rowIndex}</td><td>${escapeHtml(r.idValue)}</td><td>${r.employee ? escapeHtml(r.employee.prenom) + ' ' + escapeHtml(r.employee.nom) : '—'}</td><td>${r.employee && r.montant !== null ? `${formatCurrencyFR(r.avant)} → <strong>${formatCurrencyFR(r.montant)}</strong>` : '—'}</td><td>${r.dateEffet ? escapeHtml(formatDate(r.dateEffet)) : '—'}</td><td>${r.status === 'ok' ? '<span class="badge badge-success">Prêt</span>' : r.status === 'inchange' ? `<span class="badge">${escapeHtml(r.message)}</span>` : `<span class="badge badge-danger">${escapeHtml(r.message)}</span>`}</td></tr>`).join('')}</tbody>
+        </table></div>
+      `;
+      const confirmBtn = document.getElementById('btn-confirm-import');
+      confirmBtn.style.display = ok > 0 ? '' : 'none';
+      confirmBtn.onclick = () => {
+        const results = importSalairesRows(apercu);
+        closeModal();
+        showToast(`${results.employes} salaire${results.employes > 1 ? 's' : ''} mis à jour (${results.inchanges} inchangé${results.inchanges > 1 ? 's' : ''}).`);
+        render();
+      };
+    };
+    reader.readAsArrayBuffer(file);
+  });
+}
+
 /** §retour Betty du 14/09/2026 ("continue avec un autre point gratuit", Congés) : import Excel de
  * l'historique des absences — même principe Excel → aperçu → import que les deux blocs ci-dessus,
  * mais une ligne = UNE demande de congé (comme l'import de salariés ci-dessous), pas une ligne = un
@@ -12986,6 +13143,8 @@ function bindEmployeesListEvents() {
   if (importEmployeesBtn) importEmployeesBtn.addEventListener('click', openImportSalariesModal);
   const importSoldesBtn = document.getElementById('btn-import-soldes');
   if (importSoldesBtn) importSoldesBtn.addEventListener('click', openImportSoldesInitiauxModal);
+  const importSalairesBtn = document.getElementById('btn-import-salaires');
+  if (importSalairesBtn) importSalairesBtn.addEventListener('click', openImportSalairesModal);
 
   document.getElementById('btn-export-employees').addEventListener('click', exportEmployeesExcel);
   bindMenusActions();
@@ -19055,6 +19214,8 @@ function canDeleteLeaveRequest(request) {
   const user = authRepository.getCurrentUser();
   if (!user) return false;
   if (request.employeeId === user.id && !peutCorrigerSesPropresAbsences(user, 'absence')) return false;
+  // Revue du 09/12/2026 (demande 18) : une demande ne se supprime pas, elle s'annule (l'historique garde la trace). La suppression reste au propriétaire (erreur de saisie) et au mode « mise en service » (import, reprise d'historique).
+  if (user.role !== ROLES.PROPRIETAIRE && !miseEnServiceActive()) return false;
   return [PERMISSIONS.GERER_UTILISATEURS, PERMISSIONS.GERER_PARAMETRES, PERMISSIONS.VALIDER_ABSENCE, PERMISSIONS.REFUSER_ABSENCE, PERMISSIONS.ANNULER_ABSENCE]
     .some(p => hasPermission(user, p));
 }
@@ -19092,6 +19253,12 @@ function handleDeleteLeaveRequest(id) {
   });
 }
 
+/** Revue du 09/12/2026 (demande 20) : un congé dont la dernière date est passée ne peut être annulé que par la RH (gestion des salariés ou des paramètres) ou le propriétaire, pour corriger une erreur ; un manager ne peut plus annuler que les congés à venir ou en cours. */
+function peutAnnulerCongePasse(request, user) {
+  if (!request || !request.dateFin || request.dateFin >= toISODate(new Date())) return true;
+  return Boolean(user) && (user.role === ROLES.PROPRIETAIRE || hasPermission(user, PERMISSIONS.GERER_UTILISATEURS) || hasPermission(user, PERMISSIONS.GERER_PARAMETRES));
+}
+
 function renderRequestActions(r, type) {
   const user = authRepository.getCurrentUser();
   const historyBtn = `<button class="btn-link" data-history="${r.id}">Historique</button>`;
@@ -19115,7 +19282,7 @@ function renderRequestActions(r, type) {
       ${r.arretTravail && canProlonger ? `<button class="btn-link" data-attestation-salaire="${r.id}">Attestation de salaire</button>` : ''}
       ${canProlonger ? `<button class="btn-link" data-prolonger="${r.id}">Prolonger</button>` : ''}
       ${canManageRequestFor(r.employeeId) ? `<button class="btn-link" data-regulariser="${r.id}">Régulariser</button>` : ''}
-      ${canManageRequestFor(r.employeeId) ? `<button class="btn-link btn-link-danger" data-cancel="${r.id}">Annuler</button>` : ''}
+      ${canManageRequestFor(r.employeeId) && peutAnnulerCongePasse(r, user) ? `<button class="btn-link btn-link-danger" data-cancel="${r.id}">Annuler</button>` : ''}
       ${supprimerBtn}
     `;
   }

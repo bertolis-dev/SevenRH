@@ -75,8 +75,8 @@ async function run() {
   };
   const demandeDu = (employeeId) => ({ employeeId, statut: 'Validé' });
   const rh = dePersonne('rh');
-  assert.strictEqual(canDeleteLeaveRequest(demandeDu(salarie.id)), true, 'un RH supprime la demande d\'un salarié');
-  assert.strictEqual(canDeleteLeaveRequest(demandeDu(rh.id)), true, 'un RH supprime aussi sa propre demande (retour du 16/11/2026, migration 0077)');
+  assert.strictEqual(canDeleteLeaveRequest(demandeDu(salarie.id)), false, 'un RH ne supprime plus : il annule (revue du 09/12/2026, demande 18)');
+  assert.strictEqual(canDeleteLeaveRequest(demandeDu(rh.id)), false, 'un RH ne supprime pas non plus sa propre demande');
   const manager = dePersonne('manager');
   assert.strictEqual(canDeleteLeaveRequest(demandeDu(salarie.id)), false, 'un manager n\'a pas ce droit (le serveur refuserait)');
   dePersonne('salarie');

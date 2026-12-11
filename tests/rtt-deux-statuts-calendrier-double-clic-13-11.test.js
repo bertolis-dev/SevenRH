@@ -59,7 +59,7 @@ const htmlSalarie = renderAbsenceCalendarRow(DB.getEmployeeById(a.id), [14, 15],
 assert.ok(!htmlSalarie.includes('data-cal-leave'), 'un salarié n\'a pas de double-clic');
 
 // --- La fiche propose Enregistrer et Supprimer ---
-DB._currentEmployeeId = rh.id;
+DB._currentEmployeeId = DB.getEmployees().find(e => e.role === 'proprietaire').id; // la suppression est réservée au propriétaire (revue du 09/12/2026, demande 18)
 DB.saveLeaveRequests(DB.getLeaveRequests().concat(demande));
 api.sandbox.openRegulariserModal('cal-1', { depuisCalendrier: true });
 const modale = api.sandbox.document.getElementById('modal-root').innerHTML;
@@ -131,7 +131,7 @@ console.log('OK — rtt-deux-statuts-calendrier-double-clic-13-11.test.js');
   DB._currentEmployeeId = rhPerso.id;
   const sb2 = api.sandbox;
   assert.strictEqual(sb2.canManageRequestFor(rhPerso.id), true, 'la RH peut modifier/annuler sa propre demande');
-  assert.strictEqual(sb2.canDeleteLeaveRequest({ employeeId: rhPerso.id, statut: 'Validé' }), true, 'la RH peut supprimer sa propre demande');
+  assert.strictEqual(sb2.canDeleteLeaveRequest({ employeeId: rhPerso.id, statut: 'Validé' }), false, 'la RH ne supprime plus, même sa propre demande : elle l\'annule (revue du 09/12/2026)');
   assert.strictEqual(sb2.peutModifierCongeDepuisCalendrier({ employeeId: rhPerso.id }), true, 'double-clic sur son propre congé dans le calendrier');
   const propre = { employeeId: rhPerso.id, statut: 'En attente', workflow: ['rh'], etapeIndex: 0 };
   assert.strictEqual(sb2.canActOnRequestFor(propre), false, 'la RH ne valide toujours pas sa propre demande');
