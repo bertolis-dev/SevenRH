@@ -2814,13 +2814,19 @@ function openAboutModal() {
 /** Numéro de la version de l'application, affiché dans le menu du compte, le guide et les Nouveautés. À changer À CHAQUE mise en ligne,
  * en même temps que le ?v= d'index.html et la première entrée de CHANGELOG_ENTRIES : le test version-application-26-10 vérifie qu'ils
  * restent alignés. */
-const APP_VERSION = '2026.12.11.1';
+const APP_VERSION = '2026.12.11.2';
 
 const CHANGELOG_ENTRIES = [
   {
     date: 'Novembre 2026',
     version: APP_VERSION,
     items: [
+      "Tableaux (revue du 09/12, demandes 26 et 27) : un « - » remplace les 0 dans les tableaux ; cliquez sur un en-tête pour trier ; un champ « Filtrer les lignes » apparaît à partir de 8 lignes ; un total s'affiche en bas des colonnes chiffrées (il suit le filtre). Les tableaux avec pagination, boutons dans l'en-tête ou lignes de groupe ne sont pas modifiés (trier une seule page serait trompeur). Les colonnes trop larges ont maintenant un ascenseur horizontal au lieu d'être coupées. Les exports Excel ne changent pas.",
+      "Paramètres (revue du 09/12, demande 32) : la barre « Retour à l'application » reste fixée en haut de l'écran quand on descend dans un réglage, avec les trois espaces (Mon espace, Équipe, Entreprise) cliquables pour rebasculer dans l'application.",
+      "Tableau des compteurs (demande 25) : un bouton « Paramètres » ouvre directement les réglages de Congés et absences (période, report, acquisition de chaque type).",
+      "Préparation de paie (demande 30) : bouton « Colonnes » pour choisir les colonnes affichées et leur ordre ; le réglage vaut pour l'écran et pour l'export CSV. Sans réglage, rien ne change (l'export garde son ordre actuel).",
+      "Documents (demande 31) : les catégories Mutuelle, Prévoyance cadre, Prévoyance non-cadre, Convention collective et Formation sont proposées au dépôt et à la diffusion (avec le périmètre « catégorie de salarié » pour cibler cadres ou non-cadres).",
+      "Fermetures (demande 29) : renommées « Fermetures et congés collectifs » ; on choisit directement les catégories concernées (au lieu d'exclure celles qui travaillent), et le tableau indique qui est concerné.",
       "Salaires (revue du 09/12, demande 33) : Salariés > Plus d'actions > « Importer les salaires (Excel) ». Un fichier avec Matricule (ou Email), Salaire brut mensuel et, si besoin, Date d'effet ; un modèle prérempli est téléchargeable. L'aperçu signale les erreurs, les salaires inchangés et refuse une date future ; chaque salaire modifié est enregistré comme un avenant de type Rémunération et apparaît dans l'historique des salaires. Réservé aux personnes qui voient les informations financières et gèrent les salariés.",
       "Congés (revue du 09/12, demandes 18 et 20) : seul le propriétaire (ou le mode mise en service) peut supprimer une demande, les autres l'annulent, et l'historique garde la trace. Un congé déjà passé ne peut plus être annulé que par la RH ou le propriétaire.",
       "Jours fériés (revue du 09/12, demande 28) : quand vous déclarez un férié national « travaillé » (par exemple le lundi de Pentecôte), une case « Appliquer à toutes les années » (cochée par défaut) fait suivre le réglage d'une année à l'autre, alors que la date de la Pentecôte change chaque année. Avant, le réglage ne valait que pour la date où il avait été saisi : le 25/05/2026 pouvait être corrigé, mais pas le 17/05/2027. Un réglage propre à une date reste prioritaire.",
@@ -8782,6 +8788,147 @@ function isViewBlockedForCurrentUser(view) {
  * try/catch... une seule exception dans n'importe quelle fonction d'affichage laisse le conteneur
  * vide, silencieusement, sans que l'utilisateur ni nous n'apprenions quoi que ce soit." La vraie
  * logique de rendu (inchangée) est renommée renderInner() ; render() n'est plus que ce filet. */
+/* ---- Revue du 09/12/2026, demandes 26 et 27 : améliorations communes à tous les tableaux ----
+ * Un seul passage après chaque affichage (render) plutôt qu'un code par écran : « - » à la place des zéros, tri par clic sur l'en-tête, filtre de lignes, total des colonnes chiffrées.
+ * Prudent par construction : un tableau qui a déjà ses propres boutons ou champs dans l'en-tête, des lignes de groupe (colspan) ou une pagination (trier ou filtrer une seule page
+ * serait trompeur) n'est pas touché pour le tri / filtre / total. Un tableau peut aussi s'exclure avec l'attribut data-sans-amelioration. */
+const TABLEAU_ZERO_REGEX = /^[-+]?0(?:[.,]0+)?(?:\s?(?:€|j|jours?|h|tickets?))?$/;
+const TABLEAU_NOMBRE_REGEX = /^([-−+]?\d{1,3}(?:[\s\u00a0\u202f]?\d{3})*(?:[.,]\d+)?|[-−+]?\d+(?:[.,]\d+)?)\s?(€|j|jours?|h|tickets?)?$/;
+const TABLEAU_ENTETES_SANS_TOTAL = /ann[ée]e|ligne|n°|matricule|identifiant|\bid\b|num[ée]ro|%|taux|rang|jour du mois|t[ée]l[ée]phone/i;
+
+function texteCelluleTableau(cellule) {
+  return String(cellule && cellule.textContent != null ? cellule.textContent : '').replace(/[\u00a0\u202f]/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
+/** Nombre d'une cellule (« 1 234,50 € », « 12,5 j », « 3 »), ou null si la cellule n'est pas un nombre pur. « - » (un zéro affiché) compte pour 0. */
+function nombreCelluleTableau(cellule) {
+  if (cellule && cellule.getAttribute && cellule.getAttribute('data-zero') === '1') return 0;
+  const texte = texteCelluleTableau(cellule);
+  if (!texte) return null;
+  const m = TABLEAU_NOMBRE_REGEX.exec(texte);
+  if (!m) return null;
+  const valeur = parseMontantFR(m[1].replace('−', '-'));
+  return valeur === null || valeur === undefined ? null : valeur;
+}
+
+/** Zéro affiché « - » (demande 27). La valeur d'origine reste lisible au survol et par les lecteurs d'écran. */
+function remplacerZerosParTiret(racine) {
+  racine.querySelectorAll('td').forEach(td => {
+    if (td.children && td.children.length) return;
+    const texte = texteCelluleTableau(td);
+    if (!TABLEAU_ZERO_REGEX.test(texte)) return;
+    td.setAttribute('data-zero', '1');
+    td.setAttribute('title', texte);
+    td.setAttribute('aria-label', texte);
+    td.textContent = '-';
+  });
+}
+
+function tableauAmeliorable(table) {
+  if (table.hasAttribute('data-sans-amelioration') || table.hasAttribute('data-ameliore')) return false;
+  const corps = table.querySelector('tbody');
+  const entete = table.querySelector('thead tr');
+  if (!corps || !entete) return false;
+  if (entete.querySelector('button, a, input, select')) return false;
+  if (table.querySelector('tbody td[colspan], tbody th[colspan], thead th[colspan]')) return false;
+  const conteneur = table.closest('.table-card') || table.parentElement;
+  if (conteneur && (conteneur.querySelector('.pagination-bar') || (conteneur.nextElementSibling && conteneur.nextElementSibling.classList && conteneur.nextElementSibling.classList.contains('pagination-bar')))) return false;
+  return true;
+}
+
+function ameliorerTableaux(racine) {
+  if (!racine || !racine.querySelectorAll) return;
+  remplacerZerosParTiret(racine);
+  racine.querySelectorAll('table.table').forEach(table => {
+    if (!tableauAmeliorable(table)) return;
+    const corps = table.querySelector('tbody');
+    const lignes = () => Array.from(corps.querySelectorAll('tr'));
+    if (lignes().length < 3) return;
+    table.setAttribute('data-ameliore', '1');
+    const entetes = Array.from(table.querySelectorAll('thead tr:last-child th'));
+    const colonnesTotal = [];
+    entetes.forEach((th, index) => {
+      const valeurs = lignes().map(tr => tr.children[index]).filter(Boolean);
+      const nombres = valeurs.map(nombreCelluleTableau).filter(n => n !== null);
+      if (!TABLEAU_ENTETES_SANS_TOTAL.test(texteCelluleTableau(th)) && nombres.length >= 2 && nombres.length >= valeurs.filter(c => texteCelluleTableau(c) !== '').length * 0.8) colonnesTotal.push(index);
+    });
+
+    // Tri par clic sur l'en-tête (premier clic croissant, second décroissant).
+    let tri = { index: -1, sens: 1 };
+    entetes.forEach((th, index) => {
+      if (!texteCelluleTableau(th)) return;
+      th.classList.add('th-triable');
+      th.setAttribute('tabindex', '0');
+      th.setAttribute('role', 'columnheader');
+      th.setAttribute('aria-sort', 'none');
+      const trier = () => {
+        tri = { index, sens: tri.index === index ? -tri.sens : 1 };
+        entetes.forEach(h => h.setAttribute('aria-sort', 'none'));
+        th.setAttribute('aria-sort', tri.sens === 1 ? 'ascending' : 'descending');
+        const cle = (tr) => {
+          const cellule = tr.children[index];
+          const n = nombreCelluleTableau(cellule);
+          const texte = texteCelluleTableau(cellule);
+          const date = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(texte);
+          return n !== null ? { n } : (date ? { n: Number(date[3] + date[2] + date[1]) } : { t: texte });
+        };
+        const tries = lignes().map((tr, ordre) => ({ tr, ordre, k: cle(tr) })).sort((a, b) => {
+          let r;
+          if (a.k.n !== undefined && b.k.n !== undefined) r = a.k.n - b.k.n;
+          else r = String(a.k.t !== undefined ? a.k.t : a.k.n).localeCompare(String(b.k.t !== undefined ? b.k.t : b.k.n), 'fr', { numeric: true, sensitivity: 'base' });
+          return (r * tri.sens) || (a.ordre - b.ordre);
+        });
+        tries.forEach(x => corps.appendChild(x.tr));
+      };
+      th.addEventListener('click', trier);
+      th.addEventListener('keydown', (evt) => { if (evt.key === 'Enter' || evt.key === ' ') { evt.preventDefault(); trier(); } });
+    });
+
+    // Total des colonnes chiffrées : porte sur les lignes affichées (donc aussi sur le résultat d'un filtre).
+    let pied = null;
+    const recalculerTotaux = () => {
+      if (!pied) return;
+      const visibles = lignes().filter(tr => !tr.hidden);
+      colonnesTotal.forEach(index => {
+        const somme = visibles.reduce((t, tr) => t + (nombreCelluleTableau(tr.children[index]) || 0), 0);
+        const cellule = pied.children[index];
+        const exemple = visibles.map(tr => texteCelluleTableau(tr.children[index])).find(t => /€|j|jours?|h|tickets?$/.test(t));
+        const unite = exemple ? (/€/.test(exemple) ? ' €' : (/(jours?|j)$/.test(exemple) ? ' j' : (/h$/.test(exemple) ? ' h' : ''))) : '';
+        cellule.textContent = somme === 0 ? '-' : (unite === ' €' ? formatCurrencyFR(somme) : formatNumberFR(somme, Number.isInteger(Math.round(somme * 100) / 100) ? 0 : 2) + unite);
+      });
+    };
+    if (colonnesTotal.length) {
+      const tfoot = document.createElement('tfoot');
+      pied = document.createElement('tr');
+      entetes.forEach((th, index) => {
+        const cellule = document.createElement('td');
+        if (index === 0 && !colonnesTotal.includes(0)) cellule.textContent = 'Total';
+        pied.appendChild(cellule);
+      });
+      tfoot.appendChild(pied);
+      tfoot.className = 'table-total';
+      table.appendChild(tfoot);
+      recalculerTotaux();
+    }
+
+    // Filtre de lignes (à partir de 8 lignes) : même zone que le tableau, au-dessus.
+    if (lignes().length >= 8) {
+      const champ = document.createElement('input');
+      champ.type = 'search';
+      champ.className = 'input table-filtre';
+      champ.placeholder = 'Filtrer les lignes…';
+      champ.setAttribute('aria-label', 'Filtrer les lignes du tableau');
+      champ.addEventListener('input', () => {
+        const recherche = normalizeForSearch(champ.value);
+        lignes().forEach(tr => { tr.hidden = recherche !== '' && !normalizeForSearch(texteCelluleTableau(tr)).includes(recherche); });
+        recalculerTotaux();
+      });
+      const parent = table.parentElement;
+      parent.insertBefore(champ, table);
+    }
+  });
+}
+
 function render() {
   try {
     renderInner();
@@ -8790,6 +8937,7 @@ function render() {
     insertScreenTip();
     hydrateAvatarImages();
     enhanceScrollableTabs();
+    try { ameliorerTableaux(document.getElementById('view-root')); } catch (errTableaux) { console.error('ameliorerTableaux()', errTableaux); }
   } catch (err) {
     console.error('render() a levé une exception : affichage du filet de sécurité au lieu d\'un écran vide.', err);
     reportClientError(err, 'render');
@@ -11339,6 +11487,7 @@ function renderTableauCompteursTabs(vue) {
     <div class="tabs" style="margin-bottom: 10px;">
       <button class="tab ${vue === 'soldes' ? 'active' : ''}" data-tc-vue="soldes">Soldes à ce jour</button>
       <button class="tab ${vue === 'annuel' ? 'active' : ''}" data-tc-vue="annuel">Récapitulatif annuel</button>
+      ${canManageParametres() && hasModule('conges') ? `<button type="button" class="tab" id="btn-tc-parametres" style="margin-left: auto;" title="Période, report et règles d'acquisition de chaque type de congé">${icon(ICONS.gear, 14)} Paramètres</button>` : ''}
     </div>`;
 }
 
@@ -11651,6 +11800,9 @@ function bindTableauCompteursEvents() {
   bindFilterToggleButtons();
   const btnInactifs = document.getElementById('btn-tc-montrer-inactifs');
   if (btnInactifs) btnInactifs.addEventListener('click', () => { state.tableauCompteursMontrerInactifs = !state.tableauCompteursMontrerInactifs; render(); });
+  // Revue du 09/12/2026 (demande 25) : accès direct aux réglages de chaque compteur (période, report, acquisition), sans chercher dans les Paramètres.
+  const btnTcParametres = document.getElementById('btn-tc-parametres');
+  if (btnTcParametres) btnTcParametres.addEventListener('click', () => navigateTo('parametres', { parametresTab: 'types-absences' }));
   document.querySelectorAll('[data-tc-vue]').forEach(btn => btn.addEventListener('click', () => {
     state.tableauCompteursVue = btn.dataset.tcVue;
     render();
@@ -13685,7 +13837,7 @@ function openDocumentModal(employeeId) {
       <form id="document-form">
         <div class="modal-body">
           <div class="form-grid">
-            ${selectField('categorie', 'Catégorie', settings.categoriesDocuments, settings.categoriesDocuments[0], null, undefined, 'categoriesDocuments')}
+            ${selectField('categorie', 'Catégorie', categoriesDocumentsProposees(settings), (settings.categoriesDocuments || [])[0], null, undefined, 'categoriesDocuments')}
             ${textField('nom', 'Nom du document', '', true)}
             ${textField('dateExpiration', 'Date d\'expiration (optionnel)', '', false, 'date')}
           </div>
@@ -13758,6 +13910,16 @@ function openDocumentModal(employeeId) {
   });
 }
 
+/** Revue du 09/12/2026, demande 31 : catégories des documents collectifs (mutuelle, prévoyance cadre / non-cadre, convention collective, formation). Elles sont proposées
+ * en plus de la liste de l'entreprise, sans toucher à ses réglages : une entreprise existante les a donc tout de suite, sans migration. */
+const CATEGORIES_DOCUMENTS_COLLECTIFS = ['Mutuelle', 'Prévoyance cadre', 'Prévoyance non-cadre', 'Convention collective', 'Formation'];
+
+function categoriesDocumentsProposees(settings) {
+  const propres = (settings && settings.categoriesDocuments) || [];
+  const normalisees = new Set(propres.map(c => normalizeForSearch(c)));
+  return [...propres, ...CATEGORIES_DOCUMENTS_COLLECTIFS.filter(c => !normalisees.has(normalizeForSearch(c)))];
+}
+
 /** §retour Betty du 23/09/2026 ("Documents, avec une diffusion") : dépose UN document pour tout un
  * périmètre plutôt que salarié par salarié (voir DB.diffuserDocument) — même formulaire
  * qu'openDocumentModal ci-dessus (catégorie/nom/date d'expiration/accusé de lecture/fichier), avec un
@@ -13778,7 +13940,7 @@ function openDiffuserDocumentModal() {
         <div class="modal-body">
           <p class="text-muted" style="margin-top: 0;">Déposé une seule fois, ce document apparaîtra dans l'espace "Documents" de chaque salarié concerné par le périmètre choisi ci-dessous.</p>
           <div class="form-grid">
-            ${selectField('categorie', 'Catégorie', settings.categoriesDocuments, settings.categoriesDocuments[0], null, undefined, 'categoriesDocuments')}
+            ${selectField('categorie', 'Catégorie', categoriesDocumentsProposees(settings), (settings.categoriesDocuments || [])[0], null, undefined, 'categoriesDocuments')}
             ${textField('nom', 'Nom du document', '', true)}
             ${textField('dateExpiration', 'Date d\'expiration (optionnel)', '', false, 'date')}
           </div>
@@ -22700,7 +22862,11 @@ function renderParametres() {
   ` : '';
 
   return `
-    <div class="parametres-retour-ligne"><button type="button" class="btn btn-secondary btn-sm" id="btn-parametres-retour">← Retour à l'application</button></div>
+    <div class="parametres-retour-ligne">
+      <button type="button" class="btn btn-secondary btn-sm" id="btn-parametres-retour">← Retour à l'application</button>
+      <!-- Revue du 09/12/2026 (demande 32) : barre fixée en haut, avec les trois espaces cliquables pour rebasculer dans l'application sans remonter la page. -->
+      <div class="parametres-retour-espaces" role="group" aria-label="Aller à un espace">${espacesPourRetourParametres().map(([cle, libelle]) => `<button type="button" class="nav-espace-tab" data-espace="${cle}" data-parametres-espace="${cle}">${escapeHtml(libelle)}</button>`).join('')}</div>
+    </div>
     <div class="view-header parametres-hero">
       <span class="parametres-hero-chip">${icon(ICONS.gear, 26)}</span>
       <div>
@@ -23590,7 +23756,29 @@ function bindParametresIntegrationsEvents() {
   });
 }
 
+/** Espaces proposés dans la barre fixe des Paramètres : ceux dont l'utilisateur a au moins un écran (même règle que les onglets du menu de gauche). */
+function espacesPourRetourParametres() {
+  const user = authRepository.getCurrentUser();
+  if (!user) return [];
+  const items = navItemsForRole(user);
+  return ESPACES_MENU.filter(([cle]) => items.some(i => i.group === cle && i.key !== 'parametres' && i.key !== 'mes-tickets'));
+}
+
 function bindParametresEvents() {
+  document.querySelectorAll('[data-parametres-espace]').forEach(btn => btn.addEventListener('click', () => {
+    const cle = btn.dataset.parametresEspace;
+    const items = navItemsForRole(authRepository.getCurrentUser() || { role: ROLES.SALARIE });
+    const precedent = state.derniereVueHorsParametres;
+    const precedentItem = precedent && items.find(i => i.key === precedent.view && i.group === cle);
+    let cible = { view: 'dashboard', params: {} };
+    if (precedentItem) cible = precedent;
+    else {
+      const premier = items.find(i => i.group === cle && i.key !== 'parametres' && i.key !== 'mes-tickets');
+      if (premier) cible = { view: premier.key, params: premier.navParams || {} };
+    }
+    espaceMenuMemoriser(cle);
+    navigateTo(cible.view, cible.params || {});
+  }));
   const btnRetour = document.getElementById('btn-parametres-retour');
   if (btnRetour) btnRetour.addEventListener('click', () => {
     const precedent = state.derniereVueHorsParametres;
@@ -26370,20 +26558,21 @@ function renderParametresFermetures() {
     <div class="card table-card">
       <div class="view-header-row" style="padding: 20px 20px 0;">
         <div>
-          <h2>Fermetures d'entreprise</h2>
-          <p class="text-muted">Fermeture exceptionnelle, pont, fermeture annuelle... Une plage de dates où personne (ou seulement certaines catégories) ne travaille, sans jamais entamer le solde de congés des salariés concernés.</p>
+          <h2>Fermetures et congés collectifs</h2>
+          <p class="text-muted">Fermeture exceptionnelle, pont, fermeture annuelle, congé ou RTT imposé... Une plage de dates où personne (ou seulement les catégories choisies) ne travaille. Sans décompte, le solde n'est pas entamé ; avec décompte, une demande validée est créée pour chaque salarié concerné et retirée de son compteur de congés ou de RTT (visible dans son historique).</p>
         </div>
-        <button class="btn btn-primary btn-sm" id="btn-add-fermeture">+ Ajouter une fermeture</button>
+        <button class="btn btn-primary btn-sm" id="btn-add-fermeture">+ Ajouter une fermeture ou un congé collectif</button>
       </div>
       ${fermetures.length === 0 ? `<div class="empty-state"><div class="empty-icon">${ICONS.building}</div><p>Aucune fermeture programmée.</p></div>` : `
         <table class="table">
-          <thead><tr><th>Nom</th><th>Du</th><th>Au</th><th>Décompte</th><th></th></tr></thead>
+          <thead><tr><th>Nom</th><th>Du</th><th>Au</th><th>Concerne</th><th>Décompte</th><th></th></tr></thead>
           <tbody>
             ${fermetures.map(f => { const type = f.decompteTypeId ? leaveTypeRepository.getLeaveTypeById(f.decompteTypeId) : null; return `
               <tr>
                 <td>${escapeHtml(f.nom)}</td>
                 <td>${formatDate(f.dateDebut)}</td>
                 <td>${formatDate(f.dateFin)}</td>
+                <td>${escapeHtml(libelleCategoriesConcerneesFermeture(f))}</td>
                 <td>${type ? `<span class="badge badge-warning">${escapeHtml(type.nom)}</span>` : `<span class="badge badge-muted">Aucun</span>`}</td>
                 <td>
                   <button type="button" class="btn-link" data-edit-fermeture="${escapeHtml(f.id)}">Modifier</button>
@@ -26396,6 +26585,17 @@ function renderParametresFermetures() {
       `}
     </div>
   `;
+}
+
+/** Demande 29 (revue du 09/12/2026) : qui est concerné, dit en clair. `categoriesConcernees` (choix direct) est conservé à côté de exceptionsCategories (la règle réellement appliquée par le calendrier, les tickets et le décompte). */
+function libelleCategoriesConcerneesFermeture(fermeture) {
+  const categories = categorieSalarieRepository.getAll();
+  if (Array.isArray(fermeture.categoriesConcernees) && fermeture.categoriesConcernees.length) {
+    const noms = fermeture.categoriesConcernees.map(id => (categories.find(c => c.id === id) || {}).nom).filter(Boolean);
+    return noms.length ? noms.join(', ') : 'Catégories choisies';
+  }
+  const travaillent = (fermeture.exceptionsCategories || []).length;
+  return travaillent ? 'Tous, sauf ' + (fermeture.exceptionsCategories || []).map(ex => (categories.find(c => c.id === ex.categorieSalarieId) || {}).nom).filter(Boolean).join(', ') : 'Tous les salariés';
 }
 
 function bindParametresFermeturesEvents() {
@@ -26456,6 +26656,7 @@ function openFermetureModal(existing) {
   // seulement (jamais "autre absence", qui n'a pas vocation à représenter un congé imposé).
   const leaveTypes = leaveTypeRepository.getLeaveTypes().filter(t => t.categorie === 'conge');
   const decompteActif = Boolean(existing?.decompteTypeId);
+  const portee = { categories: Array.isArray(existing?.categoriesConcernees) && existing.categoriesConcernees.length > 0, concernees: existing?.categoriesConcernees || [], exceptions: existing?.exceptionsCategories || [] };
   const html = `
     <div class="modal modal-small">
       <div class="modal-header">
@@ -26479,6 +26680,17 @@ function openFermetureModal(existing) {
             </div>
           </div>
           <div class="form-field" style="margin-top:12px;">
+            <label for="f-fermeture-portee">Qui est concerné ?</label>
+            <select class="input" id="f-fermeture-portee">
+              <option value="tous" ${!portee.categories ? 'selected' : ''}>Tous les salariés${portee.exceptions.length ? ' (sauf certaines catégories)' : ''}</option>
+              <option value="categories" ${portee.categories ? 'selected' : ''}>Seulement certaines catégories</option>
+            </select>
+          </div>
+          <div class="form-field" id="f-fermeture-concernees-wrap" style="margin-top:12px; ${portee.categories ? '' : 'display:none;'}">
+            <label for="f-fermeture-concernees">Catégories concernées (maintenir Ctrl pour en choisir plusieurs)</label>
+            ${categoriesSalarie.length ? `<select class="input" id="f-fermeture-concernees" multiple style="min-height:80px;">${categoriesSalarie.map(c => `<option value="${escapeHtml(c.id)}" ${portee.concernees.includes(c.id) ? 'selected' : ''}>${escapeHtml(c.nom)}</option>`).join('')}</select>` : '<p class="form-hint">Aucune catégorie de salarié paramétrée (Paramètres → Référentiels).</p>'}
+          </div>
+          <div class="form-field" id="f-fermeture-exceptions-wrap" style="margin-top:12px; ${portee.categories ? 'display:none;' : ''}">
             <label>Catégories qui travaillent malgré tout pendant cette fermeture</label>
             ${renderExceptionsCategoriesField(existing?.exceptionsCategories, categoriesSalarie)}
           </div>
@@ -26510,6 +26722,11 @@ function openFermetureModal(existing) {
   modalRoot.classList.add('open');
   document.getElementById('btn-close-modal').addEventListener('click', closeModal);
   document.getElementById('btn-cancel-modal').addEventListener('click', closeModal);
+  document.getElementById('f-fermeture-portee').addEventListener('change', (e) => {
+    const seulement = e.target.value === 'categories';
+    document.getElementById('f-fermeture-concernees-wrap').style.display = seulement ? '' : 'none';
+    document.getElementById('f-fermeture-exceptions-wrap').style.display = seulement ? 'none' : '';
+  });
   document.getElementById('f-fermeture-decompte').addEventListener('change', (e) => {
     document.getElementById('f-fermeture-decompte-type-wrap').style.display = e.target.value === 'oui' ? '' : 'none';
   });
@@ -26528,15 +26745,28 @@ function openFermetureModal(existing) {
       showToast('Choisissez le type de congé à décompter, ou revenez sur "Non".', 'error');
       return;
     }
-    const exceptionsSelect = document.getElementById('f-exceptions-categories');
-    const exceptionsCategories = exceptionsSelect
-      ? Array.from(exceptionsSelect.selectedOptions).map(o => ({ categorieSalarieId: o.value, travaillable: true }))
-      : [];
+    // Choix direct des catégories concernées : les autres catégories travaillent (exceptions), c'est la règle déjà appliquée partout (calendrier, tickets, décompte).
+    let exceptionsCategories;
+    let categoriesConcernees = null;
+    if (document.getElementById('f-fermeture-portee').value === 'categories') {
+      const concerneesSelect = document.getElementById('f-fermeture-concernees');
+      categoriesConcernees = concerneesSelect ? Array.from(concerneesSelect.selectedOptions).map(o => o.value) : [];
+      if (!categoriesConcernees.length) {
+        showToast('Choisissez au moins une catégorie concernée, ou revenez sur « Tous les salariés ».', 'error');
+        return;
+      }
+      exceptionsCategories = categoriesSalarie.filter(c => !categoriesConcernees.includes(c.id)).map(c => ({ categorieSalarieId: c.id, travaillable: true }));
+    } else {
+      const exceptionsSelect = document.getElementById('f-exceptions-categories');
+      exceptionsCategories = exceptionsSelect
+        ? Array.from(exceptionsSelect.selectedOptions).map(o => ({ categorieSalarieId: o.value, travaillable: true }))
+        : [];
+    }
 
     const settings = settingsRepository.getSettings();
     const fermeture = isEdit
-      ? { ...existing, nom, dateDebut, dateFin, exceptionsCategories, decompteTypeId }
-      : { id: generateId('ferm'), nom, dateDebut, dateFin, exceptionsCategories, decompteTypeId };
+      ? { ...existing, nom, dateDebut, dateFin, exceptionsCategories, categoriesConcernees, decompteTypeId }
+      : { id: generateId('ferm'), nom, dateDebut, dateFin, exceptionsCategories, categoriesConcernees, decompteTypeId };
     settings.fermetures = isEdit
       ? (settings.fermetures || []).map(f => f.id === existing.id ? fermeture : f)
       : [...(settings.fermetures || []), fermeture];
@@ -32228,6 +32458,128 @@ function renderExportPaie() {
   `;
 }
 
+/* ---- Revue du 09/12/2026, demande 30 : colonnes de la préparation de paie et de l'export choisies par l'entreprise ----
+ * Un seul réglage (settings.paieColonnes : ordre + colonnes masquées) pour l'écran Préparation ET le fichier d'export. Sans réglage, chaque écran garde l'ordre
+ * qu'il avait (l'export ne change donc pas pour un logiciel de paie déjà branché). Matricule/Nom/Prénom restent toujours en tête. */
+const PAIE_BLOCS = [
+  { cle: 'conges', libelle: 'Congés et maladie (jours)', module: 'conges' },
+  { cle: 'teletravail', libelle: 'Télétravail', module: 'planning' },
+  { cle: 'frais', libelle: 'Notes de frais', module: 'frais' },
+  { cle: 'tickets', libelle: 'Tickets restaurant', module: 'tickets' },
+  { cle: 'variables', libelle: 'Variables de paie' },
+  { cle: 'heuresSup', libelle: 'Heures supplémentaires' },
+  { cle: 'reposComp', libelle: 'Repos compensateur pris' },
+  { cle: 'anomalies', libelle: 'Anomalies (écran seulement)', ecranSeulement: true }
+];
+const PAIE_ORDRE_HISTORIQUE = {
+  ecran: ['conges', 'teletravail', 'frais', 'variables', 'heuresSup', 'reposComp', 'tickets', 'anomalies'],
+  export: ['conges', 'teletravail', 'tickets', 'frais', 'variables', 'heuresSup', 'reposComp']
+};
+
+/** Ordre complet des blocs selon le réglage (les blocs absents du réglage, par exemple ajoutés plus tard, sont ajoutés à la fin). */
+function paieOrdreBlocs(reglage, surface) {
+  const connus = PAIE_BLOCS.map(b => b.cle);
+  const base = PAIE_ORDRE_HISTORIQUE[surface === 'export' ? 'export' : 'ecran'];
+  const demande = reglage && Array.isArray(reglage.ordre) && reglage.ordre.length ? reglage.ordre.filter(c => connus.includes(c)) : base;
+  return [...new Set([...demande, ...connus.filter(c => !demande.includes(c))])].filter(c => surface !== 'export' || !PAIE_BLOCS.find(b => b.cle === c).ecranSeulement);
+}
+
+/** Blocs à afficher, dans l'ordre : écarte ceux dont le module n'est pas souscrit et ceux que l'entreprise a masqués. */
+function paieBlocsAffiches(surface) {
+  const reglage = settingsRepository.getSettings().paieColonnes;
+  const masquees = (reglage && Array.isArray(reglage.masquees)) ? reglage.masquees : [];
+  return paieOrdreBlocs(reglage, surface).filter(cle => {
+    const bloc = PAIE_BLOCS.find(b => b.cle === cle);
+    return bloc && (!bloc.module || hasModule(bloc.module)) && !masquees.includes(cle);
+  });
+}
+
+/** Cellules de l'écran Préparation, par bloc : en-têtes puis cellules d'une ligne. */
+function paieEcranBloc(cle, r, anomalies) {
+  const num = (contenu) => '<td class="cell-numeric">' + contenu + '</td>';
+  switch (cle) {
+    case 'conges': return { th: '<th class="cell-numeric">Congés payés</th><th class="cell-numeric">RTT</th><th class="cell-numeric">Maladie</th>', td: r ? num(formatDurationFR(r.congesPayesJours)) + num(formatDurationFR(r.rttJours)) + num(formatDurationFR(r.maladieJours)) : '' };
+    case 'teletravail': return { th: '<th class="cell-numeric">Télétravail</th>', td: r ? num(formatDurationFR(r.teletravailJours)) : '' };
+    case 'frais': return { th: '<th class="cell-numeric">Notes de frais</th>', td: r ? num(formatCurrencyFR(r.notesRembourser)) : '' };
+    case 'variables': return { th: '<th class="cell-numeric">Variables</th>', td: r ? num(formatCurrencyFR(r.variablesMontant) + ' <button type="button" class="btn-link" data-adjust-variables="' + r.employee.id + '" title="Ajuster les variables de paie">' + icon(ICONS.pencil, 13) + '</button>') : '' };
+    case 'heuresSup': return { th: '<th class="cell-numeric">Heures sup</th>', td: r ? num(formatNumberFR(r.heuresSupHeures) + ' h <button type="button" class="btn-link" data-adjust-heures-sup="' + r.employee.id + '" title="Ajuster les heures supplémentaires">' + icon(ICONS.pencil, 13) + '</button>') : '' };
+    case 'reposComp': return { th: '<th class="cell-numeric">Repos comp. pris</th>', td: r ? num(formatNumberFR(r.reposCompensateurPrisHeures) + ' h <button type="button" class="btn-link" data-adjust-repos-compensateur="' + r.employee.id + '" title="Ajuster le repos compensateur pris">' + icon(ICONS.pencil, 13) + '</button>') : '' };
+    case 'tickets': return { th: '<th class="cell-numeric">Tickets restaurant</th>', td: r ? num(r.tickets.nbTickets) : '' };
+    case 'anomalies': return { th: '<th>Anomalies</th>', td: r ? '<td>' + renderPaieAnomalyBadges(anomalies.filter(a => a.employee.id === r.employee.id)) + '</td>' : '' };
+    default: return { th: '', td: '' };
+  }
+}
+
+/** Correspondance bloc -> case du modèle d'export « personnalisé » (qui reste valable en plus du réglage des colonnes). */
+const PAIE_COLONNE_EXPORT_OPTION = { conges: 'conges', teletravail: 'teletravail', tickets: 'tickets', frais: 'frais' };
+
+/** Bloc de l'export : en-têtes + cellules (tableau à l'écran) et colonnes CSV, définis au même endroit pour que l'écran et le fichier restent identiques. */
+function paieExportBloc(cle, r, leaveTypesExportables) {
+  switch (cle) {
+    case 'conges': return { th: leaveTypesExportables.map(t => '<th>' + escapeHtml(t.nom) + '</th>').join(''), td: r ? r.congesParType.map(j => '<td>' + formatDurationFR(j) + '</td>').join('') : '', csvEntetes: leaveTypesExportables.map(t => t.nom + ' (jours)'), csv: r ? r.congesParType.map(v => formatNumberFR(v)) : [] };
+    case 'teletravail': return { th: '<th>Télétravail</th>', td: r ? '<td>' + formatDurationFR(r.teletravailJours) + '</td>' : '', csvEntetes: ['Télétravail (jours)'], csv: r ? [formatNumberFR(r.teletravailJours)] : [] };
+    case 'tickets': return { th: '<th>Tickets resto</th><th>Part salarié tickets</th>', td: r ? '<td>' + r.tickets.nbTickets + '</td><td>' + formatCurrencyFR(r.tickets.partSalarie) + '</td>' : '', csvEntetes: ['Tickets restaurant (nb)', 'Tickets, part salarié (€)'], csv: r ? [r.tickets.nbTickets, formatNumberFR(r.tickets.partSalarie)] : [] };
+    case 'frais': return { th: '<th>Frais à rembourser</th>', td: r ? '<td>' + formatCurrencyFR(r.notesRembourser) + '</td>' : '', csvEntetes: ['Notes de frais à rembourser (€)'], csv: r ? [formatNumberFR(r.notesRembourser)] : [] };
+    case 'variables': return { th: '<th>Variables</th>', td: r ? '<td>' + formatCurrencyFR(r.variablesMontant) + '</td>' : '', csvEntetes: ['Variables (€)'], csv: r ? [formatNumberFR(r.variablesMontant)] : [] };
+    case 'heuresSup': return { th: '<th>Heures sup</th>', td: r ? '<td>' + formatNumberFR(r.heuresSupHeures) + ' h</td>' : '', csvEntetes: ['Heures supplémentaires (h)'], csv: r ? [formatNumberFR(r.heuresSupHeures)] : [] };
+    case 'reposComp': return { th: '<th>Repos comp. pris</th>', td: r ? '<td>' + formatNumberFR(r.reposCompensateurPrisHeures) + ' h</td>' : '', csvEntetes: ['Repos compensateur pris (h)'], csv: r ? [formatNumberFR(r.reposCompensateurPrisHeures)] : [] };
+    default: return { th: '', td: '', csvEntetes: [], csv: [] };
+  }
+}
+
+function paieBoutonColonnes() {
+  return canManageParametres() ? '<button type="button" class="btn btn-secondary btn-sm" id="btn-paie-colonnes" title="Choisir les colonnes affichées et leur ordre (écran et export)">' + icon(ICONS.gear, 14) + ' Colonnes</button>' : '';
+}
+
+function openPaieColonnesModal() {
+  const reglage = settingsRepository.getSettings().paieColonnes;
+  let ordre = paieOrdreBlocs(reglage, 'ecran');
+  const masquees = new Set((reglage && Array.isArray(reglage.masquees)) ? reglage.masquees : []);
+  const dessiner = () => {
+    const modalRoot = document.getElementById('modal-root');
+    modalRoot.innerHTML = '<div class="modal modal-small">' +
+      '<div class="modal-header"><h2>Colonnes de la préparation de paie</h2><button class="btn-icon" id="btn-close-modal" aria-label="Fermer" title="Fermer">' + icon(ICONS.close, 14) + '</button></div>' +
+      '<div class="modal-body"><p class="text-muted">Cochez les colonnes à afficher et réglez leur ordre. Le réglage vaut pour l\'écran et pour l\'export CSV. Matricule, nom et prénom restent toujours en tête de l\'export. Une colonne d\'un module non souscrit n\'apparaît pas.</p>' +
+      '<ul class="paie-colonnes-liste" style="list-style: none; padding: 0; margin: 12px 0 0;">' +
+      ordre.map((cle, i) => {
+        const bloc = PAIE_BLOCS.find(b => b.cle === cle);
+        const indispo = bloc.module && !hasModule(bloc.module);
+        return '<li style="display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--color-border);">' +
+          '<input type="checkbox" id="paie-col-' + cle + '" data-paie-col="' + cle + '" ' + (!masquees.has(cle) && !indispo ? 'checked' : '') + (indispo ? ' disabled' : '') + '>' +
+          '<label for="paie-col-' + cle + '" style="flex: 1;">' + escapeHtml(bloc.libelle) + (indispo ? ' <span class="text-muted">(module non souscrit)</span>' : '') + '</label>' +
+          '<button type="button" class="btn btn-secondary btn-sm" data-paie-monter="' + i + '" aria-label="Monter ' + escapeHtml(bloc.libelle) + '" ' + (i === 0 ? 'disabled' : '') + '>↑</button>' +
+          '<button type="button" class="btn btn-secondary btn-sm" data-paie-descendre="' + i + '" aria-label="Descendre ' + escapeHtml(bloc.libelle) + '" ' + (i === ordre.length - 1 ? 'disabled' : '') + '>↓</button>' +
+          '</li>';
+      }).join('') + '</ul></div>' +
+      '<div class="modal-footer"><button type="button" class="btn btn-secondary" id="btn-paie-colonnes-defaut">Ordre d\'origine</button><button type="button" class="btn btn-secondary" id="btn-cancel-modal">Annuler</button><button type="button" class="btn btn-primary" id="btn-paie-colonnes-enregistrer">Enregistrer</button></div></div>';
+    modalRoot.classList.add('open');
+    document.getElementById('btn-close-modal').addEventListener('click', closeModal);
+    document.getElementById('btn-cancel-modal').addEventListener('click', closeModal);
+    modalRoot.querySelectorAll('[data-paie-col]').forEach(c => c.addEventListener('change', () => { if (c.checked) masquees.delete(c.dataset.paieCol); else masquees.add(c.dataset.paieCol); }));
+    const deplacer = (i, delta) => { const j = i + delta; if (j < 0 || j >= ordre.length) return; [ordre[i], ordre[j]] = [ordre[j], ordre[i]]; dessiner(); };
+    modalRoot.querySelectorAll('[data-paie-monter]').forEach(b => b.addEventListener('click', () => deplacer(Number(b.dataset.paieMonter), -1)));
+    modalRoot.querySelectorAll('[data-paie-descendre]').forEach(b => b.addEventListener('click', () => deplacer(Number(b.dataset.paieDescendre), 1)));
+    document.getElementById('btn-paie-colonnes-defaut').addEventListener('click', () => {
+      const settings = settingsRepository.getSettings();
+      settings.paieColonnes = null;
+      settingsRepository.saveSettings(settings);
+      closeModal();
+      showToast('Colonnes remises dans l\'ordre d\'origine.');
+      render();
+    });
+    document.getElementById('btn-paie-colonnes-enregistrer').addEventListener('click', () => {
+      const settings = settingsRepository.getSettings();
+      settings.paieColonnes = { ordre: ordre.slice(), masquees: PAIE_BLOCS.map(b => b.cle).filter(c => masquees.has(c)) };
+      settingsRepository.saveSettings(settings);
+      auditLogRepository.logAudit('Modification', 'Colonnes de la préparation de paie', 'Réglage enregistré');
+      closeModal();
+      showToast('Colonnes enregistrées.');
+      render();
+    });
+  };
+  dessiner();
+}
+
 function renderPaieAnomalyBadges(anomaliesForEmployee) {
   if (!anomaliesForEmployee.length) return '<span class="text-muted">—</span>';
   const counts = { bloquante: 0, avertissement: 0, information: 0 };
@@ -32267,34 +32619,20 @@ function renderExportPaiePreparationTab(rows) {
     `}
 
     <div class="card table-card">
-      <h3 style="padding: 14px 14px 0;">Récapitulatif par salarié</h3>
+      <div style="display: flex; align-items: center; justify-content: space-between; padding: 14px 14px 0;"><h3 style="margin: 0;">Récapitulatif par salarié</h3>${paieBoutonColonnes()}</div>
       ${!rows.length ? `<div class="empty-state"><div class="empty-icon">${ICONS.receipt}</div><p>Aucun salarié pour ce mois.</p></div>` : `
         <table class="table table-nowrap paie-recap-table">
           <thead>
             <tr>
               <th>Salarié</th>
-              ${hasModule('conges') ? '<th class="cell-numeric">Congés payés</th><th class="cell-numeric">RTT</th><th class="cell-numeric">Maladie</th>' : ''}
-              ${hasModule('planning') ? '<th class="cell-numeric">Télétravail</th>' : ''}
-              ${hasModule('frais') ? '<th class="cell-numeric">Notes de frais</th>' : ''}
-              <th class="cell-numeric">Variables</th>
-              <th class="cell-numeric">Heures sup</th>
-              <th class="cell-numeric">Repos comp. pris</th>
-              ${hasModule('tickets') ? '<th class="cell-numeric">Tickets restaurant</th>' : ''}
-              <th>Anomalies</th>
+              ${paieBlocsAffiches('ecran').map(cle => paieEcranBloc(cle, null, anomalies).th).join('')}
             </tr>
           </thead>
           <tbody>
             ${rows.map(r => `
               <tr>
                 <td>${personNameHtml(r.employee)}</td>
-                ${hasModule('conges') ? `<td class="cell-numeric">${formatDurationFR(r.congesPayesJours)}</td><td class="cell-numeric">${formatDurationFR(r.rttJours)}</td><td class="cell-numeric">${formatDurationFR(r.maladieJours)}</td>` : ''}
-                ${hasModule('planning') ? `<td class="cell-numeric">${formatDurationFR(r.teletravailJours)}</td>` : ''}
-                ${hasModule('frais') ? `<td class="cell-numeric">${formatCurrencyFR(r.notesRembourser)}</td>` : ''}
-                <td class="cell-numeric">${formatCurrencyFR(r.variablesMontant)} <button type="button" class="btn-link" data-adjust-variables="${r.employee.id}" title="Ajuster les variables de paie">${icon(ICONS.pencil, 13)}</button></td>
-                <td class="cell-numeric">${formatNumberFR(r.heuresSupHeures)} h <button type="button" class="btn-link" data-adjust-heures-sup="${r.employee.id}" title="Ajuster les heures supplémentaires">${icon(ICONS.pencil, 13)}</button></td>
-                <td class="cell-numeric">${formatNumberFR(r.reposCompensateurPrisHeures)} h <button type="button" class="btn-link" data-adjust-repos-compensateur="${r.employee.id}" title="Ajuster le repos compensateur pris">${icon(ICONS.pencil, 13)}</button></td>
-                ${hasModule('tickets') ? `<td class="cell-numeric">${r.tickets.nbTickets}</td>` : ''}
-                <td>${renderPaieAnomalyBadges(anomalies.filter(a => a.employee.id === r.employee.id))}</td>
+                ${paieBlocsAffiches('ecran').map(cle => paieEcranBloc(cle, r, anomalies).td).join('')}
               </tr>
             `).join('')}
           </tbody>
@@ -32315,6 +32653,7 @@ function renderExportPaieExportTab(rows) {
   const COLONNE_MODULE = { conges: 'conges', teletravail: 'planning', tickets: 'tickets', frais: 'frais' };
   const showColonne = (key) => hasModule(COLONNE_MODULE[key]) && (modele !== 'personnalise' || colonnes[key]);
   const leaveTypesExportables = showColonne('conges') ? leaveTypeRepository.getLeaveTypes().filter(t => t.exportPaie) : [];
+  const blocsExport = paieBlocsAffiches('export').filter(cle => !PAIE_COLONNE_EXPORT_OPTION[cle] || showColonne(PAIE_COLONNE_EXPORT_OPTION[cle]));
 
   return `
     <div class="card">
@@ -32345,13 +32684,7 @@ function renderExportPaieExportTab(rows) {
             <tr>
               <th>Matricule</th>
               <th>Salarié</th>
-              ${leaveTypesExportables.map(t => `<th>${escapeHtml(t.nom)}</th>`).join('')}
-              ${showColonne('teletravail') ? '<th>Télétravail</th>' : ''}
-              ${showColonne('tickets') ? '<th>Tickets resto</th><th>Part salarié tickets</th>' : ''}
-              ${showColonne('frais') ? '<th>Frais à rembourser</th>' : ''}
-              <th>Variables</th>
-              <th>Heures sup</th>
-              <th>Repos comp. pris</th>
+              ${blocsExport.map(cle => paieExportBloc(cle, null, leaveTypesExportables).th).join('')}
             </tr>
           </thead>
           <tbody>
@@ -32359,13 +32692,7 @@ function renderExportPaieExportTab(rows) {
               <tr>
                 <td>${escapeHtml(r.employee.matricule)}</td>
                 <td>${personNameHtml(r.employee)}</td>
-                ${showColonne('conges') ? r.congesParType.map(j => `<td>${formatDurationFR(j)}</td>`).join('') : ''}
-                ${showColonne('teletravail') ? `<td>${formatDurationFR(r.teletravailJours)}</td>` : ''}
-                ${showColonne('tickets') ? `<td>${r.tickets.nbTickets}</td><td>${formatCurrencyFR(r.tickets.partSalarie)}</td>` : ''}
-                ${showColonne('frais') ? `<td>${formatCurrencyFR(r.notesRembourser)}</td>` : ''}
-                <td>${formatCurrencyFR(r.variablesMontant)}</td>
-                <td>${formatNumberFR(r.heuresSupHeures)} h</td>
-                <td>${formatNumberFR(r.reposCompensateurPrisHeures)} h</td>
+                ${blocsExport.map(cle => paieExportBloc(cle, r, leaveTypesExportables).td).join('')}
               </tr>
             `).join('')}
           </tbody>
@@ -32727,6 +33054,8 @@ function bindExportPaieEvents() {
     btn.addEventListener('click', () => { state.paieTab = btn.dataset.paieTab; render(); });
   });
 
+  const btnPaieColonnes = document.getElementById('btn-paie-colonnes');
+  if (btnPaieColonnes) btnPaieColonnes.addEventListener('click', openPaieColonnesModal);
   const exportBtn = document.getElementById('btn-export-paie');
   if (exportBtn) exportBtn.addEventListener('click', handleExportPaieClick);
   const exportNexusGestionBtn = document.getElementById('btn-export-nexus-gestion');
@@ -33343,25 +33672,14 @@ function exportPaieCSV() {
 
   const leaveTypesExportables = showColonne('conges') ? leaveTypeRepository.getLeaveTypes().filter(t => t.exportPaie) : [];
   const rows = getPaieRows(state.paieYear, state.paieMonth);
+  const blocsExport = paieBlocsAffiches('export').filter(cle => !PAIE_COLONNE_EXPORT_OPTION[cle] || showColonne(PAIE_COLONNE_EXPORT_OPTION[cle]));
   const headers = [
     'Matricule', 'Nom', 'Prénom',
-    ...(showColonne('conges') ? leaveTypesExportables.map(t => `${t.nom} (jours)`) : []),
-    ...(showColonne('teletravail') ? ['Télétravail (jours)'] : []),
-    ...(showColonne('tickets') ? ['Tickets restaurant (nb)', 'Tickets, part salarié (€)'] : []),
-    ...(showColonne('frais') ? ['Notes de frais à rembourser (€)'] : []),
-    'Variables (€)', // Sprint SIRH premium §6 : toujours incluse (comme Matricule/Nom/Prénom), pas de case à cocher dédiée, donnée financière essentielle, pas un simple complément de congés/télétravail/tickets/frais
-    'Heures supplémentaires (h)', // même raisonnement : élément de paie essentiel, toujours inclus
-    'Repos compensateur pris (h)' // §retour QA du 26/08/2026 (point 7.21) : même raisonnement, toujours inclus
+    ...blocsExport.flatMap(cle => paieExportBloc(cle, null, leaveTypesExportables).csvEntetes)
   ];
   const data = rows.map(r => [
     r.employee.matricule, r.employee.nom, r.employee.prenom,
-    ...(showColonne('conges') ? r.congesParType.map(v => formatNumberFR(v)) : []),
-    ...(showColonne('teletravail') ? [formatNumberFR(r.teletravailJours)] : []),
-    ...(showColonne('tickets') ? [r.tickets.nbTickets, formatNumberFR(r.tickets.partSalarie)] : []),
-    ...(showColonne('frais') ? [formatNumberFR(r.notesRembourser)] : []),
-    formatNumberFR(r.variablesMontant),
-    formatNumberFR(r.heuresSupHeures),
-    formatNumberFR(r.reposCompensateurPrisHeures)
+    ...blocsExport.flatMap(cle => paieExportBloc(cle, r, leaveTypesExportables).csv)
   ]);
   exportRowsToCSVWithDelimiter(headers, data, `export-paie-${state.paieYear}-${String(state.paieMonth + 1).padStart(2, '0')}.csv`, delimiter);
   auditLogRepository.logAudit('Export', 'Export paie', `${MONTH_NAMES[state.paieMonth]} ${state.paieYear} · modèle ${EXPORT_PAIE_MODELES[modele].label}`);

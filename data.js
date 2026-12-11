@@ -622,7 +622,7 @@ const DEFAULT_SETTINGS = {
   workflowCongesDefault: ['manager', 'rh'],
   workflowTeletravail: ['manager'],
   workflowFrais: ['manager', 'comptabilite'],
-  categoriesDocuments: ['Contrat', 'Avenant', 'Permis', 'CNI', 'Passeport', 'Titre de séjour', 'Visite médicale', 'Habilitation', 'Autorisation de conduite', 'Diplôme', 'Attestation', 'Bulletin de paie', 'Autre'],
+  categoriesDocuments: ['Contrat', 'Avenant', 'Permis', 'CNI', 'Passeport', 'Titre de séjour', 'Visite médicale', 'Habilitation', 'Autorisation de conduite', 'Diplôme', 'Attestation', 'Bulletin de paie', 'Mutuelle', 'Prévoyance cadre', 'Prévoyance non-cadre', 'Convention collective', 'Formation', 'Autre'],
   // §retour Betty du 14/09/2026 (Module RH point 5, "alertes de renouvellement complètes") : seuil
   // (en jours avant l'échéance) déclenchant le badge d'alerte sur TOUT document ayant une date
   // d'expiration (permis, habilitation, autorisation de conduite, visite médicale...) — voir
@@ -640,6 +640,8 @@ const DEFAULT_SETTINGS = {
   feriesOverrides: {},
   // Règle d'un férié national pour TOUTES les années, par nom d'origine (revue du 09/12/2026, demande 28) : { 'Lundi de Pentecôte': { travaillable: true, exceptionsCategories: [] } }. La date de Pâques, de l'Ascension et de la Pentecôte change chaque année, une règle par date ne suivait pas.
   feriesReglesToutesAnnees: {},
+  // Revue du 09/12/2026, demande 30 : colonnes de la préparation de paie et de l'export, { ordre: ['conges', ...], masquees: ['heuresSup', ...] }. Absent = ordre historique de chaque écran, rien de masqué.
+  paieColonnes: null,
   // Retour du 20/11/2026 : noms personnalisés des fériés nationaux, par nom d'origine (valable pour toutes les années, la date de Pâques/Pentecôte changeant chaque année) : { 'Lundi de Pentecôte': 'Journée de solidarité' }.
   feriesNoms: {},
   // §9 sprint amélioration — fermetures d'entreprise (plage de dates, pas un jour isolé comme un

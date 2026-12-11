@@ -1587,14 +1587,20 @@ button.nav-section-toggle:hover { opacity: 1; background: var(--color-muted-soft
 
 /* Refonte du 16/11/2026 : les Paramètres occupent toute la page (plus de menu de l'application à gauche, ni de colonne vide). Ordinateur seulement :
    sur téléphone, #sidebar sert d'ancre au menu ☰. Bouton « Retour à l'application » en tête, menu des réglages qui reste visible en défilant. */
-.parametres-retour-ligne { margin: 0 0 12px; }
+.parametres-retour-ligne { margin: 0 0 12px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+/* Demande 32 (revue du 09/12/2026) : la barre reste visible en haut de l'écran quand on descend dans un réglage (ordinateur). */
+.parametres-retour-espaces { display: flex; gap: 6px; }
+.parametres-retour-espaces .nav-espace-tab { flex: none; padding: 6px 14px; opacity: 0.9; border-color: var(--color-border); }
+@media (min-width: 861px) {
+  :root[data-espace="parametres"] .parametres-retour-ligne { position: sticky; top: var(--topbar-height); z-index: 25; margin: -4px -40px 12px; padding: 10px 40px; background: var(--color-surface); border-bottom: 1px solid var(--color-border); }
+}
 @media (min-width: 861px) {
   :root[data-espace="parametres"] #sidebar { display: none; }
   :root[data-espace="parametres"] #main-column { margin-left: 0; }
   :root[data-espace="parametres"] #view-root { max-width: 1680px; padding-left: 40px; padding-right: 40px; }
   :root[data-espace="parametres"] .parametres-sidebar-desktop {
-    position: sticky; top: calc(var(--topbar-height) + 20px);
-    width: 260px; max-height: calc(100vh - var(--topbar-height) - 40px); overflow-y: auto;
+    position: sticky; top: calc(var(--topbar-height) + 76px);
+    width: 260px; max-height: calc(100vh - var(--topbar-height) - 96px); overflow-y: auto;
   }
 }
 
@@ -5112,3 +5118,13 @@ h1, h2, h3 { letter-spacing: -0.01em; }
   /* Tableaux en cartes : pas de cadre de carte autour des cartes */
   .table-card:has(> .table.mobile-cards), .table-card:has(.table.mobile-cards) { background: none; border: 0; box-shadow: none; overflow: visible; }
 }
+
+/* Revue du 09/12/2026 (demandes 26 et 27) : tri, total et filtre communs à tous les tableaux ; ascenseur horizontal plutôt que colonnes coupées. */
+.table-card { overflow-x: auto; }
+.table th.th-triable { cursor: pointer; user-select: none; }
+.table th.th-triable:hover { color: var(--color-primary); }
+.table th.th-triable[aria-sort="ascending"]::after { content: " ▲"; font-size: 0.75em; }
+.table th.th-triable[aria-sort="descending"]::after { content: " ▼"; font-size: 0.75em; }
+.table tfoot.table-total td { font-weight: 700; border-top: 2px solid var(--color-border); background: color-mix(in srgb, var(--color-muted-soft) 60%, transparent); }
+.table-filtre { max-width: 260px; margin: 10px 14px; }
+.table td[data-zero="1"] { color: var(--color-text-muted, #8a8f98); }

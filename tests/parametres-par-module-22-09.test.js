@@ -41,7 +41,7 @@ function runDefautFermeturesAccessibleSansModuleConges() {
 
   const html = calendrier.render();
   assert.ok(html.includes('Jours fériés'), 'le contenu fusionné doit inclure la section jours fériés');
-  assert.ok(html.includes('Fermetures d\'entreprise'), 'le contenu fusionné doit inclure la section fermetures');
+  assert.ok(html.includes('Fermetures et congés collectifs'), 'le contenu fusionné doit inclure la section fermetures');
 
   console.log('OK — parametres-par-module-22-09.test.js (défaut corrigé : Calendrier, dont Fermetures, visible sans le module congés)');
 }
