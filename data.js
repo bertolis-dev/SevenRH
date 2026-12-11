@@ -8591,6 +8591,36 @@ function construireRecapAnnuelConges({ annee, employees, leaveType, requests, le
   return { annee, type: leaveType, lignes, totauxMois, totalPris: round2(totauxMois.reduce((somme, j) => somme + j, 0)), totalEnAttente: round2(lignes.reduce((somme, l) => somme + l.enAttente, 0)) };
 }
 
+/** Revue du 09/12/2026, demande 9 : synthèse « par salarié et par année » de plusieurs types (typiquement congés payés et RTT) : une ligne par salarié et par année, avec pour
+ * chaque type les jours acquis, pris dans l'année et le solde (au 31/12 d'une année passée, à ce jour pour l'année en cours, vide pour une année à venir). S'appuie sur
+ * construireRecapAnnuelConges, donc les chiffres sont ceux du récapitulatif annuel et du Tableau des compteurs. */
+function construireSyntheseAnnuelle({ annees, employees, types, requests, leaveTypes, settings, maintenant }) {
+  const aujourdhui = maintenant || new Date();
+  const parTypeEtAnnee = new Map();
+  (annees || []).forEach(annee => {
+    (types || []).forEach(type => {
+      parTypeEtAnnee.set(type.id + '|' + annee, construireRecapAnnuelConges({ annee, employees, leaveType: type, requests, leaveTypes, settings, maintenant: aujourdhui }));
+    });
+  });
+  const lignes = [];
+  (employees || []).forEach((employee, index) => {
+    (annees || []).forEach(annee => {
+      const parType = (types || []).map(type => {
+        const l = parTypeEtAnnee.get(type.id + '|' + annee).lignes[index];
+        return {
+          typeId: type.id,
+          acquis: l.solde && l.solde.acquis !== Infinity ? l.solde.acquis : null,
+          pris: l.totalPris,
+          enAttente: l.enAttente,
+          solde: l.solde ? l.solde.disponible : null
+        };
+      });
+      lignes.push({ employee, annee, parType });
+    });
+  });
+  return { types: types || [], annees: annees || [], lignes };
+}
+
 // ---------------------------------------------------------------------------
 // Info retraite (retour du 21/10/2026). Nexus n'est PAS une caisse de retraite : aucun calcul de pension ni de trimestres validés (ils
 // dépendent des salaires). Seulement des repères indicatifs et un renvoi vers les services officiels. Valeurs à faire valider :

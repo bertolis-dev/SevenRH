@@ -5133,3 +5133,16 @@ h1, h2, h3 { letter-spacing: -0.01em; }
 .tc-annees { margin-top: 6px; display: grid; gap: 2px; font-size: 12px; text-align: left; }
 .tc-annee-echue { opacity: 0.6; }
 .balance-card .tc-annees { margin-top: 8px; padding-top: 6px; border-top: 1px dashed var(--color-border); }
+
+/* Demande 13 (revue du 09/12/2026) : hauteur des lignes du calendrier de l'équipe réglée par ajusterHauteurCalendrier() pour qu'il tienne à l'écran. */
+.absence-cal-table tbody tr:not(.planning-service-header) td { height: var(--cal-ligne-h, auto); padding-top: 1px; padding-bottom: 1px; line-height: 1.15; }
+.absence-cal-table tbody tr:not(.planning-service-header) td:first-child { font-size: 12px; }
+.absence-cal-table tbody tr:not(.planning-service-header) td:first-child .avatar { width: 18px; height: 18px; font-size: 9px; }
+
+/* Demande 13 (revue du 09/12/2026) : l'en-tête du calendrier de l'équipe prend moins de place, pour que la grille tienne à l'écran. Les validations en attente se lisent sur une ligne. */
+.action-center-compact { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 16px; padding: 8px 16px; margin-bottom: 8px !important; }
+.action-center-compact h2 { font-size: 14px; margin: 0; }
+.action-center-compact .action-center-list { flex-direction: row; flex-wrap: wrap; margin-top: 0; gap: 8px; }
+.action-center-compact .action-center-item { padding: 4px 10px; }
+.absence-cal-legend { margin-bottom: 6px; gap: 4px 14px; }
+.absence-cal-lacune { margin: 0 0 6px; font-size: 12px; }

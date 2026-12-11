@@ -2814,13 +2814,15 @@ function openAboutModal() {
 /** Numéro de la version de l'application, affiché dans le menu du compte, le guide et les Nouveautés. À changer À CHAQUE mise en ligne,
  * en même temps que le ?v= d'index.html et la première entrée de CHANGELOG_ENTRIES : le test version-application-26-10 vérifie qu'ils
  * restent alignés. */
-const APP_VERSION = '2026.12.11.3';
+const APP_VERSION = '2026.12.11.4';
 
 const CHANGELOG_ENTRIES = [
   {
     date: 'Novembre 2026',
     version: APP_VERSION,
     items: [
+      "Tableau des compteurs (revue du 09/12, demande 9) : nouvel onglet « Synthèse CP / RTT par année » : une ligne par salarié et par année (les trois dernières), avec les jours acquis, pris et le solde des congés payés et des RTT, exportable en Excel.",
+      "Calendrier de l'équipe (demande 13) : la grille s'adapte à la hauteur de l'écran (lignes plus compactes, bandeau de validations sur une ligne) pour s'afficher en entier sans descendre la page.",
       "RTT (revue du 09/12, demandes 16 et 24) : Paramètres > Congés et absences > « Un seul RTT selon le statut » règle UN type de RTT dont le nombre de jours par an dépend de la catégorie (cadre, non-cadre), au lieu d'un type par catégorie. Chaque type peut aussi avoir un sous-compteur par année : acquis, pris et restant de 2026, 2027... dans le même compteur, les jours pris consommant d'abord l'année la plus ancienne encore utilisable, avec une date limite d'utilisation réglable (par exemple le 08/01 de l'année suivante). Visible sur la fiche du salarié et dans le Tableau des compteurs. Les types existants ne changent pas tant que la case n'est pas cochée.",
       "Tableaux (revue du 09/12, demandes 26 et 27) : un « - » remplace les 0 dans les tableaux ; cliquez sur un en-tête pour trier ; un champ « Filtrer les lignes » apparaît à partir de 8 lignes ; un total s'affiche en bas des colonnes chiffrées (il suit le filtre). Les tableaux avec pagination, boutons dans l'en-tête ou lignes de groupe ne sont pas modifiés (trier une seule page serait trompeur). Les colonnes trop larges ont maintenant un ascenseur horizontal au lieu d'être coupées. Les exports Excel ne changent pas.",
       "Paramètres (revue du 09/12, demande 32) : la barre « Retour à l'application » reste fixée en haut de l'écran quand on descend dans un réglage, avec les trois espaces (Mon espace, Équipe, Entreprise) cliquables pour rebasculer dans l'application.",
@@ -8789,6 +8791,30 @@ function isViewBlockedForCurrentUser(view) {
  * try/catch... une seule exception dans n'importe quelle fonction d'affichage laisse le conteneur
  * vide, silencieusement, sans que l'utilisateur ni nous n'apprenions quoi que ce soit." La vraie
  * logique de rendu (inchangée) est renommée renderInner() ; render() n'est plus que ce filet. */
+/** Revue du 09/12/2026, demande 13 : le calendrier de l'équipe doit tenir en entier à l'écran, sans descendre la page. La hauteur d'une ligne s'adapte au nombre de salariés
+ * et à la place disponible sous l'en-tête (de 18 à 30 px) ; au-delà (très grande équipe), la page défile comme avant, avec l'en-tête du tableau qui reste visible. */
+function hauteurLigneCalendrier(placeDisponible, nombreLignes) {
+  if (!(nombreLignes > 0) || !(placeDisponible > 0)) return 30;
+  return Math.max(18, Math.min(30, Math.floor(placeDisponible / nombreLignes) - 4));
+}
+
+function ajusterHauteurCalendrier() {
+  const table = document.querySelector('.absence-cal-table');
+  if (!table || !table.getBoundingClientRect) return;
+  const lignes = table.querySelectorAll('tbody tr').length;
+  table.style.removeProperty('--cal-ligne-h');
+  const rect = table.getBoundingClientRect();
+  const enTete = table.querySelector('thead');
+  const hautEnTete = enTete ? enTete.getBoundingClientRect().height : 0;
+  const hautPage = window.scrollY || 0;
+  const place = window.innerHeight - (rect.top + hautPage) - hautEnTete - 24;
+  table.style.setProperty('--cal-ligne-h', hauteurLigneCalendrier(place, lignes) + 'px');
+  if (!window.__calendrierRedimensionne) {
+    window.__calendrierRedimensionne = true;
+    window.addEventListener('resize', () => { try { ajusterHauteurCalendrier(); } catch (err) { /* simple confort d'affichage */ } });
+  }
+}
+
 /* ---- Revue du 09/12/2026, demandes 26 et 27 : améliorations communes à tous les tableaux ----
  * Un seul passage après chaque affichage (render) plutôt qu'un code par écran : « - » à la place des zéros, tri par clic sur l'en-tête, filtre de lignes, total des colonnes chiffrées.
  * Prudent par construction : un tableau qui a déjà ses propres boutons ou champs dans l'en-tête, des lignes de groupe (colspan) ou une pagination (trier ou filtrer une seule page
@@ -8939,6 +8965,7 @@ function render() {
     hydrateAvatarImages();
     enhanceScrollableTabs();
     try { ameliorerTableaux(document.getElementById('view-root')); } catch (errTableaux) { console.error('ameliorerTableaux()', errTableaux); }
+    try { ajusterHauteurCalendrier(); } catch (errCal) { console.error('ajusterHauteurCalendrier()', errCal); }
   } catch (err) {
     console.error('render() a levé une exception : affichage du filet de sécurité au lieu d\'un écran vide.', err);
     reportClientError(err, 'render');
@@ -11488,6 +11515,7 @@ function renderTableauCompteursTabs(vue) {
     <div class="tabs" style="margin-bottom: 10px;">
       <button class="tab ${vue === 'soldes' ? 'active' : ''}" data-tc-vue="soldes">Soldes à ce jour</button>
       <button class="tab ${vue === 'annuel' ? 'active' : ''}" data-tc-vue="annuel">Récapitulatif annuel</button>
+      <button class="tab ${vue === 'synthese' ? 'active' : ''}" data-tc-vue="synthese">Synthèse CP / RTT par année</button>
       ${canManageParametres() && hasModule('conges') ? `<button type="button" class="tab" id="btn-tc-parametres" style="margin-left: auto;" title="Période, report et règles d'acquisition de chaque type de congé">${icon(ICONS.gear, 14)} Paramètres</button>` : ''}
     </div>`;
 }
@@ -11580,6 +11608,97 @@ function renderRecapAnnuelConges() {
       </div>
     `}
   `;
+}
+
+/** Demande 9 (revue du 09/12/2026) : types de la synthèse, congés payés puis RTT (tous les types dont le nom commence par « RTT »), actifs. */
+function typesSyntheseAnnuelle() {
+  const types = leaveTypeRepository.getLeaveTypes().filter(t => t.categorie === 'conge' && t.actif);
+  const cp = types.filter(t => leaveTypeNameMatches(t.nom, 'Congés payés'));
+  const rtt = types.filter(t => leaveTypeNameMatches(t.nom, 'RTT'));
+  return [...cp, ...rtt];
+}
+
+/** Les trois dernières années jusqu'à l'année choisie (la plus ancienne en premier), sans remonter avant la première embauche. */
+function anneesSyntheseAnnuelle() {
+  const fin = state.tableauCompteursAnnee;
+  const embauches = employeeRepository.getAll().map(e => Number(String(e.dateEmbauche || '').slice(0, 4))).filter(Boolean);
+  const plancher = embauches.length ? Math.min(...embauches) : fin - 2;
+  return [fin - 2, fin - 1, fin].filter(a => a >= plancher || a === fin);
+}
+
+function getSyntheseAnnuelleData() {
+  return construireSyntheseAnnuelle({
+    annees: anneesSyntheseAnnuelle(),
+    employees: getTableauCompteursEmployees(),
+    types: typesSyntheseAnnuelle(),
+    requests: leaveRepository.getAll(),
+    leaveTypes: leaveTypeRepository.getLeaveTypes(),
+    settings: settingsRepository.getSettings()
+  });
+}
+
+function renderSyntheseAnnuelle() {
+  const synthese = getSyntheseAnnuelleData();
+  const filters = state.tableauCompteursFilters;
+  const annee = state.tableauCompteursAnnee;
+  const jours = (n) => (n === null || n === undefined) ? '<span class="text-muted">·</span>' : (n ? formatNumberFR(n) : '<span class="text-muted">-</span>');
+  return `
+    <div class="view-header">
+      <h1>Tableau des compteurs</h1>
+      <p class="view-subtitle">Congés payés et RTT de chaque salarié, année par année : jours acquis, pris dans l'année et solde, pour pointer d'un coup d'œil.</p>
+    </div>
+    ${renderTableauCompteursTabs('synthese')}
+    <div class="toolbar card" style="flex-wrap: wrap; gap: 8px; align-items: center;">
+      <button type="button" class="btn btn-secondary btn-sm" id="tc-annee-prev">← ${annee - 1}</button>
+      <strong style="min-width: 110px; text-align: center;">${synthese.annees[0]} à ${annee}</strong>
+      <button type="button" class="btn btn-secondary btn-sm" id="tc-annee-next">${annee + 1} →</button>
+      <input type="text" id="tableau-compteurs-search" class="input" style="max-width: 240px;" placeholder="Rechercher un salarié..." value="${escapeHtml(state.tableauCompteursSearch)}">
+      <select id="filter-tableau-compteurs-service" class="input" style="max-width: 200px;">
+        <option value="">Tous les services</option>
+        ${serviceRepository.getAll().map(s => `<option value="${escapeHtml(s.nom)}" ${filters.service === s.nom ? 'selected' : ''}>${escapeHtml(s.nom)}</option>`).join('')}
+      </select>
+      <button type="button" class="btn btn-secondary" id="btn-export-synthese">Exporter Excel</button>
+    </div>
+    ${!synthese.types.length ? '<div class="card"><p class="text-muted">Aucun type « Congés payés » ou « RTT » actif.</p></div>' : !synthese.lignes.length ? '<div class="card"><p class="text-muted">Aucun salarié à afficher.</p></div>' : `
+      <div class="card table-card">
+        <div style="overflow-x: auto;">
+          <table class="table tc-table" data-sans-amelioration>
+            <thead>
+              <tr>
+                <th>Salarié</th>
+                <th>Année</th>
+                ${synthese.types.map(t => `<th style="text-align: right;">${escapeHtml(t.nom)} acquis</th><th style="text-align: right;">${escapeHtml(t.nom)} pris</th><th style="text-align: right;">${escapeHtml(t.nom)} solde</th>`).join('')}
+              </tr>
+            </thead>
+            <tbody>
+              ${synthese.lignes.map((l, i) => `
+                <tr${i % synthese.annees.length === 0 && i > 0 ? ' style="border-top: 2px solid var(--color-border);"' : ''}>
+                  <td>${l.annee === synthese.annees[0] ? personNameHtml(l.employee) : ''}</td>
+                  <td>${l.annee}</td>
+                  ${l.parType.map(p => `<td style="text-align: right;">${jours(p.acquis)}</td><td style="text-align: right;">${jours(p.pris)}</td><td style="text-align: right;"><strong>${p.solde === Infinity ? 'Illimité' : jours(p.solde)}</strong></td>`).join('')}
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+        <p class="text-muted" style="margin: 8px 14px;">« Pris » : jours validés dans l'année civile. « Acquis » et « solde » : au 31/12 pour une année passée, à ce jour pour l'année en cours ; pour un type avec clôture de compteur (par exemple le 31 mai), ils portent sur la période disponible à cette date. Une année à venir n'a pas de solde.</p>
+      </div>
+    `}
+  `;
+}
+
+function exportSyntheseAnnuelleExcel() {
+  const synthese = getSyntheseAnnuelleData();
+  if (!synthese.types.length) { showToast('Aucun type à exporter.', 'error'); return; }
+  const headers = ['Matricule', 'Salarié', 'Service', 'Année', ...synthese.types.flatMap(t => [t.nom + ' acquis', t.nom + ' pris', t.nom + ' solde'])];
+  const valeur = (n) => (n === null || n === undefined) ? '' : (n === Infinity ? 'Illimité' : n);
+  const lignes = synthese.lignes.map(l => [
+    l.employee.matricule, l.employee.prenom + ' ' + l.employee.nom, l.employee.service, l.annee,
+    ...l.parType.flatMap(p => [valeur(p.acquis), valeur(p.pris), valeur(p.solde)])
+  ]);
+  const xml = buildExcelXmlWorkbook(headers, lignes, 'Synthèse CP RTT', { zebra: true });
+  downloadExcelXmlFile(xml, 'synthese-cp-rtt-' + synthese.annees[0] + '-' + synthese.annees[synthese.annees.length - 1] + '.xls');
+  auditLogRepository.logAudit('Export', 'Synthèse CP / RTT par année', synthese.annees[0] + ' à ' + synthese.annees[synthese.annees.length - 1] + ' · ' + new Set(synthese.lignes.map(l => l.employee.id)).size + ' salariés');
 }
 
 function exportRecapAnnuelExcel() {
@@ -11711,6 +11830,7 @@ function renderTableauCompteursCell(b, employee, type) {
 
 function renderTableauCompteurs() {
   if (state.tableauCompteursVue === 'annuel') return renderRecapAnnuelConges();
+  if (state.tableauCompteursVue === 'synthese') return renderSyntheseAnnuelle();
   let { leaveTypes, rows, periodInfoByType } = getTableauCompteursData();
   // Retour du 16/11/2026 : un type non activé dont personne n'a rien (ancien RTT désactivé par exemple) n'est qu'une colonne de tirets qui force le défilement
   // horizontal : on la masque, avec un lien pour la réafficher. Un type non activé où quelqu'un a des jours pris ou en attente reste visible.
@@ -11828,6 +11948,8 @@ function bindTableauCompteursEvents() {
   if (typeAnnuel) typeAnnuel.addEventListener('change', () => { state.tableauCompteursTypeAnnuel = typeAnnuel.value; render(); });
   const exportRecap = document.getElementById('btn-export-recap-annuel');
   if (exportRecap) exportRecap.addEventListener('click', exportRecapAnnuelExcel);
+  const exportSynthese = document.getElementById('btn-export-synthese');
+  if (exportSynthese) exportSynthese.addEventListener('click', exportSyntheseAnnuelleExcel);
   const searchInput = document.getElementById('tableau-compteurs-search');
   if (searchInput) searchInput.addEventListener('input', (e) => {
     state.tableauCompteursSearch = e.target.value;
@@ -21789,7 +21911,7 @@ function renderCalendrierValidationsCard(user) {
   `;
 
   return `
-    <div class="card action-center" style="margin-bottom: 16px;">
+    <div class="card action-center action-center-compact" style="margin-bottom: 16px;">
       <h2>Vos validations</h2>
       <div class="action-center-list">
         ${item(congesEnAttente, 'demande de congé', 'absences', NAVPARAMS_CONGES_A_VALIDER)}
