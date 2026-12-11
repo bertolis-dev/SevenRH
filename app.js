@@ -2814,13 +2814,14 @@ function openAboutModal() {
 /** Numéro de la version de l'application, affiché dans le menu du compte, le guide et les Nouveautés. À changer À CHAQUE mise en ligne,
  * en même temps que le ?v= d'index.html et la première entrée de CHANGELOG_ENTRIES : le test version-application-26-10 vérifie qu'ils
  * restent alignés. */
-const APP_VERSION = '2026.12.11.2';
+const APP_VERSION = '2026.12.11.3';
 
 const CHANGELOG_ENTRIES = [
   {
     date: 'Novembre 2026',
     version: APP_VERSION,
     items: [
+      "RTT (revue du 09/12, demandes 16 et 24) : Paramètres > Congés et absences > « Un seul RTT selon le statut » règle UN type de RTT dont le nombre de jours par an dépend de la catégorie (cadre, non-cadre), au lieu d'un type par catégorie. Chaque type peut aussi avoir un sous-compteur par année : acquis, pris et restant de 2026, 2027... dans le même compteur, les jours pris consommant d'abord l'année la plus ancienne encore utilisable, avec une date limite d'utilisation réglable (par exemple le 08/01 de l'année suivante). Visible sur la fiche du salarié et dans le Tableau des compteurs. Les types existants ne changent pas tant que la case n'est pas cochée.",
       "Tableaux (revue du 09/12, demandes 26 et 27) : un « - » remplace les 0 dans les tableaux ; cliquez sur un en-tête pour trier ; un champ « Filtrer les lignes » apparaît à partir de 8 lignes ; un total s'affiche en bas des colonnes chiffrées (il suit le filtre). Les tableaux avec pagination, boutons dans l'en-tête ou lignes de groupe ne sont pas modifiés (trier une seule page serait trompeur). Les colonnes trop larges ont maintenant un ascenseur horizontal au lieu d'être coupées. Les exports Excel ne changent pas.",
       "Paramètres (revue du 09/12, demande 32) : la barre « Retour à l'application » reste fixée en haut de l'écran quand on descend dans un réglage, avec les trois espaces (Mon espace, Équipe, Entreprise) cliquables pour rebasculer dans l'application.",
       "Tableau des compteurs (demande 25) : un bouton « Paramètres » ouvre directement les réglages de Congés et absences (période, report, acquisition de chaque type).",
@@ -11664,6 +11665,17 @@ function compteurNonConcerne(employee, type, balance) {
   return !(balance && (balance.acquis || balance.pris || balance.enAttente || balance.ajustement));
 }
 
+/** Demandes 16 et 24 (revue du 09/12/2026) : détail par année d'un type à sous-compteurs (acquis, pris, restant, jusqu'à quand c'est utilisable). Vide pour les autres types. */
+function renderSousCompteursAnnuels(b) {
+  if (!b || !Array.isArray(b.parAnnee) || !b.parAnnee.length) return '';
+  const lignes = b.parAnnee.filter(p => p.acquis || p.pris || p.enAttente).map(p => {
+    const detail = 'acquis ' + formatDurationFR(p.acquis) + ' · pris ' + formatDurationFR(p.pris) + (p.enAttente ? ' · attente ' + formatDurationFR(p.enAttente) : '') + ' · <strong>restant ' + formatDurationFR(p.restant) + '</strong>';
+    const echeance = p.ouvert ? ' <span class="text-muted">(utilisable jusqu\'au ' + formatDate(p.utilisableJusqu) + ')</span>' : ' <span class="text-muted">(échu le ' + formatDate(p.utilisableJusqu) + ')</span>';
+    return '<div class="tc-annee' + (p.ouvert ? '' : ' tc-annee-echue') + '"><strong>' + p.annee + '</strong> : ' + detail + echeance + '</div>';
+  });
+  return lignes.length ? '<div class="tc-annees">' + lignes.join('') + '</div>' : '';
+}
+
 function renderTableauCompteursCell(b, employee, type) {
   if (b.disponible === Infinity) return `<div class="tc-disponible">Illimité</div>`;
   const detail = [`acquis ${formatDurationFR(b.acquis)}`, `pris ${formatDurationFR(b.pris)}`];
@@ -11691,6 +11703,7 @@ function renderTableauCompteursCell(b, employee, type) {
     ${periode}
     <div class="tc-detail text-muted">${detail.join(' · ')}</div>
     ${enCours}
+    ${renderSousCompteursAnnuels(b)}
     ${sansPalier}
     ${conventionBonus}
   `;
@@ -18116,6 +18129,7 @@ function renderEmployeeBalances(employee, canAdjust = false, compact = false) {
             <div class="balance-name">${escapeHtml(t.nom)}</div>
             <div class="balance-value">${disponibleLabel}</div>
             <div class="balance-sub">disponible${periodeLabel}${balance.enAttente ? ` · ${formatDurationFR(balance.enAttente)} en attente` : ''}${balance.ajustement ? ` · ajustement ${balance.ajustement >= 0 ? '+' : ''}${formatDurationFR(balance.ajustement)}` : ''}</div>
+            ${renderSousCompteursAnnuels(balance)}
             ${balance.enCoursAcquisition ? `<div class="balance-sub">${formatDurationFR(balance.enCoursAcquisition.acquis)} en cours d'acquisition (${formatDate(balance.enCoursAcquisition.periode.debut)} au ${formatDate(balance.enCoursAcquisition.periode.fin)}), disponible à partir du ${formatDate(toISODate(addDays(parseISODateLocal(balance.enCoursAcquisition.periode.fin), 1)))}</div>` : ''}
             ${balance.expiration ? `<div class="balance-sub"><span class="badge badge-warning">${formatDurationFR(balance.expiration.jours)} à prendre avant le ${formatDate(balance.expiration.date)}</span> <span class="text-muted">sinon perdus</span></div>` : ''}
             ${balance.reportPerdu ? `<div class="balance-sub text-danger">${formatDurationFR(balance.reportPerdu)} de report perdu (échéance dépassée)</div>` : ''}
@@ -20728,6 +20742,106 @@ function creerDeuxTypesRtt({ baseId, categorieCadreId, categorieNonCadreId, jour
   return { success: true, cadres, nonCadres };
 }
 
+/** Revue du 09/12/2026, demande 16 : UN SEUL type de RTT, dont le nombre de jours par an dépend de la catégorie du salarié (cadre, non-cadre), grâce aux paliers d'ancienneté
+ * réservés à une catégorie (une ligne « 0 an » par catégorie). Un salarié sans catégorie n'a aucun jour (le Tableau des compteurs le signale). Peut aussi activer les sous-compteurs
+ * par année (demande 24). Contrairement à creerDeuxTypesRtt, aucun second type n'est créé : les compteurs, les colonnes du Tableau des compteurs et les lignes d'import ne se multiplient pas. */
+function configurerRttUnique({ baseId, categorieCadreId, categorieNonCadreId, joursCadre, joursNonCadre, sousCompteurs, utilisableMMJJ }) {
+  if (!categorieCadreId || !categorieNonCadreId) return { success: false, error: 'Choisissez une catégorie pour chaque statut.' };
+  if (categorieCadreId === categorieNonCadreId) return { success: false, error: 'Les deux statuts doivent avoir des catégories différentes.' };
+  if (!(Number(joursCadre) > 0) || !(Number(joursNonCadre) > 0)) return { success: false, error: 'Indiquez un nombre de jours par an supérieur à 0 pour chaque statut.' };
+  const base = baseId ? leaveTypeRepository.getLeaveTypeById(baseId) : null;
+  const paliers = [
+    { ancienneteMin: 0, jours: Number(joursCadre), categorieSalarieId: categorieCadreId },
+    { ancienneteMin: 0, jours: Number(joursNonCadre), categorieSalarieId: categorieNonCadreId }
+  ];
+  const reglesSans = (base && base.regles || []).filter(r => r.critere !== 'categorieSalarieId');
+  const patch = {
+    paliersAnciennete: paliers,
+    nombreAnnuel: 0,
+    regles: reglesSans,
+    sousCompteursAnnuels: Boolean(sousCompteurs) && !(base && base.dateClotureCompteur),
+    utilisableJusquauMMJJ: sousCompteurs && /^\d{2}-\d{2}$/.test(utilisableMMJJ || '') ? utilisableMMJJ : null
+  };
+  const type = base
+    ? leaveTypeRepository.updateLeaveType(base.id, patch)
+    : leaveTypeRepository.addLeaveType(Object.assign({ nom: 'RTT', icone: '⏱️', couleur: '#7c3aed', categorie: 'conge', acquisition: 'Mensuelle', paye: true, workflow: ['manager'] }, patch));
+  return { success: true, type };
+}
+
+function openRttUniqueModal() {
+  const categories = categorieSalarieRepository.getAll();
+  const cadre = categories.find(c => /^cadres?$/i.test((c.nom || '').trim()));
+  const nonCadre = categories.find(c => /^non[\s-]?cadres?$/i.test((c.nom || '').trim()));
+  const typesRtt = leaveTypeRepository.getLeaveTypes().filter(t => t.categorie === 'conge' && leaveTypeNameMatches(t.nom, 'RTT'));
+  const optionsCategorie = (selectionId, nomACreer) => `
+    ${categories.map(c => `<option value="${escapeHtml(c.id)}" ${c.id === selectionId ? 'selected' : ''}>${escapeHtml(c.nom)}</option>`).join('')}
+    ${categories.some(c => (c.nom || '').trim().toLowerCase() === nomACreer.toLowerCase()) ? '' : `<option value="__creer__" ${selectionId ? '' : 'selected'}>Créer la catégorie « ${nomACreer} »</option>`}`;
+  const html = `
+    <div class="modal modal-small">
+      <div class="modal-header">
+        <h2>Un seul RTT selon le statut</h2>
+        <button class="btn-icon" id="btn-close-modal" aria-label="Fermer" title="Fermer">${icon(ICONS.close, 14)}</button>
+      </div>
+      <form id="rtt-unique-form">
+        <div class="modal-body">
+          <p class="text-muted">Un seul type « RTT » pour tous. Le nombre de jours par an dépend de la catégorie du salarié (cadre, non-cadre) : chacun a son propre compteur, sans multiplier les types.</p>
+          ${typesRtt.length ? `<div class="form-field"><label for="f-rttu-base">Point de départ</label><select class="input" id="f-rttu-base">${typesRtt.map(t => `<option value="${escapeHtml(t.id)}">Régler « ${escapeHtml(t.nom)} » (garde son historique)</option>`).join('')}<option value="">Créer un nouveau type « RTT »</option></select></div>` : ''}
+          <div class="form-grid" style="margin-top: 12px;">
+            <div class="form-field"><label for="f-rttu-cat-cadre">Catégorie des cadres</label><select class="input" id="f-rttu-cat-cadre">${optionsCategorie(cadre && cadre.id, 'Cadre')}</select></div>
+            <div class="form-field"><label for="f-rttu-jours-cadre">Jours de RTT par an (cadres)</label><input class="input" type="number" min="0.5" step="0.5" id="f-rttu-jours-cadre" placeholder="ex. 12" required></div>
+            <div class="form-field"><label for="f-rttu-cat-non">Catégorie des non-cadres</label><select class="input" id="f-rttu-cat-non">${optionsCategorie(nonCadre && nonCadre.id, 'Non cadre')}</select></div>
+            <div class="form-field"><label for="f-rttu-jours-non">Jours de RTT par an (non-cadres)</label><input class="input" type="number" min="0.5" step="0.5" id="f-rttu-jours-non" placeholder="ex. 8" required></div>
+          </div>
+          <div class="form-field" style="margin-top: 12px;">
+            <label><input type="checkbox" id="f-rttu-sous" checked> Un sous-compteur par année (acquis, pris et restant de chaque année)</label>
+            <div id="f-rttu-fin" style="display:flex; gap:8px; align-items:center; margin-top:6px;">
+              <span>Utilisable jusqu'au</span>
+              <input class="input" type="number" id="f-rttu-jour" min="1" max="31" placeholder="Jour" style="flex:0 0 80px;">
+              <select class="input" id="f-rttu-mois" style="flex:0 0 190px;"><option value="">31/12 de l'année</option>${MONTH_NAMES.map((m, i) => `<option value="${i + 1}">${m} de l'année suivante</option>`).join('')}</select>
+            </div>
+            <p class="form-hint">Exemple : 8 janvier de l'année suivante, pour des RTT acquis en 2026 et utilisables jusqu'au 08/01/2027.</p>
+          </div>
+          <p class="form-hint">Renseignez la catégorie de chaque salarié sur sa fiche : sans catégorie, il n'a aucun jour de RTT. Pour reprendre les jours déjà pris sur d'anciens types (« RTT cadres », « RTT 2026 »...), utilisez « Déplacer des demandes ».</p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="btn-cancel-modal">Annuler</button>
+          <button type="submit" class="btn btn-primary">Enregistrer</button>
+        </div>
+      </form>
+    </div>
+  `;
+  const modalRoot = document.getElementById('modal-root');
+  modalRoot.innerHTML = html;
+  modalRoot.classList.add('open');
+  document.getElementById('btn-close-modal').addEventListener('click', closeModal);
+  document.getElementById('btn-cancel-modal').addEventListener('click', closeModal);
+  document.getElementById('f-rttu-sous').addEventListener('change', (e) => { document.getElementById('f-rttu-fin').style.display = e.target.checked ? 'flex' : 'none'; });
+  document.getElementById('rtt-unique-form').addEventListener('submit', (evt) => {
+    evt.preventDefault();
+    const jours = { cadre: document.getElementById('f-rttu-jours-cadre').value, non: document.getElementById('f-rttu-jours-non').value };
+    if (!(Number(jours.cadre) > 0) || !(Number(jours.non) > 0)) { showToast('Indiquez un nombre de jours par an supérieur à 0 pour chaque statut.', 'error'); return; }
+    const idCategorie = (selectId, nom) => {
+      const valeur = document.getElementById(selectId).value;
+      return valeur !== '__creer__' ? valeur : categorieSalarieRepository.create({ nom }).id;
+    };
+    const mois = document.getElementById('f-rttu-mois').value;
+    const jour = document.getElementById('f-rttu-jour').value;
+    const baseEl = document.getElementById('f-rttu-base');
+    const resultat = configurerRttUnique({
+      baseId: baseEl ? baseEl.value : '',
+      categorieCadreId: idCategorie('f-rttu-cat-cadre', 'Cadre'),
+      categorieNonCadreId: idCategorie('f-rttu-cat-non', 'Non cadre'),
+      joursCadre: jours.cadre, joursNonCadre: jours.non,
+      sousCompteurs: document.getElementById('f-rttu-sous').checked,
+      utilisableMMJJ: mois && jour ? String(mois).padStart(2, '0') + '-' + String(jour).padStart(2, '0') : ''
+    });
+    if (!resultat.success) { showToast(resultat.error, 'error'); return; }
+    showToast('RTT unique enregistré : le nombre de jours dépend maintenant de la catégorie.');
+    closeModal();
+    render();
+  });
+}
+
 function openDeuxRttModal() {
   const categories = categorieSalarieRepository.getAll();
   const cadre = categories.find(c => /^cadres?$/i.test((c.nom || '').trim()));
@@ -20917,6 +21031,7 @@ function renderCongesTypes(categorie = 'conge') {
       <div class="detail-header-actions">
         <!-- §retour Betty du 18/09/2026 (point 5) : déplacé depuis l'écran Congés & absences —
              une opération de mise en service (à la création des types), pas un usage quotidien. -->
+        ${categorie === 'conge' ? '<button class="btn btn-secondary btn-sm" id="btn-rtt-unique" title="Un seul type RTT, avec un nombre de jours par catégorie (cadre, non-cadre) et un sous-compteur par année">Un seul RTT selon le statut</button>' : ''}
         ${categorie === 'conge' ? '<button class="btn btn-secondary btn-sm" id="btn-rtt-deux-statuts" title="Crée RTT cadres et RTT non-cadres, chacun réservé à sa catégorie">Deux RTT selon le statut</button>' : ''}
         <button class="btn btn-secondary btn-sm" id="btn-deplacer-demandes" title="Déplace toutes les demandes d'un type vers un autre (ex. un ancien RTT vers un nouveau)">Déplacer des demandes</button>
         <button class="btn btn-secondary btn-sm" id="btn-import-absences-historique">Importer l'historique</button>
@@ -21029,6 +21144,8 @@ function bindCongesTypesEvents(categorie = 'conge') {
   if (btnDeplacer) btnDeplacer.addEventListener('click', openDeplacerDemandesModal);
   const btnDeuxRtt = document.getElementById('btn-rtt-deux-statuts');
   if (btnDeuxRtt) btnDeuxRtt.addEventListener('click', openDeuxRttModal);
+  const btnRttUnique = document.getElementById('btn-rtt-unique');
+  if (btnRttUnique) btnRttUnique.addEventListener('click', openRttUniqueModal);
 
   document.querySelectorAll('[data-edit-type]').forEach(btn => btn.addEventListener('click', () => openLeaveTypeModal(btn.dataset.editType)));
   document.querySelectorAll('[data-duplicate-type]').forEach(btn => btn.addEventListener('click', () => {
@@ -21157,6 +21274,18 @@ function openLeaveTypeModal(id, categorie = 'conge') {
                 <button type="button" class="btn btn-secondary btn-sm" id="btn-palier-depart">Ajouter la ligne « 0 an »</button>
               </div>
               <button type="button" class="btn btn-secondary btn-sm" id="btn-add-palier" style="margin-top:8px;">+ Ajouter un palier</button>
+            </div>
+            <div class="form-field" id="field-sous-compteurs" style="margin-top:14px;">
+              <label><input type="checkbox" id="f-sousCompteursAnnuels" ${type.sousCompteursAnnuels && !type.dateClotureCompteur ? 'checked' : ''}> Un sous-compteur par année (acquis, pris et restant de chaque année)</label>
+              <p class="form-hint">Pour un RTT : 2026, 2027... se suivent dans un même compteur, au lieu d'un type par année. Les jours pris consomment d'abord l'année la plus ancienne encore utilisable. Ne se combine pas avec une clôture de compteur (ci-dessous).</p>
+              <div id="field-sous-compteurs-fin" style="display:${type.sousCompteursAnnuels && !type.dateClotureCompteur ? 'flex' : 'none'}; gap:8px; align-items:center; margin-top:6px;">
+                <span>Les jours d'une année restent utilisables jusqu'au</span>
+                <input class="input" type="number" id="f-utilisable-jour" min="1" max="31" placeholder="Jour" value="${escapeHtml((type.utilisableJusquauMMJJ || '').split('-')[1] ? Number(type.utilisableJusquauMMJJ.split('-')[1]) : '')}" style="flex:0 0 80px;">
+                <select class="input" id="f-utilisable-mois" style="flex:0 0 150px;">
+                  <option value="">31/12 de l'année</option>
+                  ${MONTH_NAMES.map((m, i) => `<option value="${i + 1}" ${type.utilisableJusquauMMJJ && Number(type.utilisableJusquauMMJJ.split('-')[0]) === i + 1 ? 'selected' : ''}>${m} de l'année suivante</option>`).join('')}
+                </select>
+              </div>
             </div>
             <div class="form-grid" style="margin-top:14px;">
               <div class="form-field">
@@ -21299,6 +21428,8 @@ function openLeaveTypeModal(id, categorie = 'conge') {
     }
   };
   document.getElementById('f-nombreAnnuel').addEventListener('input', updateAcquisitionUI);
+  const caseSousCompteurs = document.getElementById('f-sousCompteursAnnuels');
+  if (caseSousCompteurs) caseSousCompteurs.addEventListener('change', () => { document.getElementById('field-sous-compteurs-fin').style.display = caseSousCompteurs.checked ? 'flex' : 'none'; });
   document.getElementById('f-acquisition').addEventListener('change', updateAcquisitionUI);
   updateAcquisitionUI();
 
@@ -21580,6 +21711,12 @@ function submitLeaveTypeForm(evt, id, categorie = 'conge', regles = [], paliersA
     regles: regles.filter(r => r.critere), // ligne ajoutée puis jamais configurée = ignorée plutôt que sauvegardée à moitié
     paliersAnciennete: paliersAnciennete.filter(p => p.ancienneteMin || p.jours).map(p => ({ ancienneteMin: p.ancienneteMin, jours: p.jours, categorieSalarieId: p.categorieSalarieId || '' })).sort((a, b) => a.ancienneteMin - b.ancienneteMin),
     dateClotureCompteur,
+    sousCompteursAnnuels: !dateClotureCompteur && document.getElementById('f-sousCompteursAnnuels').checked,
+    utilisableJusquauMMJJ: (() => {
+      const mois = document.getElementById('f-utilisable-mois').value;
+      const jour = document.getElementById('f-utilisable-jour').value;
+      return !dateClotureCompteur && document.getElementById('f-sousCompteursAnnuels').checked && mois && jour ? String(mois).padStart(2, '0') + '-' + String(jour).padStart(2, '0') : null;
+    })(),
     reportCompteur,
     reportLimiteJours,
     dateLimiteReportMMJJ,

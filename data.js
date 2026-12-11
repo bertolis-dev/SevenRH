@@ -7102,6 +7102,11 @@ function makeEmptyLeaveType() {
     // mais rien de plus précis) — deviner un défaut par type serait aussi risqué que ce qu'on corrige.
     // Coché à la main, type par type, par l'entreprise.
     suspendAcquisitionAutresCompteurs: false,
+    // Revue du 09/12/2026, demandes 16 et 24 : un seul type (ex. RTT) avec un sous-compteur par année d'acquisition. Chaque année garde son acquis, ses jours pris et son restant ;
+    // les jours pris consomment d'abord l'année la plus ancienne encore utilisable (premier entré, premier sorti). `utilisableJusquauMMJJ` (MM-JJ de l'année SUIVANTE, ex. '01-08')
+    // prolonge la période d'utilisation d'une année au-delà du 31/12 ; vide = jusqu'au 31/12 de l'année d'acquisition. Sans effet si le type a une clôture de compteur.
+    sousCompteursAnnuels: false,
+    utilisableJusquauMMJJ: null,
     // §retour Betty du 22/09/2026 (défaut 1.2, "les droits annuels sont affichés au prorata du temps
     // écoulé") : jusqu'ici calculateAcquisition appliquait le MÊME prorata temps-écoulé à tout type
     // en acquisition 'Annuelle', qu'il s'agisse de congés payés/ancienneté (qui s'acquièrent
@@ -9548,6 +9553,62 @@ function getLeaveBalance(employee, leaveType, allRequests, allLeaveTypes, refDat
   // que l'UI puisse expliquer d'où vient un total qui ne correspondrait pas au calcul "standard"
   // attendu par RH — jamais utilisé dans un calcul, purement informatif.
   const conventionCollectiveBonus = getConventionCollectiveCongesAncienneteBonus(employee, leaveType, refDate);
+
+  // Demandes 16 et 24 (revue du 09/12/2026) : sous-compteurs par année, uniquement sur les types qui l'ont demandé (case dédiée), jamais par défaut.
+  if (leaveType.sousCompteursAnnuels && !leaveType.dateClotureCompteur && !leaveType.illimite && leaveType.acquisition !== 'Illimitée') {
+    const ref = toRefDate(refDate);
+    const refYear = ref.getFullYear();
+    const hireYear = employee.dateEmbauche ? Number(String(employee.dateEmbauche).slice(0, 4)) : refYear;
+    const premiere = Math.max(hireYear, refYear - 3);
+    const mmjj = /^\d{2}-\d{2}$/.test(leaveType.utilisableJusquauMMJJ || '') ? leaveType.utilisableJusquauMMJJ.split('-').map(Number) : null;
+    const finFenetre = (annee) => (mmjj ? new Date(annee + 1, mmjj[0] - 1, mmjj[1]) : new Date(annee, 11, 31));
+    const jourRef = new Date(ref.getFullYear(), ref.getMonth(), ref.getDate());
+    const pots = [];
+    for (let annee = premiere; annee <= refYear; annee++) {
+      const debutAn = new Date(annee, 0, 1);
+      const finAn = new Date(annee, 11, 31);
+      const acquisAnnee = calculateAcquisition(employee, leaveType, annee === refYear ? ref : finAn, { periodStart: debutAn, periodEnd: finAn }, allRequests, types);
+      pots.push({ annee, acquis: acquisAnnee, pris: 0, enAttente: 0, debut: debutAn, fin: finFenetre(annee) });
+    }
+    const demandes = requestsFor(new Date(premiere, 0, 1), new Date(refYear, 11, 31)).slice().sort((a, b) => String(a.dateDebut).localeCompare(String(b.dateDebut)));
+    demandes.forEach(r => {
+      const rubrique = r.statut === 'Validé' ? 'pris' : 'enAttente';
+      const debutDemande = parseISODateLocal(r.dateDebut);
+      let reste = Number(r.nbJours) || 0;
+      const eligibles = pots.filter(p => p.debut <= debutDemande && debutDemande <= p.fin);
+      for (const p of eligibles) {
+        if (reste <= 0) break;
+        const libre = round2(p.acquis - p.pris - p.enAttente);
+        if (libre <= 0) continue;
+        const part = Math.min(libre, reste);
+        p[rubrique] = round2(p[rubrique] + part);
+        reste = round2(reste - part);
+      }
+      if (reste > 0) {
+        // Plus rien de libre : l'excédent (solde négatif) est imputé à l'année la plus récente utilisable, à défaut à l'année de la demande.
+        const cible = eligibles[eligibles.length - 1] || (debutDemande < pots[0].debut ? pots[0] : pots[pots.length - 1]);
+        cible[rubrique] = round2(cible[rubrique] + reste);
+      }
+    });
+    const parAnnee = pots.map(p => ({
+      annee: p.annee, acquis: p.acquis, pris: p.pris, enAttente: p.enAttente,
+      restant: round2(p.acquis - p.pris - p.enAttente),
+      utilisableDu: toISODate(p.debut), utilisableJusqu: toISODate(p.fin),
+      ouvert: p.fin >= jourRef
+    }));
+    const ouverts = parAnnee.filter(p => p.ouvert);
+    const acquisTotal = round2(ouverts.reduce((t, p) => t + p.acquis, 0));
+    const prisTotal = round2(ouverts.reduce((t, p) => t + p.pris, 0));
+    const attenteTotal = round2(ouverts.reduce((t, p) => t + p.enAttente, 0));
+    // À prendre avant échéance : le restant d'une année PRÉCÉDENTE encore utilisable (celui de l'année en cours n'a rien d'urgent).
+    const aPerdre = ouverts.filter(p => p.annee < refYear && p.restant > 0).sort((a, b) => a.utilisableJusqu.localeCompare(b.utilisableJusqu))[0];
+    return {
+      acquis: acquisTotal, pris: prisTotal, enAttente: attenteTotal,
+      disponible: round2(acquisTotal - prisTotal - attenteTotal + ajustement),
+      ajustement, conventionCollectiveBonus, parAnnee,
+      expiration: aPerdre ? { date: aPerdre.utilisableJusqu, jours: aPerdre.restant, motif: 'fenetre' } : null
+    };
+  }
 
   // §5 sprint amélioration : sans dateClotureCompteur, comportement strictement inchangé (une seule
   // période continue depuis l'embauche, comme avant ce champ).
