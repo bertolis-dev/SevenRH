@@ -5366,3 +5366,17 @@ h1, h2, h3 { letter-spacing: -0.01em; }
 #landing-root .landing-footer { background: var(--ap-navy); border-top: 1px solid rgba(227, 192, 138, 0.3); }
 #landing-root .landing-footer .landing-brand { color: #f3f6fc; }
 #landing-root .landing-footer-bottom, #landing-root .landing-footer a, #landing-root .landing-footer-links .btn-link { color: #aab8d4; }
+
+/* Boutons du haut de la page d'accueil : liens en pastilles avec trait doré au survol, « Se connecter » en pastille contour or, « Créer mon entreprise » en or avec flèche et ombre douce. */
+#landing-root .landing-topbar { min-height: 64px; padding: 0 28px; }
+#landing-root .landing-topbar-left { gap: 28px; }
+#landing-root .landing-nav-links { gap: 4px; }
+#landing-root .landing-nav-link { position: relative; padding: 8px 14px; border-radius: 980px; font-size: 14px; font-weight: 500; color: #dbe4f5; opacity: 1; transition: background .18s ease, color .18s ease; }
+#landing-root .landing-nav-link::after { content: ''; position: absolute; left: 50%; bottom: 3px; width: 0; height: 2px; border-radius: 2px; background: var(--ap-gold); transform: translateX(-50%); transition: width .2s ease; }
+#landing-root .landing-nav-link:hover { background: rgba(255, 255, 255, .09); color: #fff; }
+#landing-root .landing-nav-link:hover::after { width: 18px; }
+#landing-root .landing-topbar .btn-secondary:not(.landing-nav-menu-trigger) { background: transparent; border: 1px solid rgba(227, 192, 138, .65); color: #fff; border-radius: 980px; padding: 9px 20px; font-size: 14px; font-weight: 500; transition: background .18s ease, border-color .18s ease; }
+#landing-root .landing-topbar .btn-secondary:not(.landing-nav-menu-trigger):hover { background: rgba(227, 192, 138, .16); border-color: var(--ap-gold-light); color: #fff; }
+#landing-root .landing-topbar-cta { padding: 10px 22px; font-size: 14px; font-weight: 700; border-radius: 980px; box-shadow: 0 4px 16px rgba(201, 154, 84, .35), inset 0 1px 0 rgba(255, 255, 255, .35); transition: transform .18s ease, box-shadow .18s ease; }
+#landing-root .landing-topbar-cta:hover { transform: translateY(-1px); box-shadow: 0 8px 22px rgba(201, 154, 84, .5), inset 0 1px 0 rgba(255, 255, 255, .4); }
+#landing-root .landing-topbar-cta .btn-arrow { display: inline-block; margin-left: 6px; }
