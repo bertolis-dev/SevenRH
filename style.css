@@ -5197,3 +5197,110 @@ h1, h2, h3 { letter-spacing: -0.01em; }
   .landing-features-grid-6 { grid-template-columns: repeat(3, 1fr); }
   .landing-features-grid-4 { grid-template-columns: repeat(4, 1fr); }
 }
+
+/* =====================================================================================================================
+ * Page d'accueil dans l'esprit d'apple.com (demande du 15/12/2026) : barre fine translucide, grands titres centrés, aplats gris très clair en pleine largeur,
+ * tuiles arrondies sans bordure, boutons en pilule bleue, liens « En savoir plus > ». Seul #landing-root est concerné ; l'application ne change pas.
+ * Les visuels et le texte restent ceux de Nexus (rien n'est repris d'Apple).
+ * ===================================================================================================================== */
+#landing-root {
+  --ap-bg: #ffffff; --ap-alt: #f5f5f7; --ap-tile: #f5f5f7; --ap-text: #1d1d1f; --ap-muted: #6e6e73; --ap-line: #d2d2d7;
+  --ap-blue: #0071e3; --ap-blue-hover: #0077ed; --ap-link: #0066cc; --ap-dark: #1d1d1f;
+  --ap-font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", Manrope, "Segoe UI", Roboto, sans-serif;
+  background: var(--ap-bg); color: var(--ap-text); font-family: var(--ap-font); -webkit-font-smoothing: antialiased;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) #landing-root {
+    --ap-bg: #000000; --ap-alt: #1d1d1f; --ap-tile: #1d1d1f; --ap-text: #f5f5f7; --ap-muted: #a1a1a6; --ap-line: #424245;
+    --ap-blue: #0a84ff; --ap-blue-hover: #409cff; --ap-link: #2997ff; --ap-dark: #161617;
+  }
+}
+:root[data-theme="dark"] #landing-root {
+  --ap-bg: #000000; --ap-alt: #1d1d1f; --ap-tile: #1d1d1f; --ap-text: #f5f5f7; --ap-muted: #a1a1a6; --ap-line: #424245;
+  --ap-blue: #0a84ff; --ap-blue-hover: #409cff; --ap-link: #2997ff; --ap-dark: #161617;
+}
+#landing-root h1, #landing-root h2, #landing-root h3 { font-family: var(--ap-font); color: var(--ap-text); letter-spacing: -0.015em; }
+
+/* Barre du haut : fine, translucide, liens discrets */
+#landing-root .landing-topbar { padding: 0 24px; min-height: 52px; background: color-mix(in srgb, var(--ap-bg) 82%, transparent); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); border-bottom: 1px solid color-mix(in srgb, var(--ap-line) 60%, transparent); }
+#landing-root .landing-brand { font-size: 17px; font-weight: 600; color: var(--ap-text); }
+#landing-root .landing-nav-link { color: var(--ap-text); font-size: 13px; font-weight: 400; opacity: .85; }
+#landing-root .landing-nav-link:hover { color: var(--ap-link); opacity: 1; }
+#landing-root .landing-topbar .btn-secondary { background: transparent; border: 0; box-shadow: none; color: var(--ap-text); font-size: 13px; font-weight: 400; }
+#landing-root .landing-topbar-cta { padding: 6px 14px; font-size: 13px; }
+
+/* Boutons : pilule bleue et pilule contour */
+#landing-root .btn-gold, #landing-root .btn-primary { background: var(--ap-blue); color: #fff; border: 0; border-radius: 980px; box-shadow: none; font-weight: 400; }
+#landing-root .btn-gold:hover, #landing-root .btn-primary:hover { background: var(--ap-blue-hover); color: #fff; }
+#landing-root .btn-ghost-light { background: transparent; color: var(--ap-link); border: 1px solid var(--ap-link); border-radius: 980px; font-weight: 400; }
+#landing-root .btn-ghost-light:hover { background: color-mix(in srgb, var(--ap-link) 10%, transparent); }
+#landing-root .btn-arrow { display: none; }
+
+/* En-tête de page : texte centré au-dessus d'une grande capture */
+#landing-root .landing-hero { background: var(--ap-alt); color: var(--ap-text); padding: 72px 24px 0; text-align: center; overflow: hidden; }
+#landing-root .landing-hero::before { display: none; }
+#landing-root .landing-hero-inner { flex-direction: column; gap: 40px; max-width: 980px; }
+#landing-root .landing-hero-text { display: flex; flex-direction: column; align-items: center; }
+#landing-root .landing-hero-text h1 { font-size: clamp(36px, 6vw, 64px); line-height: 1.07; font-weight: 700; letter-spacing: -0.025em; margin: 10px 0 14px; color: var(--ap-text); max-width: 880px; }
+#landing-root .landing-hero-text p { font-size: clamp(18px, 2.2vw, 24px); line-height: 1.33; color: var(--ap-muted); max-width: 720px; margin: 0 0 26px; }
+#landing-root .landing-badge-gold { background: transparent; color: #bf4800; font-size: 14px; font-weight: 600; padding: 0; }
+#landing-root .landing-hero-cta { justify-content: center; }
+#landing-root .landing-hero-cta .btn { font-size: 17px; padding: 11px 22px; }
+#landing-root .landing-trust-row { justify-content: center; gap: 8px 22px; margin-top: 26px; }
+#landing-root .landing-trust-row span { color: var(--ap-muted); font-size: 13px; }
+#landing-root .landing-hero-mock { width: 100%; align-items: center; }
+#landing-root .landing-hero-screenshot { max-width: 920px; border-radius: 18px 18px 0 0; box-shadow: 0 -6px 50px rgba(0, 0, 0, 0.12); border: 1px solid var(--ap-line); border-bottom: 0; }
+
+/* Repères */
+#landing-root .landing-stats-band { max-width: 1040px; border-bottom: 0; padding: 56px 24px; }
+#landing-root .landing-stat-tile { border-left: 0; }
+#landing-root .landing-stat-tile strong, #landing-root .landing-gradient-number { background: none; -webkit-text-fill-color: currentColor; color: var(--ap-text); font-weight: 700; }
+#landing-root .landing-stat-tile span { color: var(--ap-muted); font-size: 14px; }
+
+/* Sections : pleine largeur, alternance blanc / gris très clair, grands titres */
+#landing-root .landing-section { padding: 96px 24px; }
+#landing-root .landing-section-alt, #landing-root .landing-install-section { background: var(--ap-alt); box-shadow: 0 0 0 100vmax var(--ap-alt); clip-path: inset(0 -100vmax); }
+#landing-root .landing-section-head { max-width: 760px; margin-bottom: 56px; }
+#landing-root .landing-section-head h2 { font-size: clamp(32px, 4.6vw, 48px); line-height: 1.08; font-weight: 700; letter-spacing: -0.025em; }
+#landing-root .landing-section-head p { font-size: clamp(17px, 2vw, 21px); line-height: 1.4; color: var(--ap-muted); }
+#landing-root .landing-eyebrow { background: transparent; padding: 0; margin-bottom: 8px; font-size: 14px; font-weight: 600; letter-spacing: 0; text-transform: none; color: #bf4800; }
+
+/* Fonctionnalités : tuiles grises arrondies, sans bordure ni ombre */
+#landing-root .landing-feature-group-head { border-bottom: 1px solid var(--ap-line); }
+#landing-root .landing-feature-group-head h3 { font-size: 24px; font-weight: 600; }
+#landing-root .landing-feature-group-head p { color: var(--ap-muted); font-size: 15px; }
+#landing-root .landing-feature-card { background: var(--ap-tile); border: 0; border-radius: 22px; box-shadow: none; padding: 26px 24px 22px; transition: transform .25s ease; }
+#landing-root .landing-feature-card:hover { transform: scale(1.02); box-shadow: none; }
+#landing-root .landing-feature-icon { background: var(--ap-bg); color: var(--ap-blue); border-radius: 14px; box-shadow: none; width: 44px; height: 44px; }
+#landing-root .landing-feature-card h3 { font-size: 19px; font-weight: 600; margin: 14px 0 6px; }
+#landing-root .landing-feature-card p { color: var(--ap-muted); font-size: 14.5px; line-height: 1.4; }
+#landing-root .landing-feature-more { color: var(--ap-link); font-size: 14px; }
+
+/* Étapes */
+#landing-root .landing-step-badge { background: var(--ap-text); color: var(--ap-bg); border: 0; box-shadow: 0 0 0 6px var(--ap-alt); }
+#landing-root .landing-steps-grid::before { border-top-color: var(--ap-line); }
+#landing-root .landing-step-card h3 { font-size: 19px; font-weight: 600; }
+#landing-root .landing-step-card .text-muted { color: var(--ap-muted); font-size: 15px; }
+
+/* Tarifs, FAQ, installation */
+#landing-root .alacarte-module, #landing-root .alacarte-total-card { background: var(--ap-tile); border: 0; border-radius: 18px; box-shadow: none; }
+#landing-root .alacarte-module-checkbox { accent-color: var(--ap-blue); }
+#landing-root .landing-compare-table th, #landing-root .landing-compare-table td { border-bottom-color: var(--ap-line); }
+#landing-root .landing-faq-item { border: 0; border-bottom: 1px solid var(--ap-line); border-radius: 0; }
+#landing-root .landing-faq-question { background: transparent; color: var(--ap-text); font-size: 19px; font-weight: 600; padding: 20px 4px; }
+#landing-root .landing-platform-card { background: var(--ap-bg); border: 0; border-radius: 22px; box-shadow: none; }
+#landing-root .landing-platform-card-active { box-shadow: 0 0 0 2px var(--ap-blue); }
+#landing-root .landing-platform-badge { background: var(--ap-blue); color: #fff; }
+
+/* Bandeau final et pied de page */
+#landing-root .landing-cta-banner { background: var(--ap-dark); padding: 96px 24px; }
+#landing-root .landing-cta-banner h2 { font-size: clamp(32px, 4.6vw, 48px); font-weight: 700; letter-spacing: -0.025em; color: #f5f5f7; }
+#landing-root .landing-cta-banner p { color: #a1a1a6; font-size: 21px; }
+#landing-root .landing-cta-banner .btn-ghost-light { color: #2997ff; border-color: #2997ff; }
+#landing-root .landing-footer { background: var(--ap-alt); border-top: 1px solid var(--ap-line); }
+#landing-root .landing-footer-bottom, #landing-root .landing-footer a { color: var(--ap-muted); font-size: 12px; }
+#landing-root .landing-footer-links .btn-link { color: var(--ap-muted); font-size: 12px; }
+@media (max-width: 760px) {
+  #landing-root .landing-hero { padding-top: 48px; }
+  #landing-root .landing-section { padding: 64px 20px; }
+}
