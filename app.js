@@ -2820,13 +2820,14 @@ function openAboutModal() {
 /** Numéro de la version de l'application, affiché dans le menu du compte, le guide et les Nouveautés. À changer À CHAQUE mise en ligne,
  * en même temps que le ?v= d'index.html et la première entrée de CHANGELOG_ENTRIES : le test version-application-26-10 vérifie qu'ils
  * restent alignés. */
-const APP_VERSION = '2026.12.15.1';
+const APP_VERSION = '2026.12.15.2';
 
 const CHANGELOG_ENTRIES = [
   {
     date: 'Novembre 2026',
     version: APP_VERSION,
     items: [
+      "Page d'accueil du site : fonctionnalités regroupées par thème, étiquettes de section, repères et étapes plus lisibles.",
       "Calendrier : nouvelle présentation façon agenda (titre avec le mois, navigation à droite, grille à traits fins, jour courant en pastille, absences en bandeaux).",
       "Tableau des compteurs (revue du 09/12, demande 9) : nouvel onglet « Synthèse CP / RTT par année » : une ligne par salarié et par année (les trois dernières), avec les jours acquis, pris et le solde des congés payés et des RTT, exportable en Excel.",
       "Calendrier de l'équipe (demande 13) : la grille s'adapte à la hauteur de l'écran (lignes plus compactes, bandeau de validations sur une ligne) pour s'afficher en entier sans descendre la page.",
