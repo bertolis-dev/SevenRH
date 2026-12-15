@@ -1734,6 +1734,12 @@ function openAddAccountFlow() {
  * nouvelle version publiée avec `gh release create`. */
 const DESKTOP_APP_DOWNLOAD_URL = 'https://github.com/thomasaubert-star/SevenRH/releases/download/v1.0.0/Nexus-Setup-1.0.0.exe';
 
+/** Regroupement des modules de la page d'accueil par thème (présentation seulement) (les 16 modules y figurent ; tests/site-accueil-groupes-15-12.test.js le vérifie). */
+const LANDING_FEATURE_GROUPES = [
+  { titre: 'Absences et temps de travail', sousTitre: 'Qui est là, qui est absent, qui valide.', titres: ['Congés & absences', 'Congés à valider', 'Tableau des compteurs', 'Calendrier', 'Planning & télétravail', 'Pointeuse QR'] },
+  { titre: 'Paie, frais et rémunération', sousTitre: 'Les éléments de paie prêts à exporter, sans ressaisie.', titres: ['Préparation de paie', 'Rémunération', 'Notes de frais', 'Tickets restaurant'] },
+  { titre: 'Équipe et documents', sousTitre: 'Le dossier de chaque salarié, de l\'embauche aux entretiens.', titres: ['Salariés', 'Organigramme', 'Documents RH', 'Embauche', 'Entretiens', 'Support intégré'] }
+];
 const LANDING_FEATURES = [
   {
     icon: ICONS.calendar, title: 'Congés & absences',
@@ -3075,21 +3081,22 @@ function renderLandingScreen() {
           <span>Modules à la carte, vous ne payez que ceux que vous utilisez</span>
         </div>
         <div class="landing-stat-tile">
-          <strong class="landing-gradient-number">0</strong>
-          <span>Engagement de durée : ajoutez ou retirez un module quand vous voulez</span>
+          <strong class="landing-gradient-number landing-stat-mot">Sans engagement</strong>
+          <span>Ajoutez ou retirez un module quand vous voulez</span>
         </div>
         <div class="landing-stat-tile">
-          <strong class="landing-gradient-number">0</strong>
-          <span>Ressaisie : congés, absences et télétravail alimentent directement le calcul des tickets restaurant et de la paie</span>
+          <strong class="landing-gradient-number landing-stat-mot">Sans ressaisie</strong>
+          <span>Congés, absences et télétravail alimentent directement les tickets restaurant et la paie</span>
         </div>
         <div class="landing-stat-tile">
-          <strong class="landing-gradient-number">100%</strong>
-          <span>Du prix affiché en clair, aucun devis obligatoire</span>
+          <strong class="landing-gradient-number landing-stat-mot">Prix affichés</strong>
+          <span>Chaque module a son tarif en clair, aucun devis obligatoire</span>
         </div>
       </section>
 
       <section class="landing-section" id="landing-fonctionnalites">
         <div class="landing-section-head">
+          <span class="landing-eyebrow">Fonctionnalités</span>
           <h2>Tout ce qu'il faut, rien de superflu</h2>
           <!-- §retour Betty du 22/09/2026 (revue de bugs, "tour de l'application et le site") :
                trouvé en parcourant réellement le site vitrine dans le navigateur — ce sous-titre
@@ -3100,20 +3107,28 @@ function renderLandingScreen() {
                module plus bas, et le tableau comparatif "Tarification : à la carte"). -->
           <p>Chaque module se souscrit séparément : n'activez que ce dont votre équipe a besoin, ajoutez ou retirez-en à tout moment.</p>
         </div>
-        <div class="landing-features-grid">
-          ${LANDING_FEATURES.map((f, i) => `
-            <div class="card landing-feature-card" role="button" tabindex="0" data-feature-detail="${i}" aria-label="En savoir plus sur ${escapeHtml(f.title)}">
-              <div class="landing-feature-icon">${f.icon}</div>
-              <h3>${escapeHtml(f.title)}</h3>
-              <p>${escapeHtml(f.text)}</p>
-              <span class="landing-feature-more">En savoir plus →</span>
+        ${LANDING_FEATURE_GROUPES.map(g => {
+          const cartes = LANDING_FEATURES.map((f, i) => ({ f, i })).filter(({ f }) => g.titres.includes(f.title));
+          return cartes.length ? `
+          <div class="landing-feature-group">
+            <div class="landing-feature-group-head"><h3>${escapeHtml(g.titre)}</h3><p>${escapeHtml(g.sousTitre)}</p></div>
+            <div class="landing-features-grid">
+              ${cartes.map(({ f, i }) => `
+                <div class="card landing-feature-card" role="button" tabindex="0" data-feature-detail="${i}" aria-label="En savoir plus sur ${escapeHtml(f.title)}">
+                  <div class="landing-feature-icon">${f.icon}</div>
+                  <h3>${escapeHtml(f.title)}</h3>
+                  <p>${escapeHtml(f.text)}</p>
+                  <span class="landing-feature-more">En savoir plus →</span>
+                </div>
+              `).join('')}
             </div>
-          `).join('')}
-        </div>
+          </div>` : '';
+        }).join('')}
       </section>
 
       <section class="landing-section landing-section-alt" id="landing-comment">
         <div class="landing-section-head">
+          <span class="landing-eyebrow">Prise en main</span>
           <h2>Comment ça marche</h2>
         </div>
         <div class="landing-steps-grid">
@@ -3137,6 +3152,7 @@ function renderLandingScreen() {
 
       <section class="landing-section" id="landing-tarifs">
         <div class="landing-section-head">
+          <span class="landing-eyebrow">Tarifs</span>
           <h2>Composez votre abonnement</h2>
           <p>Choisissez uniquement les modules dont vous avez besoin, le prix s'ajuste en direct.</p>
         </div>
@@ -3209,6 +3225,7 @@ function renderLandingScreen() {
 
       <section class="landing-section" id="landing-faq">
         <div class="landing-section-head">
+          <span class="landing-eyebrow">Questions</span>
           <h2>Questions fréquentes</h2>
         </div>
         <div class="landing-faq-list">
@@ -3226,6 +3243,7 @@ function renderLandingScreen() {
 
       <section class="landing-section landing-install-section" id="landing-installer">
         <div class="landing-section-head">
+          <span class="landing-eyebrow">Installation</span>
           <h2>Installez Nexus en 1 minute</h2>
           <p>Une icône sur votre bureau ou votre écran d'accueil, ouverture instantanée, comme une vraie application. Gratuit, sans magasin d'applications.</p>
         </div>

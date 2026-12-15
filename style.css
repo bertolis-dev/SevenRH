@@ -5172,3 +5172,24 @@ h1, h2, h3 { letter-spacing: -0.01em; }
 .calendar-card .calendar-absence-icone { display: none; }
 .calendar-card .calendar-absence-pending { border: 1px dashed color-mix(in srgb, var(--abs-color) 70%, transparent); }
 .calendar-card .calendar-tag { border-radius: 4px; }
+
+/* Page d'accueil (15/12/2026) : étiquettes de section, repères en mots, fonctionnalités regroupées par thème. */
+.landing-eyebrow { display: inline-block; margin-bottom: 10px; padding: 3px 12px; border-radius: 999px; background: var(--color-gold-soft, rgba(201,162,75,0.16)); color: var(--color-text-strong, inherit); font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.landing-section-head h2 { font-size: 30px; }
+.landing-stats-band { padding: 28px 32px; gap: 0; }
+.landing-stat-tile { padding: 4px 20px; border-left: 1px solid var(--color-border); }
+.landing-stat-tile:first-child { border-left: 0; }
+.landing-stat-tile .landing-stat-mot { font-size: 22px; line-height: 1.15; }
+.landing-feature-group + .landing-feature-group { margin-top: 44px; }
+.landing-feature-group-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 14px; margin: 0 0 16px; padding-bottom: 10px; border-bottom: 1px solid var(--color-border); }
+.landing-feature-group-head h3 { margin: 0; font-size: 19px; }
+.landing-feature-group-head p { margin: 0; color: var(--color-text-muted); font-size: 14px; }
+.landing-steps-grid { position: relative; }
+.landing-steps-grid::before { content: ""; position: absolute; top: 20px; left: 16.6%; right: 16.6%; border-top: 2px dashed var(--color-border); z-index: 0; }
+.landing-step-badge { position: relative; z-index: 1; box-shadow: 0 0 0 6px var(--color-muted-soft); }
+.landing-step-card h3 { font-size: 17px; }
+@media (max-width: 760px) {
+  .landing-stat-tile { border-left: 0; }
+  .landing-steps-grid::before { display: none; }
+  .landing-feature-group + .landing-feature-group { margin-top: 32px; }
+}
