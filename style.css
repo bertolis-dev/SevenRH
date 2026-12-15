@@ -5167,7 +5167,7 @@ h1, h2, h3 { letter-spacing: -0.01em; }
 .calendar-card .calendar-cell.calendar-cell-absent { background: var(--color-surface); }
 .calendar-card .calendar-cell.today { border-color: var(--color-border); }
 .calendar-card .calendar-day-number { font-size: 13px; font-weight: 700; line-height: 1; padding: 2px 0; }
-.calendar-card .calendar-cell.today .calendar-day-number { display: inline-block; background: var(--color-text-strong, #1f2937); color: #fff; border-radius: 4px; padding: 3px 5px; }
+.calendar-card .calendar-cell.today .calendar-day-number { display: inline-block; background: var(--color-text-strong, #1f2937); color: var(--color-surface, #fff); border-radius: 4px; padding: 3px 5px; }
 .calendar-card .calendar-absence { margin-top: 0; padding: 2px 8px; border-radius: 4px; border-left: 0; font-size: 12px; font-weight: 500; background: color-mix(in srgb, var(--abs-color) 16%, var(--color-surface)); color: color-mix(in srgb, var(--abs-color) 70%, #000); }
 .calendar-card .calendar-absence-icone { display: none; }
 .calendar-card .calendar-absence-pending { border: 1px dashed color-mix(in srgb, var(--abs-color) 70%, transparent); }
