@@ -5304,3 +5304,65 @@ h1, h2, h3 { letter-spacing: -0.01em; }
   #landing-root .landing-hero { padding-top: 48px; }
   #landing-root .landing-section { padding: 64px 20px; }
 }
+
+/* Retouche du 15/12/2026 : plus de bleu marine et d'or (couleurs de la marque), moins de blanc. Même structure que le bloc précédent. */
+#landing-root {
+  --ap-bg: #f4f7fc; --ap-alt: #e3ebf8; --ap-tile: #ffffff; --ap-line: #cdd9ee; --ap-text: #0e1a33; --ap-muted: #4a5a7a;
+  --ap-blue: #1f4f9e; --ap-blue-hover: #17408a; --ap-link: #1f4f9e;
+  --ap-navy: #0e1a33; --ap-navy2: #17284d; --ap-navy3: #24406e; --ap-gold: #c99a54; --ap-gold-light: #e3c08a; --ap-gold-text: #8a5d17; --ap-gold-soft: #f8efe0;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) #landing-root { --ap-bg: #0b1426; --ap-alt: #111f3a; --ap-tile: #16284a; --ap-line: #2b4170; --ap-text: #f3f6fc; --ap-muted: #aab8d4; --ap-blue: #5b8fe0; --ap-link: #8db4f0; --ap-gold-text: #e3c08a; --ap-gold-soft: #3a2f1c; }
+}
+:root[data-theme="dark"] #landing-root { --ap-bg: #0b1426; --ap-alt: #111f3a; --ap-tile: #16284a; --ap-line: #2b4170; --ap-text: #f3f6fc; --ap-muted: #aab8d4; --ap-blue: #5b8fe0; --ap-link: #8db4f0; --ap-gold-text: #e3c08a; --ap-gold-soft: #3a2f1c; }
+
+/* Boutons : or plein pour l'action principale, contour or clair sur fond marine */
+#landing-root .btn-gold, #landing-root .btn-primary { background: linear-gradient(135deg, var(--ap-gold), var(--ap-gold-light)); color: #1b1303; font-weight: 600; }
+#landing-root .btn-gold:hover, #landing-root .btn-primary:hover { background: var(--ap-gold-light); color: #1b1303; }
+#landing-root .landing-topbar { background: color-mix(in srgb, var(--ap-navy) 94%, transparent); border-bottom: 1px solid rgba(227, 192, 138, 0.25); }
+#landing-root .landing-topbar .landing-brand, #landing-root .landing-nav-link, #landing-root .landing-topbar .btn-secondary { color: #f3f6fc; }
+#landing-root .landing-nav-link:hover { color: var(--ap-gold-light); }
+
+/* En-tête : marine profond, lueur dorée, texte clair */
+#landing-root .landing-hero { background: radial-gradient(ellipse 700px 380px at 85% 0%, rgba(201, 154, 84, 0.28), transparent 70%), linear-gradient(160deg, var(--ap-navy), var(--ap-navy2) 55%, var(--ap-navy3)); color: #f3f6fc; }
+#landing-root .landing-hero-text h1 { color: #fff; }
+#landing-root .landing-hero-text p { color: #c3cfe6; }
+#landing-root .landing-badge-gold { color: var(--ap-gold-light); }
+#landing-root .landing-trust-row span { color: #aab8d4; }
+#landing-root .btn-ghost-light { color: #fff; border-color: rgba(227, 192, 138, 0.7); }
+#landing-root .btn-ghost-light:hover { background: rgba(227, 192, 138, 0.15); }
+#landing-root .landing-hero-screenshot { border: 1px solid rgba(227, 192, 138, 0.35); border-bottom: 0; box-shadow: 0 -8px 60px rgba(0, 0, 0, 0.45); }
+
+/* Bandeau des repères : marine plein, chiffres et titres en or */
+#landing-root .landing-stats-band { background: var(--ap-navy2); box-shadow: 0 0 0 100vmax var(--ap-navy2); clip-path: inset(0 -100vmax); max-width: 1040px; }
+#landing-root .landing-stat-tile strong, #landing-root .landing-gradient-number, #landing-root .landing-stat-mot { color: var(--ap-gold-light); }
+#landing-root .landing-stat-tile span { color: #c3cfe6; }
+
+/* Sections : fond bleu pâle, titres marine, étiquettes dorées, trait d'or */
+#landing-root .landing-section-head h2, #landing-root .landing-feature-group-head h3 { color: var(--ap-text); }
+#landing-root .landing-eyebrow { color: var(--ap-gold-text); font-weight: 700; }
+#landing-root .landing-feature-group-head { border-bottom: 2px solid var(--ap-gold); }
+#landing-root .landing-feature-card { background: var(--ap-tile); border: 1px solid var(--ap-line); border-top: 3px solid var(--ap-gold); border-radius: 18px; box-shadow: 0 6px 22px rgba(14, 26, 51, 0.07); }
+#landing-root .landing-feature-card:hover { transform: translateY(-3px); box-shadow: 0 14px 34px rgba(14, 26, 51, 0.16); }
+#landing-root .landing-feature-icon { background: linear-gradient(135deg, var(--ap-navy2), var(--ap-navy3)); color: var(--ap-gold-light); }
+#landing-root .landing-feature-more { color: var(--ap-link); font-weight: 600; }
+
+/* Étapes, tarifs, plateformes, questions */
+#landing-root .landing-step-badge { background: linear-gradient(135deg, var(--ap-gold), var(--ap-gold-light)); color: #1b1303; box-shadow: 0 0 0 6px var(--ap-alt); }
+#landing-root .landing-steps-grid::before { border-top: 2px dashed var(--ap-gold); }
+#landing-root .alacarte-module, #landing-root .alacarte-total-card, #landing-root .landing-platform-card { background: var(--ap-tile); border: 1px solid var(--ap-line); box-shadow: 0 4px 16px rgba(14, 26, 51, 0.06); }
+#landing-root .alacarte-total-card { background: linear-gradient(160deg, var(--ap-navy), var(--ap-navy3)); color: #f3f6fc; border: 0; }
+#landing-root .alacarte-total-card strong { color: var(--ap-gold-light); }
+#landing-root .alacarte-total-card .btn { width: 100%; }
+#landing-root .alacarte-module-checkbox { accent-color: var(--ap-gold); }
+#landing-root .landing-platform-card-active { box-shadow: 0 0 0 2px var(--ap-gold); }
+#landing-root .landing-platform-badge { background: var(--ap-gold); color: #1b1303; }
+#landing-root .landing-faq-item { border-bottom: 1px solid var(--ap-line); }
+#landing-root .landing-faq-chevron { color: var(--ap-gold); }
+
+/* Bandeau final et pied de page en marine */
+#landing-root .landing-cta-banner { background: radial-gradient(ellipse 600px 300px at 15% 100%, rgba(201, 154, 84, 0.25), transparent 70%), linear-gradient(160deg, var(--ap-navy), var(--ap-navy3)); }
+#landing-root .landing-cta-banner .btn-ghost-light { color: #fff; border-color: rgba(227, 192, 138, 0.7); }
+#landing-root .landing-footer { background: var(--ap-navy); border-top: 1px solid rgba(227, 192, 138, 0.3); }
+#landing-root .landing-footer .landing-brand { color: #f3f6fc; }
+#landing-root .landing-footer-bottom, #landing-root .landing-footer a, #landing-root .landing-footer-links .btn-link { color: #aab8d4; }

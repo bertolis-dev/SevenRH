@@ -2820,13 +2820,14 @@ function openAboutModal() {
 /** Numéro de la version de l'application, affiché dans le menu du compte, le guide et les Nouveautés. À changer À CHAQUE mise en ligne,
  * en même temps que le ?v= d'index.html et la première entrée de CHANGELOG_ENTRIES : le test version-application-26-10 vérifie qu'ils
  * restent alignés. */
-const APP_VERSION = '2026.12.15.3';
+const APP_VERSION = '2026.12.15.4';
 
 const CHANGELOG_ENTRIES = [
   {
     date: 'Novembre 2026',
     version: APP_VERSION,
     items: [
+      "Page d'accueil du site : davantage de bleu marine et d'or (en-tête, repères, boutons, icônes, bandeau final), fonds bleutés.",
       "Page d'accueil du site : nouvelle présentation plus sobre (barre fine, grands titres centrés, tuiles arrondies, boutons en pilule bleue), thèmes clair et sombre.",
       "Page d'accueil du site : fonctionnalités regroupées par thème, étiquettes de section, repères et étapes plus lisibles.",
       "Calendrier : nouvelle présentation façon agenda (titre avec le mois, navigation à droite, grille à traits fins, jour courant en pastille, absences en bandeaux).",
