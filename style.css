@@ -5193,3 +5193,7 @@ h1, h2, h3 { letter-spacing: -0.01em; }
   .landing-steps-grid::before { display: none; }
   .landing-feature-group + .landing-feature-group { margin-top: 32px; }
 }
+@media (min-width: 900px) {
+  .landing-features-grid-6 { grid-template-columns: repeat(3, 1fr); }
+  .landing-features-grid-4 { grid-template-columns: repeat(4, 1fr); }
+}

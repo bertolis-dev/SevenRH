@@ -3112,7 +3112,7 @@ function renderLandingScreen() {
           return cartes.length ? `
           <div class="landing-feature-group">
             <div class="landing-feature-group-head"><h3>${escapeHtml(g.titre)}</h3><p>${escapeHtml(g.sousTitre)}</p></div>
-            <div class="landing-features-grid">
+            <div class="landing-features-grid landing-features-grid-${cartes.length}">
               ${cartes.map(({ f, i }) => `
                 <div class="card landing-feature-card" role="button" tabindex="0" data-feature-detail="${i}" aria-label="En savoir plus sur ${escapeHtml(f.title)}">
                   <div class="landing-feature-icon">${f.icon}</div>
