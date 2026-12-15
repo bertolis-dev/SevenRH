@@ -22148,14 +22148,9 @@ function renderCalendrier() {
   return `
     <div class="view-header view-header-row">
       <div class="calendar-month-nav">
-        <button type="button" class="calendar-month-nav-btn" id="btn-cal-prev" aria-label="Mois précédent" title="Mois précédent">‹</button>
-        <div>
-          <h1 style="margin: 0;">Calendrier</h1>
-          <p class="view-subtitle">${MONTH_NAMES[state.calendarMonth]} ${state.calendarYear}</p>
-        </div>
-        <button type="button" class="calendar-month-nav-btn" id="btn-cal-next" aria-label="Mois suivant" title="Mois suivant">›</button>
+        <h1 class="calendar-titre" style="margin: 0;">Calendrier <span class="calendar-titre-mois">· ${MONTH_NAMES[state.calendarMonth].toLowerCase()} ${state.calendarYear}</span></h1>
       </div>
-      <div class="calendar-nav">
+      <div class="calendar-nav calendar-nav-agenda">
         <!-- §demande Betty du 10/09/2026 : le filtre service et l'export Excel du calendrier
              entreprise remontent dans la barre dorée (avec Aujourd'hui) plutôt que dans leur propre
              ligne sous le bascule Moi/Équipe — gagne une ligne de hauteur sur l'écran, voir
@@ -22170,7 +22165,9 @@ function renderCalendrier() {
           </select>
           <button type="button" class="btn btn-secondary btn-sm" id="btn-export-absence-calendar">Exporter Excel</button>
         ` : renderCalendarFilterBar()}
+        <button type="button" class="calendar-month-nav-btn" id="btn-cal-prev" aria-label="Mois précédent" title="Mois précédent">‹</button>
         <button class="btn btn-secondary btn-sm" id="btn-cal-today">Aujourd'hui</button>
+        <button type="button" class="calendar-month-nav-btn" id="btn-cal-next" aria-label="Mois suivant" title="Mois suivant">›</button>
       </div>
     </div>
 

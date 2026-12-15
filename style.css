@@ -5146,3 +5146,29 @@ h1, h2, h3 { letter-spacing: -0.01em; }
 .action-center-compact .action-center-item { padding: 4px 10px; }
 .absence-cal-legend { margin-bottom: 6px; gap: 4px 14px; }
 .absence-cal-lacune { margin: 0 0 6px; font-size: 12px; }
+
+/* Calendrier façon agenda (demande du 15/12/2026) : titre « Calendrier · mois année » avec un filet vertical, navigation à droite (‹ Aujourd'hui ›), grille à traits fins sans cases
+ * arrondies, en-tête des jours grisé, numéro du jour en haut à gauche (pastille foncée pour aujourd'hui), absences en bandeaux plats. Livraison prévue après le 15/01/2027. */
+.calendar-titre { display: flex; align-items: center; gap: 8px; font-size: 22px; font-weight: 700; }
+.calendar-titre::before { content: ""; width: 4px; height: 22px; border-radius: 2px; background: var(--color-text-strong, #1f2937); flex-shrink: 0; }
+.calendar-titre-mois { font-weight: 700; }
+.calendar-nav-agenda { align-items: center; justify-content: flex-end; }
+.calendar-nav-agenda .calendar-month-nav-btn { width: 30px; height: 36px; border-radius: 10px; font-size: 16px; }
+.calendar-card { padding: 0; overflow: hidden; border-radius: 14px; }
+.calendar-card .calendar-grid { gap: 0; }
+.calendar-card .calendar-grid-header { margin-bottom: 0; background: var(--color-muted-soft); border-bottom: 1px solid var(--color-border); }
+.calendar-card .calendar-weekday { text-transform: none; font-size: 13px; font-weight: 700; color: var(--color-text-strong, #1f2937); padding: 12px 0; }
+.calendar-card .calendar-cell { height: 97px; border: 0; border-right: 1px solid var(--color-border); border-bottom: 1px solid var(--color-border); border-radius: 0; padding: 8px 6px 6px; gap: 3px; background: var(--color-surface); }
+.calendar-card .calendar-cell:nth-child(7n) { border-right: 0; }
+.calendar-card .calendar-cell.weekend { background: var(--color-surface); }
+.calendar-card .calendar-cell.out-month { opacity: 1; background: var(--color-muted-soft); color: var(--color-text-muted); }
+.calendar-card .calendar-cell.holiday { background: var(--color-danger-soft); }
+.calendar-card .calendar-cell.today, .calendar-card .calendar-cell.calendar-cell-absent { box-shadow: none; border-color: var(--color-border); }
+.calendar-card .calendar-cell.calendar-cell-absent { background: var(--color-surface); }
+.calendar-card .calendar-cell.today { border-color: var(--color-border); }
+.calendar-card .calendar-day-number { font-size: 13px; font-weight: 700; line-height: 1; padding: 2px 0; }
+.calendar-card .calendar-cell.today .calendar-day-number { display: inline-block; background: var(--color-text-strong, #1f2937); color: #fff; border-radius: 4px; padding: 3px 5px; }
+.calendar-card .calendar-absence { margin-top: 0; padding: 2px 8px; border-radius: 4px; border-left: 0; font-size: 12px; font-weight: 500; background: color-mix(in srgb, var(--abs-color) 16%, var(--color-surface)); color: color-mix(in srgb, var(--abs-color) 70%, #000); }
+.calendar-card .calendar-absence-icone { display: none; }
+.calendar-card .calendar-absence-pending { border: 1px dashed color-mix(in srgb, var(--abs-color) 70%, transparent); }
+.calendar-card .calendar-tag { border-radius: 4px; }
