@@ -2827,6 +2827,7 @@ const CHANGELOG_ENTRIES = [
     date: 'Novembre 2026',
     version: APP_VERSION,
     items: [
+      "Page d'accueil du site : nouvelle présentation plus sobre (barre fine, grands titres centrés, tuiles arrondies, boutons en pilule bleue), thèmes clair et sombre.",
       "Page d'accueil du site : fonctionnalités regroupées par thème, étiquettes de section, repères et étapes plus lisibles.",
       "Calendrier : nouvelle présentation façon agenda (titre avec le mois, navigation à droite, grille à traits fins, jour courant en pastille, absences en bandeaux).",
       "Tableau des compteurs (revue du 09/12, demande 9) : nouvel onglet « Synthèse CP / RTT par année » : une ligne par salarié et par année (les trois dernières), avec les jours acquis, pris et le solde des congés payés et des RTT, exportable en Excel.",
