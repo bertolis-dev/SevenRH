@@ -5380,3 +5380,10 @@ h1, h2, h3 { letter-spacing: -0.01em; }
 #landing-root .landing-topbar-cta { padding: 10px 22px; font-size: 14px; font-weight: 700; border-radius: 980px; box-shadow: 0 4px 16px rgba(201, 154, 84, .35), inset 0 1px 0 rgba(255, 255, 255, .35); transition: transform .18s ease, box-shadow .18s ease; }
 #landing-root .landing-topbar-cta:hover { transform: translateY(-1px); box-shadow: 0 8px 22px rgba(201, 154, 84, .5), inset 0 1px 0 rgba(255, 255, 255, .4); }
 #landing-root .landing-topbar-cta .btn-arrow { display: inline-block; margin-left: 6px; }
+
+/* Pages de fonctionnalités : même en-tête marine que l'accueil (le titre blanc était illisible sur l'ancien fond clair en thème clair). */
+#landing-root .feature-page-hero { background: radial-gradient(ellipse 700px 380px at 85% 0%, rgba(201, 154, 84, .28), transparent 70%), linear-gradient(160deg, var(--ap-navy), var(--ap-navy2) 55%, var(--ap-navy3)); color: #f3f6fc; border-bottom: 1px solid rgba(227, 192, 138, .3); }
+#landing-root .feature-page-hero .landing-hero-text h1 { color: #fff; }
+#landing-root .feature-page-hero .landing-hero-text p { color: #c3cfe6; }
+#landing-root .feature-page-eyebrow { color: var(--ap-gold-light); }
+#landing-root .feature-page-icon-badge { background: rgba(227, 192, 138, .14); border: 1px solid rgba(227, 192, 138, .55); color: var(--ap-gold-light); }

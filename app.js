@@ -2820,13 +2820,15 @@ function openAboutModal() {
 /** Numéro de la version de l'application, affiché dans le menu du compte, le guide et les Nouveautés. À changer À CHAQUE mise en ligne,
  * en même temps que le ?v= d'index.html et la première entrée de CHANGELOG_ENTRIES : le test version-application-26-10 vérifie qu'ils
  * restent alignés. */
-const APP_VERSION = '2026.12.15.5';
+const APP_VERSION = '2026.12.15.7';
 
 const CHANGELOG_ENTRIES = [
   {
     date: 'Novembre 2026',
     version: APP_VERSION,
     items: [
+      "Pages des fonctionnalités : en-tête marine et or, titre à nouveau lisible en thème clair.",
+      "Page d'accueil du site : toutes les captures d'écran refaites avec la version actuelle de l'application (plus nettes, données de démonstration complètes).",
       "Page d'accueil du site : boutons du haut plus soignés (liens en pastilles, « Se connecter » en contour or, « Créer mon entreprise » en or avec flèche).",
       "Page d'accueil du site : davantage de bleu marine et d'or (en-tête, repères, boutons, icônes, bandeau final), fonds bleutés.",
       "Page d'accueil du site : nouvelle présentation plus sobre (barre fine, grands titres centrés, tuiles arrondies, boutons en pilule bleue), thèmes clair et sombre.",
@@ -3074,7 +3076,7 @@ function renderLandingScreen() {
                  noms inventés) par une vraie capture du tableau de bord (jeu de données de démonstration),
                  prise après la refonte visuelle — l'interface réelle dès le premier scroll, comme demandé,
                  plutôt qu'une illustration générique. -->
-            <img class="landing-hero-screenshot" src="landing-screenshot.jpg" alt="Tableau de bord Nexus : salariés actifs, centre d'action, indicateurs clés" width="1280" height="760" loading="eager">
+            <img class="landing-hero-screenshot" src="landing-screenshot.jpg" alt="Tableau de bord Nexus : salariés actifs, centre d'action, indicateurs clés" width="1800" height="1140" loading="eager">
           </div>
         </div>
       </section>
