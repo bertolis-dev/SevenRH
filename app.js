@@ -2814,13 +2814,14 @@ function openAboutModal() {
 /** Numéro de la version de l'application, affiché dans le menu du compte, le guide et les Nouveautés. À changer À CHAQUE mise en ligne,
  * en même temps que le ?v= d'index.html et la première entrée de CHANGELOG_ENTRIES : le test version-application-26-10 vérifie qu'ils
  * restent alignés. */
-const APP_VERSION = '2026.12.11.4';
+const APP_VERSION = '2026.12.15.1';
 
 const CHANGELOG_ENTRIES = [
   {
     date: 'Novembre 2026',
     version: APP_VERSION,
     items: [
+      "Calendrier : nouvelle présentation façon agenda (titre avec le mois, navigation à droite, grille à traits fins, jour courant en pastille, absences en bandeaux).",
       "Tableau des compteurs (revue du 09/12, demande 9) : nouvel onglet « Synthèse CP / RTT par année » : une ligne par salarié et par année (les trois dernières), avec les jours acquis, pris et le solde des congés payés et des RTT, exportable en Excel.",
       "Calendrier de l'équipe (demande 13) : la grille s'adapte à la hauteur de l'écran (lignes plus compactes, bandeau de validations sur une ligne) pour s'afficher en entier sans descendre la page.",
       "RTT (revue du 09/12, demandes 16 et 24) : Paramètres > Congés et absences > « Un seul RTT selon le statut » règle UN type de RTT dont le nombre de jours par an dépend de la catégorie (cadre, non-cadre), au lieu d'un type par catégorie. Chaque type peut aussi avoir un sous-compteur par année : acquis, pris et restant de 2026, 2027... dans le même compteur, les jours pris consommant d'abord l'année la plus ancienne encore utilisable, avec une date limite d'utilisation réglable (par exemple le 08/01 de l'année suivante). Visible sur la fiche du salarié et dans le Tableau des compteurs. Les types existants ne changent pas tant que la case n'est pas cochée.",
