@@ -2820,13 +2820,14 @@ function openAboutModal() {
 /** Numéro de la version de l'application, affiché dans le menu du compte, le guide et les Nouveautés. À changer À CHAQUE mise en ligne,
  * en même temps que le ?v= d'index.html et la première entrée de CHANGELOG_ENTRIES : le test version-application-26-10 vérifie qu'ils
  * restent alignés. */
-const APP_VERSION = '2026.12.15.7';
+const APP_VERSION = '2026.12.15.8';
 
 const CHANGELOG_ENTRIES = [
   {
     date: 'Novembre 2026',
     version: APP_VERSION,
     items: [
+      "Tarifs : les textes de l'encadré du coût estimé sont en blanc, lisibles sur le fond bleu.",
       "Pages des fonctionnalités : en-tête marine et or, titre à nouveau lisible en thème clair.",
       "Page d'accueil du site : toutes les captures d'écran refaites avec la version actuelle de l'application (plus nettes, données de démonstration complètes).",
       "Page d'accueil du site : boutons du haut plus soignés (liens en pastilles, « Se connecter » en contour or, « Créer mon entreprise » en or avec flèche).",

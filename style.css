@@ -5387,3 +5387,8 @@ h1, h2, h3 { letter-spacing: -0.01em; }
 #landing-root .feature-page-hero .landing-hero-text p { color: #c3cfe6; }
 #landing-root .feature-page-eyebrow { color: var(--ap-gold-light); }
 #landing-root .feature-page-icon-badge { background: rgba(227, 192, 138, .14); border: 1px solid rgba(227, 192, 138, .55); color: var(--ap-gold-light); }
+
+/* Encadré marine des tarifs : tous les textes en blanc (le gris des libellés et des notes était illisible sur le fond foncé). */
+#landing-root .alacarte-total-card, #landing-root .alacarte-total-card .alacarte-total-label, #landing-root .alacarte-total-card .landing-simulator-note, #landing-root .alacarte-total-card p, #landing-root .alacarte-total-card span:not(.btn-arrow) { color: #fff; }
+#landing-root .alacarte-total-card .alacarte-total-label { font-weight: 600; letter-spacing: .06em; }
+#landing-root .alacarte-total-card .landing-simulator-note { opacity: 1; font-size: 12.5px; line-height: 1.5; }
