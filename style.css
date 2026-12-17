@@ -5552,3 +5552,313 @@ h1, h2, h3 { letter-spacing: -0.01em; }
   :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) #main-column,
   :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) #view-root { background: #f5f5f7 !important; }
 }
+
+/* Habillage "style Apple" renforcé (17/12/2026) : plus d'air, titres de 48 px, menu latéral allégé (pastille grise, icône bleue), cartes plates très arrondies, tableaux aérés, thème sombre noir et gris iOS. Remplace les valeurs du bloc précédent grâce à l'ordre dans le fichier. */
+:root[data-theme="light"] :is(#app-shell, #modal-root, #quick-create-root) { --color-bg: #f5f5f7; --color-surface: #ffffff; --color-border: rgba(0, 0, 0, 0.10); --color-border-soft: rgba(0, 0, 0, 0.06); --color-text: #1d1d1f; --color-text-strong: #1d1d1f; --color-text-muted: #6e6e73; --color-primary: #0071e3; --color-primary-hover: #0077ed; --color-primary-soft: rgba(0, 113, 227, 0.10); --color-primary-text: #0066cc; --color-chip-bg: rgba(0, 113, 227, 0.12); --color-muted-soft: #ececf0; --radius-sm: 10px; --radius-md: 14px; --radius-lg: 24px; --shadow-sm: none; --shadow-md: 0 2px 14px rgba(0, 0, 0, 0.06); --font-serif: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Inter, sans-serif; --ap-bg: #f5f5f7; --ap-card: #ffffff; --ap-fill: rgba(0, 0, 0, 0.05); --ap-fill-hover: rgba(0, 0, 0, 0.09); --ap-line: rgba(0, 0, 0, 0.08); --ap-strong: #1d1d1f; --ap-muted: #6e6e73; --ap-blue: #0071e3; --ap-blue-hover: #0077ed; --ap-seg-active: #ffffff; --ap-glass: rgba(255, 255, 255, 0.78); --ap-glass-side: rgba(255, 255, 255, 0.55); --ap-hero: #1d1d1f; }
+:root[data-theme="light"] #app-shell { background: var(--ap-bg); }
+:root[data-theme="light"] :is(#app-shell, #modal-root, #quick-create-root) #main-column { background-color: var(--ap-bg) !important; background-image: none !important; }
+:root[data-theme="light"] :is(#app-shell, #modal-root, #quick-create-root) #view-root { background: transparent !important; padding: 36px 56px 80px !important; max-width: 1360px; }
+:root[data-theme="light"] :is(#app-shell, #modal-root, #quick-create-root) #topbar { background: var(--ap-glass) !important; border-bottom: 1px solid var(--ap-line) !important; box-shadow: none !important; -webkit-backdrop-filter: saturate(180%) blur(24px); backdrop-filter: saturate(180%) blur(24px); }
+:root[data-theme="light"] :is(#app-shell, #modal-root, #quick-create-root) #sidebar { background: var(--ap-glass-side) !important; border-right: 1px solid var(--ap-line) !important; -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); }
+:root[data-theme="light"] :is(#app-shell, #modal-root, #quick-create-root) .topbar-espaces { background: var(--ap-fill) !important; border-radius: 980px !important; padding: 3px !important; }
+:root[data-theme="light"] :is(#app-shell, #modal-root, #quick-create-root) .topbar-espaces .nav-espace-tab { color: var(--ap-strong) !important; border-radius: 980px !important; padding: 7px 18px !important; font-weight: 500 !important; }
+:root[data-theme="light"] :is(#app-shell, #modal-root, #quick-create-root) .topbar-espaces .nav-espace-tab:hover { background: var(--ap-fill-hover) !important; }
+:root[data-theme="light"] :is(#app-shell, #modal-root, #quick-create-root) .topbar-espaces .nav-espace-tab.active { background: var(--ap-seg-active) !important; color: var(--ap-strong) !important; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18) !important; }
+:root[data-theme="light"] :is(#app-shell, #modal-root, #quick-create-root) .topbar-search .input,
+:root[data-theme="light"] :is(#app-shell, #modal-root, #quick-create-root) .topbar-search input { border-radius: 980px !important; background: var(--ap-fill) !important; border: 0 !important; }
+:root[data-theme="light"] :is(#app-shell, #modal-root, #quick-create-root) .nav-espace-titre { color: var(--ap-muted) !important; font-size: 12px !important; letter-spacing: 0.06em; text-transform: uppercase; font-weight: 600 !important; border-bottom: 0 !important; padding-bottom: 8px; }
+:root[data-theme="light"] :is(#app-shell, #modal-root, #quick-create-root) .nav-item { color: var(--ap-strong) !important; border-radius: 10px !important; font-weight: 500 !important; padding: 9px 12px !important; }
+:root[data-theme="light"] :is(#app-shell, #modal-root, #quick-create-root) .nav-item:hover { background: var(--ap-fill) !important; }
+:root[data-theme="light"] :is(#app-shell, #modal-root, #quick-create-root) .nav-item .nav-icon { background: transparent !important; color: var(--ap-muted) !important; box-shadow: none !important; }
+:root[data-theme="light"] :is(#app-shell, #modal-root, #quick-create-root) .nav-item.active { background: var(--ap-fill-hover) !important; color: var(--ap-strong) !important; font-weight: 600 !important; }
+:root[data-theme="light"] :is(#app-shell, #modal-root, #quick-create-root) .nav-item.active .nav-icon { background: transparent !important; color: var(--ap-blue) !important; }
+:root[data-theme="light"] :is(#app-shell, #modal-root, #quick-create-root) #sidebar .nav-item.active::before,
+:root[data-theme="light"] :is(#app-shell, #modal-root, #quick-create-root) #sidebar-nav-pinned .nav-item.active::before { display: none !important; }
+:root[data-theme="light"] :is(#app-shell, #modal-root, #quick-create-root) .view-header { background: transparent !important; box-shadow: none !important; padding: 0 !important; margin-bottom: 32px !important; }
+:root[data-theme="light"] :is(#app-shell, #modal-root, #quick-create-root) .view-header h1,
+:root[data-theme="light"] :is(#app-shell, #modal-root, #quick-create-root) .view-header h2 { font-family: var(--font-sans) !important; font-size: 48px !important; line-height: 1.05 !important; font-weight: 700 !important; letter-spacing: -0.035em !important; color: var(--ap-strong) !important; }
+:root[data-theme="light"] :is(#app-shell, #modal-root, #quick-create-root) .view-header .view-subtitle { font-size: 19px !important; line-height: 1.4; color: var(--ap-muted) !important; margin-top: 10px !important; }
+:root[data-theme="light"] :is(#app-shell, #modal-root, #quick-create-root) .dashboard-hero { background: var(--ap-card) !important; box-shadow: none !important; border-radius: 24px !important; padding: 36px 40px !important; }
+:root[data-theme="light"] :is(#app-shell, #modal-root, #quick-create-root) .dashboard-hero::before { display: none !important; }
+:root[data-theme="light"] :is(#app-shell, #modal-root, #quick-create-root) .dashboard-hero-text h1 { color: var(--ap-strong) !important; font-family: var(--font-sans) !important; font-size: 48px !important; line-height: 1.05; font-weight: 700 !important; letter-spacing: -0.035em; }
+:root[data-theme="light"] :is(#app-shell, #modal-root, #quick-create-root) .dashboard-hero-text p { color: var(--ap-muted) !important; font-size: 19px !important; }
+:root[data-theme="light"] :is(#app-shell, #modal-root, #quick-create-root) .dashboard-hero-actions .btn-secondary { background: var(--ap-fill) !important; color: var(--ap-strong) !important; border: 0 !important; box-shadow: none !important; }
+:root[data-theme="light"] :is(#app-shell, #modal-root, #quick-create-root) .card,
+:root[data-theme="light"] :is(#app-shell, #modal-root, #quick-create-root) .table-card,
+:root[data-theme="light"] :is(#app-shell, #modal-root, #quick-create-root) .kpi-card { background: var(--ap-card) !important; border: 0 !important; border-radius: 24px !important; box-shadow: none !important; }
+:root[data-theme="light"] :is(#app-shell, #modal-root, #quick-create-root) .card { padding: 28px 32px; }
+:root[data-theme="light"] :is(#app-shell, #modal-root, #quick-create-root) .table-card { padding: 8px 12px; }
+:root[data-theme="light"] :is(#app-shell, #modal-root, #quick-create-root) .kpi-grid { gap: 16px !important; }
+:root[data-theme="light"] :is(#app-shell, #modal-root, #quick-create-root) .kpi-card { padding: 26px 24px !important; min-height: 150px; }
+:root[data-theme="light"] :is(#app-shell, #modal-root, #quick-create-root) .kpi-card-hero { background: var(--ap-hero) !important; }
+:root[data-theme="light"] :is(#app-shell, #modal-root, #quick-create-root) .kpi-card-hero .kpi-value,
+:root[data-theme="light"] :is(#app-shell, #modal-root, #quick-create-root) .kpi-card-hero .kpi-label { color: #fff !important; }
+:root[data-theme="light"] :is(#app-shell, #modal-root, #quick-create-root) .kpi-value { font-family: var(--font-sans) !important; font-size: 40px !important; font-weight: 700 !important; letter-spacing: -0.03em; line-height: 1.05; }
+:root[data-theme="light"] :is(#app-shell, #modal-root, #quick-create-root) .kpi-label { font-size: 14px !important; margin-top: 6px !important; color: var(--ap-muted) !important; }
+:root[data-theme="light"] :is(#app-shell, #modal-root, #quick-create-root) .kpi-icon,
+:root[data-theme="light"] :is(#app-shell, #modal-root, #quick-create-root) .action-center-icon { background: transparent !important; color: var(--ap-blue) !important; }
+:root[data-theme="light"] :is(#app-shell, #modal-root, #quick-create-root) .action-center-item { background: var(--ap-fill) !important; border: 0 !important; border-radius: 14px !important; padding: 14px 18px !important; }
+:root[data-theme="light"] :is(#app-shell, #modal-root, #quick-create-root) .action-center-item:hover { background: var(--ap-fill-hover) !important; }
+:root[data-theme="light"] :is(#app-shell, #modal-root, #quick-create-root) .btn { border-radius: 980px !important; font-weight: 500 !important; box-shadow: none !important; padding-left: 20px; padding-right: 20px; }
+:root[data-theme="light"] :is(#app-shell, #modal-root, #quick-create-root) .btn-primary { background: var(--ap-blue) !important; color: #fff !important; }
+:root[data-theme="light"] :is(#app-shell, #modal-root, #quick-create-root) .btn-primary:hover { background: var(--ap-blue-hover) !important; }
+:root[data-theme="light"] :is(#app-shell, #modal-root, #quick-create-root) .btn-secondary { background: var(--ap-fill) !important; color: var(--ap-strong) !important; border: 0 !important; }
+:root[data-theme="light"] :is(#app-shell, #modal-root, #quick-create-root) .btn-secondary:hover { background: var(--ap-fill-hover) !important; }
+:root[data-theme="light"] :is(#app-shell, #modal-root, #quick-create-root) .input,
+:root[data-theme="light"] :is(#app-shell, #modal-root, #quick-create-root) select,
+:root[data-theme="light"] :is(#app-shell, #modal-root, #quick-create-root) .select,
+:root[data-theme="light"] :is(#app-shell, #modal-root, #quick-create-root) input[type=text],
+:root[data-theme="light"] :is(#app-shell, #modal-root, #quick-create-root) input[type=search],
+:root[data-theme="light"] :is(#app-shell, #modal-root, #quick-create-root) input[type=date],
+:root[data-theme="light"] :is(#app-shell, #modal-root, #quick-create-root) input[type=email],
+:root[data-theme="light"] :is(#app-shell, #modal-root, #quick-create-root) input[type=number],
+:root[data-theme="light"] :is(#app-shell, #modal-root, #quick-create-root) input[type=password],
+:root[data-theme="light"] :is(#app-shell, #modal-root, #quick-create-root) textarea { border: 0 !important; background: var(--ap-fill) !important; border-radius: 12px !important; color: var(--ap-strong); }
+:root[data-theme="light"] :is(#app-shell, #modal-root, #quick-create-root) .input:focus,
+:root[data-theme="light"] :is(#app-shell, #modal-root, #quick-create-root) select:focus,
+:root[data-theme="light"] :is(#app-shell, #modal-root, #quick-create-root) input:focus,
+:root[data-theme="light"] :is(#app-shell, #modal-root, #quick-create-root) textarea:focus { outline: 2px solid var(--ap-blue); outline-offset: 0; }
+:root[data-theme="light"] :is(#app-shell, #modal-root, #quick-create-root) .table th { background: transparent !important; color: var(--ap-muted) !important; font-size: 12px !important; font-weight: 600 !important; letter-spacing: 0.05em; text-transform: uppercase; border-bottom: 1px solid var(--ap-line) !important; padding-top: 14px !important; padding-bottom: 14px !important; }
+:root[data-theme="light"] :is(#app-shell, #modal-root, #quick-create-root) .table td { border-bottom: 1px solid var(--ap-line) !important; padding-top: 20px !important; padding-bottom: 20px !important; }
+:root[data-theme="light"] :is(#app-shell, #modal-root, #quick-create-root) .table tbody tr:last-child td { border-bottom: 0 !important; }
+:root[data-theme="light"] :is(#app-shell, #modal-root, #quick-create-root) .table tbody tr:hover { background: var(--ap-fill); }
+:root[data-theme="light"] :is(#app-shell, #modal-root, #quick-create-root) .tabs { background: var(--ap-fill) !important; border-radius: 980px !important; padding: 3px !important; display: inline-flex !important; gap: 2px; border: 0 !important; margin-bottom: 24px; }
+:root[data-theme="light"] :is(#app-shell, #modal-root, #quick-create-root) .tab { border: 0 !important; border-radius: 980px !important; padding: 8px 20px !important; font-weight: 500 !important; color: var(--ap-strong) !important; margin: 0 !important; }
+:root[data-theme="light"] :is(#app-shell, #modal-root, #quick-create-root) .tab:hover { background: var(--ap-fill-hover); }
+:root[data-theme="light"] :is(#app-shell, #modal-root, #quick-create-root) .tab.active { background: var(--ap-seg-active) !important; color: var(--ap-strong) !important; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18); }
+:root[data-theme="light"] :is(#app-shell, #modal-root, #quick-create-root) .badge { border-radius: 980px !important; font-weight: 600; }
+:root[data-theme="light"] :is(#app-shell, #modal-root, #quick-create-root) .planning-service-header td,
+:root[data-theme="light"] :is(#app-shell, #modal-root, #quick-create-root) .planning-scroll-card .planning-service-header td:first-child { background: var(--ap-fill) !important; color: var(--ap-strong) !important; font-weight: 600; }
+:root[data-theme="light"] :is(#app-shell, #modal-root, #quick-create-root) .planning-service-header .text-muted { color: var(--ap-muted) !important; }
+:root[data-theme="dark"] :is(#app-shell, #modal-root, #quick-create-root) { --color-bg: #000000; --color-surface: #1c1c1e; --color-border: rgba(255, 255, 255, 0.14); --color-border-soft: rgba(255, 255, 255, 0.08); --color-text: #f5f5f7; --color-text-strong: #ffffff; --color-text-muted: #98989d; --color-primary: #0a84ff; --color-primary-hover: #409cff; --color-primary-soft: rgba(10, 132, 255, 0.18); --color-primary-text: #64a8ff; --color-chip-bg: rgba(10, 132, 255, 0.22); --color-muted-soft: #2c2c2e; --radius-sm: 10px; --radius-md: 14px; --radius-lg: 24px; --shadow-sm: none; --shadow-md: 0 2px 14px rgba(0, 0, 0, 0.5); --font-serif: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Inter, sans-serif; --ap-bg: #000000; --ap-card: #1c1c1e; --ap-fill: rgba(255, 255, 255, 0.08); --ap-fill-hover: rgba(255, 255, 255, 0.14); --ap-line: rgba(255, 255, 255, 0.10); --ap-strong: #f5f5f7; --ap-muted: #98989d; --ap-blue: #0a84ff; --ap-blue-hover: #409cff; --ap-seg-active: #636366; --ap-glass: rgba(28, 28, 30, 0.72); --ap-glass-side: rgba(28, 28, 30, 0.55); --ap-hero: #2c2c2e; }
+:root[data-theme="dark"] #app-shell { background: var(--ap-bg); }
+:root[data-theme="dark"] :is(#app-shell, #modal-root, #quick-create-root) #main-column { background-color: var(--ap-bg) !important; background-image: none !important; }
+:root[data-theme="dark"] :is(#app-shell, #modal-root, #quick-create-root) #view-root { background: transparent !important; padding: 36px 56px 80px !important; max-width: 1360px; }
+:root[data-theme="dark"] :is(#app-shell, #modal-root, #quick-create-root) #topbar { background: var(--ap-glass) !important; border-bottom: 1px solid var(--ap-line) !important; box-shadow: none !important; -webkit-backdrop-filter: saturate(180%) blur(24px); backdrop-filter: saturate(180%) blur(24px); }
+:root[data-theme="dark"] :is(#app-shell, #modal-root, #quick-create-root) #sidebar { background: var(--ap-glass-side) !important; border-right: 1px solid var(--ap-line) !important; -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); }
+:root[data-theme="dark"] :is(#app-shell, #modal-root, #quick-create-root) .topbar-espaces { background: var(--ap-fill) !important; border-radius: 980px !important; padding: 3px !important; }
+:root[data-theme="dark"] :is(#app-shell, #modal-root, #quick-create-root) .topbar-espaces .nav-espace-tab { color: var(--ap-strong) !important; border-radius: 980px !important; padding: 7px 18px !important; font-weight: 500 !important; }
+:root[data-theme="dark"] :is(#app-shell, #modal-root, #quick-create-root) .topbar-espaces .nav-espace-tab:hover { background: var(--ap-fill-hover) !important; }
+:root[data-theme="dark"] :is(#app-shell, #modal-root, #quick-create-root) .topbar-espaces .nav-espace-tab.active { background: var(--ap-seg-active) !important; color: var(--ap-strong) !important; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18) !important; }
+:root[data-theme="dark"] :is(#app-shell, #modal-root, #quick-create-root) .topbar-search .input,
+:root[data-theme="dark"] :is(#app-shell, #modal-root, #quick-create-root) .topbar-search input { border-radius: 980px !important; background: var(--ap-fill) !important; border: 0 !important; }
+:root[data-theme="dark"] :is(#app-shell, #modal-root, #quick-create-root) .nav-espace-titre { color: var(--ap-muted) !important; font-size: 12px !important; letter-spacing: 0.06em; text-transform: uppercase; font-weight: 600 !important; border-bottom: 0 !important; padding-bottom: 8px; }
+:root[data-theme="dark"] :is(#app-shell, #modal-root, #quick-create-root) .nav-item { color: var(--ap-strong) !important; border-radius: 10px !important; font-weight: 500 !important; padding: 9px 12px !important; }
+:root[data-theme="dark"] :is(#app-shell, #modal-root, #quick-create-root) .nav-item:hover { background: var(--ap-fill) !important; }
+:root[data-theme="dark"] :is(#app-shell, #modal-root, #quick-create-root) .nav-item .nav-icon { background: transparent !important; color: var(--ap-muted) !important; box-shadow: none !important; }
+:root[data-theme="dark"] :is(#app-shell, #modal-root, #quick-create-root) .nav-item.active { background: var(--ap-fill-hover) !important; color: var(--ap-strong) !important; font-weight: 600 !important; }
+:root[data-theme="dark"] :is(#app-shell, #modal-root, #quick-create-root) .nav-item.active .nav-icon { background: transparent !important; color: var(--ap-blue) !important; }
+:root[data-theme="dark"] :is(#app-shell, #modal-root, #quick-create-root) #sidebar .nav-item.active::before,
+:root[data-theme="dark"] :is(#app-shell, #modal-root, #quick-create-root) #sidebar-nav-pinned .nav-item.active::before { display: none !important; }
+:root[data-theme="dark"] :is(#app-shell, #modal-root, #quick-create-root) .view-header { background: transparent !important; box-shadow: none !important; padding: 0 !important; margin-bottom: 32px !important; }
+:root[data-theme="dark"] :is(#app-shell, #modal-root, #quick-create-root) .view-header h1,
+:root[data-theme="dark"] :is(#app-shell, #modal-root, #quick-create-root) .view-header h2 { font-family: var(--font-sans) !important; font-size: 48px !important; line-height: 1.05 !important; font-weight: 700 !important; letter-spacing: -0.035em !important; color: var(--ap-strong) !important; }
+:root[data-theme="dark"] :is(#app-shell, #modal-root, #quick-create-root) .view-header .view-subtitle { font-size: 19px !important; line-height: 1.4; color: var(--ap-muted) !important; margin-top: 10px !important; }
+:root[data-theme="dark"] :is(#app-shell, #modal-root, #quick-create-root) .dashboard-hero { background: var(--ap-card) !important; box-shadow: none !important; border-radius: 24px !important; padding: 36px 40px !important; }
+:root[data-theme="dark"] :is(#app-shell, #modal-root, #quick-create-root) .dashboard-hero::before { display: none !important; }
+:root[data-theme="dark"] :is(#app-shell, #modal-root, #quick-create-root) .dashboard-hero-text h1 { color: var(--ap-strong) !important; font-family: var(--font-sans) !important; font-size: 48px !important; line-height: 1.05; font-weight: 700 !important; letter-spacing: -0.035em; }
+:root[data-theme="dark"] :is(#app-shell, #modal-root, #quick-create-root) .dashboard-hero-text p { color: var(--ap-muted) !important; font-size: 19px !important; }
+:root[data-theme="dark"] :is(#app-shell, #modal-root, #quick-create-root) .dashboard-hero-actions .btn-secondary { background: var(--ap-fill) !important; color: var(--ap-strong) !important; border: 0 !important; box-shadow: none !important; }
+:root[data-theme="dark"] :is(#app-shell, #modal-root, #quick-create-root) .card,
+:root[data-theme="dark"] :is(#app-shell, #modal-root, #quick-create-root) .table-card,
+:root[data-theme="dark"] :is(#app-shell, #modal-root, #quick-create-root) .kpi-card { background: var(--ap-card) !important; border: 0 !important; border-radius: 24px !important; box-shadow: none !important; }
+:root[data-theme="dark"] :is(#app-shell, #modal-root, #quick-create-root) .card { padding: 28px 32px; }
+:root[data-theme="dark"] :is(#app-shell, #modal-root, #quick-create-root) .table-card { padding: 8px 12px; }
+:root[data-theme="dark"] :is(#app-shell, #modal-root, #quick-create-root) .kpi-grid { gap: 16px !important; }
+:root[data-theme="dark"] :is(#app-shell, #modal-root, #quick-create-root) .kpi-card { padding: 26px 24px !important; min-height: 150px; }
+:root[data-theme="dark"] :is(#app-shell, #modal-root, #quick-create-root) .kpi-card-hero { background: var(--ap-hero) !important; }
+:root[data-theme="dark"] :is(#app-shell, #modal-root, #quick-create-root) .kpi-card-hero .kpi-value,
+:root[data-theme="dark"] :is(#app-shell, #modal-root, #quick-create-root) .kpi-card-hero .kpi-label { color: #fff !important; }
+:root[data-theme="dark"] :is(#app-shell, #modal-root, #quick-create-root) .kpi-value { font-family: var(--font-sans) !important; font-size: 40px !important; font-weight: 700 !important; letter-spacing: -0.03em; line-height: 1.05; }
+:root[data-theme="dark"] :is(#app-shell, #modal-root, #quick-create-root) .kpi-label { font-size: 14px !important; margin-top: 6px !important; color: var(--ap-muted) !important; }
+:root[data-theme="dark"] :is(#app-shell, #modal-root, #quick-create-root) .kpi-icon,
+:root[data-theme="dark"] :is(#app-shell, #modal-root, #quick-create-root) .action-center-icon { background: transparent !important; color: var(--ap-blue) !important; }
+:root[data-theme="dark"] :is(#app-shell, #modal-root, #quick-create-root) .action-center-item { background: var(--ap-fill) !important; border: 0 !important; border-radius: 14px !important; padding: 14px 18px !important; }
+:root[data-theme="dark"] :is(#app-shell, #modal-root, #quick-create-root) .action-center-item:hover { background: var(--ap-fill-hover) !important; }
+:root[data-theme="dark"] :is(#app-shell, #modal-root, #quick-create-root) .btn { border-radius: 980px !important; font-weight: 500 !important; box-shadow: none !important; padding-left: 20px; padding-right: 20px; }
+:root[data-theme="dark"] :is(#app-shell, #modal-root, #quick-create-root) .btn-primary { background: var(--ap-blue) !important; color: #fff !important; }
+:root[data-theme="dark"] :is(#app-shell, #modal-root, #quick-create-root) .btn-primary:hover { background: var(--ap-blue-hover) !important; }
+:root[data-theme="dark"] :is(#app-shell, #modal-root, #quick-create-root) .btn-secondary { background: var(--ap-fill) !important; color: var(--ap-strong) !important; border: 0 !important; }
+:root[data-theme="dark"] :is(#app-shell, #modal-root, #quick-create-root) .btn-secondary:hover { background: var(--ap-fill-hover) !important; }
+:root[data-theme="dark"] :is(#app-shell, #modal-root, #quick-create-root) .input,
+:root[data-theme="dark"] :is(#app-shell, #modal-root, #quick-create-root) select,
+:root[data-theme="dark"] :is(#app-shell, #modal-root, #quick-create-root) .select,
+:root[data-theme="dark"] :is(#app-shell, #modal-root, #quick-create-root) input[type=text],
+:root[data-theme="dark"] :is(#app-shell, #modal-root, #quick-create-root) input[type=search],
+:root[data-theme="dark"] :is(#app-shell, #modal-root, #quick-create-root) input[type=date],
+:root[data-theme="dark"] :is(#app-shell, #modal-root, #quick-create-root) input[type=email],
+:root[data-theme="dark"] :is(#app-shell, #modal-root, #quick-create-root) input[type=number],
+:root[data-theme="dark"] :is(#app-shell, #modal-root, #quick-create-root) input[type=password],
+:root[data-theme="dark"] :is(#app-shell, #modal-root, #quick-create-root) textarea { border: 0 !important; background: var(--ap-fill) !important; border-radius: 12px !important; color: var(--ap-strong); }
+:root[data-theme="dark"] :is(#app-shell, #modal-root, #quick-create-root) .input:focus,
+:root[data-theme="dark"] :is(#app-shell, #modal-root, #quick-create-root) select:focus,
+:root[data-theme="dark"] :is(#app-shell, #modal-root, #quick-create-root) input:focus,
+:root[data-theme="dark"] :is(#app-shell, #modal-root, #quick-create-root) textarea:focus { outline: 2px solid var(--ap-blue); outline-offset: 0; }
+:root[data-theme="dark"] :is(#app-shell, #modal-root, #quick-create-root) .table th { background: transparent !important; color: var(--ap-muted) !important; font-size: 12px !important; font-weight: 600 !important; letter-spacing: 0.05em; text-transform: uppercase; border-bottom: 1px solid var(--ap-line) !important; padding-top: 14px !important; padding-bottom: 14px !important; }
+:root[data-theme="dark"] :is(#app-shell, #modal-root, #quick-create-root) .table td { border-bottom: 1px solid var(--ap-line) !important; padding-top: 20px !important; padding-bottom: 20px !important; }
+:root[data-theme="dark"] :is(#app-shell, #modal-root, #quick-create-root) .table tbody tr:last-child td { border-bottom: 0 !important; }
+:root[data-theme="dark"] :is(#app-shell, #modal-root, #quick-create-root) .table tbody tr:hover { background: var(--ap-fill); }
+:root[data-theme="dark"] :is(#app-shell, #modal-root, #quick-create-root) .tabs { background: var(--ap-fill) !important; border-radius: 980px !important; padding: 3px !important; display: inline-flex !important; gap: 2px; border: 0 !important; margin-bottom: 24px; }
+:root[data-theme="dark"] :is(#app-shell, #modal-root, #quick-create-root) .tab { border: 0 !important; border-radius: 980px !important; padding: 8px 20px !important; font-weight: 500 !important; color: var(--ap-strong) !important; margin: 0 !important; }
+:root[data-theme="dark"] :is(#app-shell, #modal-root, #quick-create-root) .tab:hover { background: var(--ap-fill-hover); }
+:root[data-theme="dark"] :is(#app-shell, #modal-root, #quick-create-root) .tab.active { background: var(--ap-seg-active) !important; color: var(--ap-strong) !important; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18); }
+:root[data-theme="dark"] :is(#app-shell, #modal-root, #quick-create-root) .badge { border-radius: 980px !important; font-weight: 600; }
+:root[data-theme="dark"] :is(#app-shell, #modal-root, #quick-create-root) .planning-service-header td,
+:root[data-theme="dark"] :is(#app-shell, #modal-root, #quick-create-root) .planning-scroll-card .planning-service-header td:first-child { background: var(--ap-fill) !important; color: var(--ap-strong) !important; font-weight: 600; }
+:root[data-theme="dark"] :is(#app-shell, #modal-root, #quick-create-root) .planning-service-header .text-muted { color: var(--ap-muted) !important; }
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) { --color-bg: #f5f5f7; --color-surface: #ffffff; --color-border: rgba(0, 0, 0, 0.10); --color-border-soft: rgba(0, 0, 0, 0.06); --color-text: #1d1d1f; --color-text-strong: #1d1d1f; --color-text-muted: #6e6e73; --color-primary: #0071e3; --color-primary-hover: #0077ed; --color-primary-soft: rgba(0, 113, 227, 0.10); --color-primary-text: #0066cc; --color-chip-bg: rgba(0, 113, 227, 0.12); --color-muted-soft: #ececf0; --radius-sm: 10px; --radius-md: 14px; --radius-lg: 24px; --shadow-sm: none; --shadow-md: 0 2px 14px rgba(0, 0, 0, 0.06); --font-serif: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Inter, sans-serif; --ap-bg: #f5f5f7; --ap-card: #ffffff; --ap-fill: rgba(0, 0, 0, 0.05); --ap-fill-hover: rgba(0, 0, 0, 0.09); --ap-line: rgba(0, 0, 0, 0.08); --ap-strong: #1d1d1f; --ap-muted: #6e6e73; --ap-blue: #0071e3; --ap-blue-hover: #0077ed; --ap-seg-active: #ffffff; --ap-glass: rgba(255, 255, 255, 0.78); --ap-glass-side: rgba(255, 255, 255, 0.55); --ap-hero: #1d1d1f; }
+  :root:not([data-theme]) #app-shell { background: var(--ap-bg); }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) #main-column { background-color: var(--ap-bg) !important; background-image: none !important; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) #view-root { background: transparent !important; padding: 36px 56px 80px !important; max-width: 1360px; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) #topbar { background: var(--ap-glass) !important; border-bottom: 1px solid var(--ap-line) !important; box-shadow: none !important; -webkit-backdrop-filter: saturate(180%) blur(24px); backdrop-filter: saturate(180%) blur(24px); }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) #sidebar { background: var(--ap-glass-side) !important; border-right: 1px solid var(--ap-line) !important; -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .topbar-espaces { background: var(--ap-fill) !important; border-radius: 980px !important; padding: 3px !important; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .topbar-espaces .nav-espace-tab { color: var(--ap-strong) !important; border-radius: 980px !important; padding: 7px 18px !important; font-weight: 500 !important; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .topbar-espaces .nav-espace-tab:hover { background: var(--ap-fill-hover) !important; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .topbar-espaces .nav-espace-tab.active { background: var(--ap-seg-active) !important; color: var(--ap-strong) !important; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18) !important; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .topbar-search .input,
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .topbar-search input { border-radius: 980px !important; background: var(--ap-fill) !important; border: 0 !important; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .nav-espace-titre { color: var(--ap-muted) !important; font-size: 12px !important; letter-spacing: 0.06em; text-transform: uppercase; font-weight: 600 !important; border-bottom: 0 !important; padding-bottom: 8px; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .nav-item { color: var(--ap-strong) !important; border-radius: 10px !important; font-weight: 500 !important; padding: 9px 12px !important; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .nav-item:hover { background: var(--ap-fill) !important; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .nav-item .nav-icon { background: transparent !important; color: var(--ap-muted) !important; box-shadow: none !important; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .nav-item.active { background: var(--ap-fill-hover) !important; color: var(--ap-strong) !important; font-weight: 600 !important; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .nav-item.active .nav-icon { background: transparent !important; color: var(--ap-blue) !important; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) #sidebar .nav-item.active::before,
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) #sidebar-nav-pinned .nav-item.active::before { display: none !important; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .view-header { background: transparent !important; box-shadow: none !important; padding: 0 !important; margin-bottom: 32px !important; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .view-header h1,
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .view-header h2 { font-family: var(--font-sans) !important; font-size: 48px !important; line-height: 1.05 !important; font-weight: 700 !important; letter-spacing: -0.035em !important; color: var(--ap-strong) !important; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .view-header .view-subtitle { font-size: 19px !important; line-height: 1.4; color: var(--ap-muted) !important; margin-top: 10px !important; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .dashboard-hero { background: var(--ap-card) !important; box-shadow: none !important; border-radius: 24px !important; padding: 36px 40px !important; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .dashboard-hero::before { display: none !important; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .dashboard-hero-text h1 { color: var(--ap-strong) !important; font-family: var(--font-sans) !important; font-size: 48px !important; line-height: 1.05; font-weight: 700 !important; letter-spacing: -0.035em; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .dashboard-hero-text p { color: var(--ap-muted) !important; font-size: 19px !important; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .dashboard-hero-actions .btn-secondary { background: var(--ap-fill) !important; color: var(--ap-strong) !important; border: 0 !important; box-shadow: none !important; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .card,
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .table-card,
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .kpi-card { background: var(--ap-card) !important; border: 0 !important; border-radius: 24px !important; box-shadow: none !important; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .card { padding: 28px 32px; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .table-card { padding: 8px 12px; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .kpi-grid { gap: 16px !important; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .kpi-card { padding: 26px 24px !important; min-height: 150px; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .kpi-card-hero { background: var(--ap-hero) !important; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .kpi-card-hero .kpi-value,
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .kpi-card-hero .kpi-label { color: #fff !important; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .kpi-value { font-family: var(--font-sans) !important; font-size: 40px !important; font-weight: 700 !important; letter-spacing: -0.03em; line-height: 1.05; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .kpi-label { font-size: 14px !important; margin-top: 6px !important; color: var(--ap-muted) !important; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .kpi-icon,
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .action-center-icon { background: transparent !important; color: var(--ap-blue) !important; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .action-center-item { background: var(--ap-fill) !important; border: 0 !important; border-radius: 14px !important; padding: 14px 18px !important; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .action-center-item:hover { background: var(--ap-fill-hover) !important; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .btn { border-radius: 980px !important; font-weight: 500 !important; box-shadow: none !important; padding-left: 20px; padding-right: 20px; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .btn-primary { background: var(--ap-blue) !important; color: #fff !important; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .btn-primary:hover { background: var(--ap-blue-hover) !important; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .btn-secondary { background: var(--ap-fill) !important; color: var(--ap-strong) !important; border: 0 !important; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .btn-secondary:hover { background: var(--ap-fill-hover) !important; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .input,
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) select,
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .select,
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) input[type=text],
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) input[type=search],
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) input[type=date],
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) input[type=email],
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) input[type=number],
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) input[type=password],
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) textarea { border: 0 !important; background: var(--ap-fill) !important; border-radius: 12px !important; color: var(--ap-strong); }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .input:focus,
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) select:focus,
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) input:focus,
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) textarea:focus { outline: 2px solid var(--ap-blue); outline-offset: 0; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .table th { background: transparent !important; color: var(--ap-muted) !important; font-size: 12px !important; font-weight: 600 !important; letter-spacing: 0.05em; text-transform: uppercase; border-bottom: 1px solid var(--ap-line) !important; padding-top: 14px !important; padding-bottom: 14px !important; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .table td { border-bottom: 1px solid var(--ap-line) !important; padding-top: 20px !important; padding-bottom: 20px !important; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .table tbody tr:last-child td { border-bottom: 0 !important; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .table tbody tr:hover { background: var(--ap-fill); }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .tabs { background: var(--ap-fill) !important; border-radius: 980px !important; padding: 3px !important; display: inline-flex !important; gap: 2px; border: 0 !important; margin-bottom: 24px; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .tab { border: 0 !important; border-radius: 980px !important; padding: 8px 20px !important; font-weight: 500 !important; color: var(--ap-strong) !important; margin: 0 !important; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .tab:hover { background: var(--ap-fill-hover); }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .tab.active { background: var(--ap-seg-active) !important; color: var(--ap-strong) !important; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18); }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .badge { border-radius: 980px !important; font-weight: 600; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .planning-service-header td,
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .planning-scroll-card .planning-service-header td:first-child { background: var(--ap-fill) !important; color: var(--ap-strong) !important; font-weight: 600; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .planning-service-header .text-muted { color: var(--ap-muted) !important; }
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) { --color-bg: #000000; --color-surface: #1c1c1e; --color-border: rgba(255, 255, 255, 0.14); --color-border-soft: rgba(255, 255, 255, 0.08); --color-text: #f5f5f7; --color-text-strong: #ffffff; --color-text-muted: #98989d; --color-primary: #0a84ff; --color-primary-hover: #409cff; --color-primary-soft: rgba(10, 132, 255, 0.18); --color-primary-text: #64a8ff; --color-chip-bg: rgba(10, 132, 255, 0.22); --color-muted-soft: #2c2c2e; --radius-sm: 10px; --radius-md: 14px; --radius-lg: 24px; --shadow-sm: none; --shadow-md: 0 2px 14px rgba(0, 0, 0, 0.5); --font-serif: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Inter, sans-serif; --ap-bg: #000000; --ap-card: #1c1c1e; --ap-fill: rgba(255, 255, 255, 0.08); --ap-fill-hover: rgba(255, 255, 255, 0.14); --ap-line: rgba(255, 255, 255, 0.10); --ap-strong: #f5f5f7; --ap-muted: #98989d; --ap-blue: #0a84ff; --ap-blue-hover: #409cff; --ap-seg-active: #636366; --ap-glass: rgba(28, 28, 30, 0.72); --ap-glass-side: rgba(28, 28, 30, 0.55); --ap-hero: #2c2c2e; }
+  :root:not([data-theme]) #app-shell { background: var(--ap-bg); }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) #main-column { background-color: var(--ap-bg) !important; background-image: none !important; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) #view-root { background: transparent !important; padding: 36px 56px 80px !important; max-width: 1360px; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) #topbar { background: var(--ap-glass) !important; border-bottom: 1px solid var(--ap-line) !important; box-shadow: none !important; -webkit-backdrop-filter: saturate(180%) blur(24px); backdrop-filter: saturate(180%) blur(24px); }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) #sidebar { background: var(--ap-glass-side) !important; border-right: 1px solid var(--ap-line) !important; -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .topbar-espaces { background: var(--ap-fill) !important; border-radius: 980px !important; padding: 3px !important; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .topbar-espaces .nav-espace-tab { color: var(--ap-strong) !important; border-radius: 980px !important; padding: 7px 18px !important; font-weight: 500 !important; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .topbar-espaces .nav-espace-tab:hover { background: var(--ap-fill-hover) !important; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .topbar-espaces .nav-espace-tab.active { background: var(--ap-seg-active) !important; color: var(--ap-strong) !important; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18) !important; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .topbar-search .input,
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .topbar-search input { border-radius: 980px !important; background: var(--ap-fill) !important; border: 0 !important; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .nav-espace-titre { color: var(--ap-muted) !important; font-size: 12px !important; letter-spacing: 0.06em; text-transform: uppercase; font-weight: 600 !important; border-bottom: 0 !important; padding-bottom: 8px; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .nav-item { color: var(--ap-strong) !important; border-radius: 10px !important; font-weight: 500 !important; padding: 9px 12px !important; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .nav-item:hover { background: var(--ap-fill) !important; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .nav-item .nav-icon { background: transparent !important; color: var(--ap-muted) !important; box-shadow: none !important; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .nav-item.active { background: var(--ap-fill-hover) !important; color: var(--ap-strong) !important; font-weight: 600 !important; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .nav-item.active .nav-icon { background: transparent !important; color: var(--ap-blue) !important; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) #sidebar .nav-item.active::before,
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) #sidebar-nav-pinned .nav-item.active::before { display: none !important; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .view-header { background: transparent !important; box-shadow: none !important; padding: 0 !important; margin-bottom: 32px !important; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .view-header h1,
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .view-header h2 { font-family: var(--font-sans) !important; font-size: 48px !important; line-height: 1.05 !important; font-weight: 700 !important; letter-spacing: -0.035em !important; color: var(--ap-strong) !important; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .view-header .view-subtitle { font-size: 19px !important; line-height: 1.4; color: var(--ap-muted) !important; margin-top: 10px !important; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .dashboard-hero { background: var(--ap-card) !important; box-shadow: none !important; border-radius: 24px !important; padding: 36px 40px !important; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .dashboard-hero::before { display: none !important; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .dashboard-hero-text h1 { color: var(--ap-strong) !important; font-family: var(--font-sans) !important; font-size: 48px !important; line-height: 1.05; font-weight: 700 !important; letter-spacing: -0.035em; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .dashboard-hero-text p { color: var(--ap-muted) !important; font-size: 19px !important; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .dashboard-hero-actions .btn-secondary { background: var(--ap-fill) !important; color: var(--ap-strong) !important; border: 0 !important; box-shadow: none !important; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .card,
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .table-card,
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .kpi-card { background: var(--ap-card) !important; border: 0 !important; border-radius: 24px !important; box-shadow: none !important; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .card { padding: 28px 32px; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .table-card { padding: 8px 12px; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .kpi-grid { gap: 16px !important; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .kpi-card { padding: 26px 24px !important; min-height: 150px; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .kpi-card-hero { background: var(--ap-hero) !important; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .kpi-card-hero .kpi-value,
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .kpi-card-hero .kpi-label { color: #fff !important; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .kpi-value { font-family: var(--font-sans) !important; font-size: 40px !important; font-weight: 700 !important; letter-spacing: -0.03em; line-height: 1.05; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .kpi-label { font-size: 14px !important; margin-top: 6px !important; color: var(--ap-muted) !important; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .kpi-icon,
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .action-center-icon { background: transparent !important; color: var(--ap-blue) !important; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .action-center-item { background: var(--ap-fill) !important; border: 0 !important; border-radius: 14px !important; padding: 14px 18px !important; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .action-center-item:hover { background: var(--ap-fill-hover) !important; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .btn { border-radius: 980px !important; font-weight: 500 !important; box-shadow: none !important; padding-left: 20px; padding-right: 20px; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .btn-primary { background: var(--ap-blue) !important; color: #fff !important; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .btn-primary:hover { background: var(--ap-blue-hover) !important; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .btn-secondary { background: var(--ap-fill) !important; color: var(--ap-strong) !important; border: 0 !important; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .btn-secondary:hover { background: var(--ap-fill-hover) !important; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .input,
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) select,
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .select,
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) input[type=text],
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) input[type=search],
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) input[type=date],
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) input[type=email],
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) input[type=number],
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) input[type=password],
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) textarea { border: 0 !important; background: var(--ap-fill) !important; border-radius: 12px !important; color: var(--ap-strong); }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .input:focus,
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) select:focus,
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) input:focus,
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) textarea:focus { outline: 2px solid var(--ap-blue); outline-offset: 0; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .table th { background: transparent !important; color: var(--ap-muted) !important; font-size: 12px !important; font-weight: 600 !important; letter-spacing: 0.05em; text-transform: uppercase; border-bottom: 1px solid var(--ap-line) !important; padding-top: 14px !important; padding-bottom: 14px !important; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .table td { border-bottom: 1px solid var(--ap-line) !important; padding-top: 20px !important; padding-bottom: 20px !important; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .table tbody tr:last-child td { border-bottom: 0 !important; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .table tbody tr:hover { background: var(--ap-fill); }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .tabs { background: var(--ap-fill) !important; border-radius: 980px !important; padding: 3px !important; display: inline-flex !important; gap: 2px; border: 0 !important; margin-bottom: 24px; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .tab { border: 0 !important; border-radius: 980px !important; padding: 8px 20px !important; font-weight: 500 !important; color: var(--ap-strong) !important; margin: 0 !important; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .tab:hover { background: var(--ap-fill-hover); }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .tab.active { background: var(--ap-seg-active) !important; color: var(--ap-strong) !important; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18); }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .badge { border-radius: 980px !important; font-weight: 600; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .planning-service-header td,
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .planning-scroll-card .planning-service-header td:first-child { background: var(--ap-fill) !important; color: var(--ap-strong) !important; font-weight: 600; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .planning-service-header .text-muted { color: var(--ap-muted) !important; }
+}
