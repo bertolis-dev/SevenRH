@@ -6291,3 +6291,35 @@ html:root[data-theme="dark"] { --espace-personnel: #4c8df0; --espace-equipe: #d9
   #app-shell .tabs::-webkit-scrollbar { display: none; }
   #app-shell .tab { white-space: nowrap; padding: 12px 14px !important; flex-shrink: 0; }
 }
+
+/* Retour du 17/12/2026 : la couleur de l'espace change TOUT ce qui était bleu, pas seulement les filets. Mon espace reste bleu marine, Équipe passe en bronze et or, Entreprise en vert émeraude : bandeau du haut, menu latéral, bandeaux de titre, cartes d'accueil, liens et fond de page. */
+:root:root { --esp-d1: #0e1a33; --esp-d2: #17284d; --esp-d3: #24406e; --esp-link: #1f5fc2; --esp-glow: 201, 154, 84; --esp-tint: #e4ebf7; }
+:root[data-espace="equipe"] { --esp-d1: #2a1c08; --esp-d2: #44300f; --esp-d3: #6b4c18; --esp-link: #8a5d17; --esp-glow: 227, 192, 138; --esp-tint: #f6efe2; }
+:root[data-espace="administration"] { --esp-d1: #062620; --esp-d2: #0b3b32; --esp-d3: #136152; --esp-link: #0f6e5f; --esp-glow: 80, 200, 170; --esp-tint: #e3f2ee; }
+:root[data-theme="dark"][data-espace="personnel"], :root[data-theme="dark"][data-espace="parametres"] { --esp-link: #8db4f0; }
+:root[data-theme="dark"][data-espace="equipe"] { --esp-link: #e3c08a; --esp-tint: #1d1810; }
+:root[data-theme="dark"][data-espace="administration"] { --esp-link: #5fd0b8; --esp-tint: #0c1f1b; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"])[data-espace="personnel"], :root:not([data-theme="light"])[data-espace="parametres"] { --esp-link: #8db4f0; }
+  :root:not([data-theme="light"])[data-espace="equipe"] { --esp-link: #e3c08a; --esp-tint: #1d1810; }
+  :root:not([data-theme="light"])[data-espace="administration"] { --esp-link: #5fd0b8; --esp-tint: #0c1f1b; }
+}
+html:root[data-espace] #app-shell #topbar { background: linear-gradient(90deg, var(--esp-d1), var(--esp-d2) 60%, var(--esp-d3)) !important; }
+html:root[data-espace] #app-shell #sidebar { background: linear-gradient(180deg, var(--esp-d1), var(--esp-d2)) !important; }
+html:root[data-espace] #app-shell .dashboard-hero { background: radial-gradient(ellipse 620px 280px at 92% 0%, rgba(var(--esp-glow), 0.30), transparent 70%), linear-gradient(135deg, var(--esp-d1), var(--esp-d3)) !important; }
+html:root[data-espace] #app-shell .kpi-card-hero { background: linear-gradient(135deg, var(--esp-d1), var(--esp-d3)) !important; }
+html:root[data-espace] #app-shell #sidebar .nav-item .nav-icon { color: color-mix(in srgb, var(--espace-accent) 40%, #cfd8ea) !important; }
+html:root[data-espace] #app-shell #sidebar .nav-item.active .nav-icon { color: color-mix(in srgb, var(--espace-accent) 55%, #ffffff) !important; }
+html:root[data-espace] #app-shell #main-column { background: var(--esp-tint) !important; }
+html:root[data-espace] #app-shell { --color-primary-text: var(--esp-link); --color-info-text: var(--esp-link); --color-primary-soft: color-mix(in srgb, var(--espace-accent) 14%, transparent); }
+html:root[data-espace] #app-shell a:not(.btn), html:root[data-espace] #app-shell .btn-link, html:root[data-espace] #app-shell #view-root button.link, html:root[data-espace] #app-shell #view-root .link-action { color: var(--esp-link); }
+html:root[data-espace] #app-shell .tab.active, html:root[data-espace] #app-shell .tab.active:hover { background: transparent !important; color: var(--color-text) !important; border-bottom: 3px solid var(--espace-accent) !important; }
+html:root[data-espace] #app-shell input:focus, html:root[data-espace] #app-shell select:focus, html:root[data-espace] #app-shell textarea:focus { border-color: var(--espace-accent) !important; box-shadow: 0 0 0 3px color-mix(in srgb, var(--espace-accent) 25%, transparent) !important; }
+html:root[data-espace] #app-shell input[type="checkbox"], html:root[data-espace] #app-shell input[type="radio"] { accent-color: var(--espace-accent); }
+/* Thème sombre : les cartes prennent aussi la teinte de l'espace (bronze, vert) au lieu de rester bleu marine. */
+html:root[data-theme="dark"][data-espace="equipe"] #app-shell { --color-surface: #2a2112; --color-bg: #1d1810; --color-muted-soft: #352a16; --ap-card: #2a2112; --ap-bg: #1d1810; --ap-seg-active: #6b4c18; --ap-hero: #44300f; }
+html:root[data-theme="dark"][data-espace="administration"] #app-shell { --color-surface: #0f2c26; --color-bg: #0c1f1b; --color-muted-soft: #14382f; --ap-card: #0f2c26; --ap-bg: #0c1f1b; --ap-seg-active: #136152; --ap-hero: #0b3b32; }
+@media (prefers-color-scheme: dark) {
+  html:root:not([data-theme="light"])[data-espace="equipe"] #app-shell { --color-surface: #2a2112; --color-bg: #1d1810; --color-muted-soft: #352a16; --ap-card: #2a2112; --ap-bg: #1d1810; --ap-seg-active: #6b4c18; --ap-hero: #44300f; }
+  html:root:not([data-theme="light"])[data-espace="administration"] #app-shell { --color-surface: #0f2c26; --color-bg: #0c1f1b; --color-muted-soft: #14382f; --ap-card: #0f2c26; --ap-bg: #0c1f1b; --ap-seg-active: #136152; --ap-hero: #0b3b32; }
+}
