@@ -6104,3 +6104,57 @@ h1, h2, h3 { letter-spacing: -0.01em; }
   :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .view-header .input { background: rgba(23, 40, 77, 0.07) !important; color: #0e1a33 !important; }
   :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) .action-center-item { background: #f4f7fc !important; }
 }
+
+/* Retour du 17/12/2026 : le menu latéral redevient bleu marine en thème clair (les en-têtes de page restent blancs à filet or) ; le dégradé or de l'avatar ne s'applique qu'aux initiales, jamais à une photo. */
+:root[data-theme="light"] :is(#app-shell, #modal-root, #quick-create-root) #sidebar { background: linear-gradient(180deg, #0e1a33, #17284d) !important; border-right: 1px solid rgba(227, 192, 138, 0.25) !important; }
+:root[data-theme="light"] :is(#app-shell, #modal-root, #quick-create-root) #sidebar .nav-espace-titre { color: #e3c08a !important; }
+:root[data-theme="light"] :is(#app-shell, #modal-root, #quick-create-root) #sidebar .nav-espace-icone { background: transparent !important; color: #e3c08a !important; }
+:root[data-theme="light"] :is(#app-shell, #modal-root, #quick-create-root) #sidebar .nav-item { color: #dbe4f5 !important; }
+:root[data-theme="light"] :is(#app-shell, #modal-root, #quick-create-root) #sidebar .nav-item:hover { background: rgba(255, 255, 255, 0.08) !important; }
+:root[data-theme="light"] :is(#app-shell, #modal-root, #quick-create-root) #sidebar .nav-item .nav-icon { color: #9fb0cf !important; }
+:root[data-theme="light"] :is(#app-shell, #modal-root, #quick-create-root) #sidebar .nav-item.active { background: rgba(201, 154, 84, 0.22) !important; color: #ffffff !important; }
+:root[data-theme="light"] :is(#app-shell, #modal-root, #quick-create-root) #sidebar .nav-item.active .nav-icon { color: #e3c08a !important; }
+:root[data-theme="light"] :is(#app-shell, #modal-root, #quick-create-root) #sidebar .sidebar-version { color: #9fb0cf !important; }
+:root[data-theme="light"] :is(#app-shell, #modal-root, #quick-create-root) #sidebar #sidebar-nav-pinned { border-top-color: rgba(255, 255, 255, 0.12) !important; }
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) #sidebar { background: linear-gradient(180deg, #0e1a33, #17284d) !important; border-right: 1px solid rgba(227, 192, 138, 0.25) !important; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) #sidebar .nav-espace-titre { color: #e3c08a !important; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) #sidebar .nav-espace-icone { background: transparent !important; color: #e3c08a !important; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) #sidebar .nav-item { color: #dbe4f5 !important; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) #sidebar .nav-item:hover { background: rgba(255, 255, 255, 0.08) !important; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) #sidebar .nav-item .nav-icon { color: #9fb0cf !important; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) #sidebar .nav-item.active { background: rgba(201, 154, 84, 0.22) !important; color: #ffffff !important; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) #sidebar .nav-item.active .nav-icon { color: #e3c08a !important; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) #sidebar .sidebar-version { color: #9fb0cf !important; }
+  :root:not([data-theme]) :is(#app-shell, #modal-root, #quick-create-root) #sidebar #sidebar-nav-pinned { border-top-color: rgba(255, 255, 255, 0.12) !important; }
+}
+#topbar #btn-user-menu:not(.avatar-initials), #topbar #btn-user-menu:not(.avatar-initials) .avatar { background: transparent !important; }
+#app-shell #view-root .kpi-grid .kpi-value { font-size: clamp(24px, 2.2vw, 34px) !important; white-space: nowrap; font-variant-numeric: tabular-nums; }
+#app-shell #view-root .kpi-grid > * { flex: 1 1 200px; }
+#app-shell #view-root .kpi-grid > .kpi-card-hero { flex: 2 1 300px; }
+
+/* Mes tickets restaurant : détail du calcul en relevé (une ligne par étape) */
+.calc-detail { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; margin-top: 12px; }
+.calc-releve { display: flex; flex-direction: column; background: var(--color-muted-soft); border-radius: 16px; padding: 14px 18px 10px; }
+.calc-titre { margin: 0 0 8px; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-text-muted); }
+.calc-ligne { display: grid; grid-template-columns: 22px 1fr auto; align-items: center; column-gap: 8px; padding: 9px 0; border-bottom: 1px dashed var(--color-border); font-size: 15px; }
+.calc-ligne:last-child { border-bottom: 0; }
+.calc-signe { font-size: 18px; font-weight: 700; color: var(--color-gold); text-align: center; }
+.calc-libelle { color: var(--color-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.calc-valeur { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--color-text-strong); }
+.calc-moins .calc-valeur, .calc-moins .calc-signe { color: var(--color-danger); }
+.calc-ajust .calc-valeur { color: var(--color-warning); }
+.calc-ligne.calc-total { margin: 6px -10px 2px; padding: 11px 10px; border-bottom: 0; border-radius: 12px; background: linear-gradient(135deg, #17284d, #0e1a33); }
+.calc-ligne.calc-total .calc-signe, .calc-ligne.calc-total .calc-valeur { color: #e3c08a; }
+.calc-ligne.calc-total .calc-libelle { color: #ffffff; font-weight: 600; }
+.calc-ligne.calc-sous { font-size: 13.5px; padding: 6px 0; }
+.calc-ligne.calc-sous .calc-libelle { color: var(--color-text-muted); padding-left: 0; }
+.calc-ligne.calc-sous .calc-valeur { font-weight: 600; }
+.tickets-mois .calc-detail { gap: 14px; }
+.tickets-mois .calc-releve { padding: 10px 14px 6px; border-radius: 12px; }
+.tickets-mois .calc-ligne { font-size: 13px; padding: 6px 0; }
+#app-shell #view-root .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; }
+#app-shell #view-root .kpi-grid > * { min-width: 0; }
+#app-shell #view-root .kpi-grid > .kpi-card-hero { grid-column: span 2; }
+#app-shell #view-root .kpi-grid .kpi-value { font-size: clamp(22px, 1.9vw, 30px) !important; }
+#app-shell #view-root .kpi-grid .kpi-card { padding: 22px 20px !important; }

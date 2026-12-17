@@ -2820,13 +2820,14 @@ function openAboutModal() {
 /** Numéro de la version de l'application, affiché dans le menu du compte, le guide et les Nouveautés. À changer À CHAQUE mise en ligne,
  * en même temps que le ?v= d'index.html et la première entrée de CHANGELOG_ENTRIES : le test version-application-26-10 vérifie qu'ils
  * restent alignés. */
-const APP_VERSION = '2026.12.17.4';
+const APP_VERSION = '2026.12.17.5';
 
 const CHANGELOG_ENTRIES = [
   {
     date: 'Novembre 2026',
     version: APP_VERSION,
     items: [
+      "Mes tickets restaurant : le détail du calcul devient un relevé clair (une ligne par étape, total mis en valeur) à la place des petits carrés ; les chiffres clés ne passent plus à la ligne. Le menu latéral redevient bleu marine.",
       "Couleurs plus équilibrées en thème clair : menu latéral blanc, fond plus clair, en-têtes de page blancs avec un filet or. La barre du haut et l'en-tête de l'accueil restent bleu marine.",
       "Application en bleu marine et or : barre du haut et menu latéral marine, bandeaux d'en-tête marine avec reflet or, fond bleu-gris plutôt que blanc, boutons principaux et onglet actif dorés. Le thème sombre passe en marine profond et or.",
       "Apparence Apple renforcée : plus d'air, grands titres, menu latéral allégé, cartes plates très arrondies, tableaux aérés, et thème sombre noir et gris dans le même esprit.",
@@ -31974,23 +31975,28 @@ function renderTicketsPourquoiModifie(result, motifAjustement) {
 }
 
 function renderTicketsCalculDetail(result, settings) {
-  const terme = (valeur, libelle, classe = '') => `<span class="calc-terme ${classe}"><strong>${valeur}</strong><small>${libelle}</small></span>`;
-  const op = (signe) => `<span class="calc-op" aria-hidden="true">${signe}</span>`;
   const nb = (n) => Number.isInteger(Number(n)) ? String(Number(n)) : formatNumberFR(n);
-  const etapes = [
-    terme(nb(result.joursOuvres), result.joursOuvres > 1 ? 'jours ouvrés' : 'jour ouvré'),
-    op('−'), terme(nb(result.joursFeriesFermetures), 'fériés et fermetures', 'calc-moins'),
-    op('−'), terme(nb(result.joursAbsences), result.joursAbsences > 1 ? 'jours de congé' : 'jour de congé', 'calc-moins')
+  const ligne = (signe, libelle, valeur, classe = '') => `<div class="calc-ligne ${classe}"><span class="calc-signe" aria-hidden="true">${signe}</span><span class="calc-libelle">${libelle}</span><span class="calc-valeur">${valeur}</span></div>`;
+  const lignes = [
+    ligne('', result.joursOuvres > 1 ? 'Jours ouvrés du mois' : 'Jour ouvré du mois', nb(result.joursOuvres)),
+    ligne('−', 'Jours fériés et fermetures', nb(result.joursFeriesFermetures), 'calc-moins'),
+    ligne('−', result.joursAbsences > 1 ? 'Jours de congé' : 'Jour de congé', nb(result.joursAbsences), 'calc-moins')
   ];
-  if (result.regularisationTotal) etapes.push(op(result.regularisationTotal > 0 ? '+' : '−'), terme(nb(Math.abs(result.regularisationTotal)), 'rattrapage', 'calc-ajust'));
-  if (result.ajustement) etapes.push(op(result.ajustement > 0 ? '+' : '−'), terme(nb(Math.abs(result.ajustement)), 'ajustement du RH', 'calc-ajust'));
-  etapes.push(op('='), terme(nb(result.nbTickets), result.nbTickets > 1 ? 'tickets' : 'ticket', 'calc-total'));
+  if (result.regularisationTotal) lignes.push(ligne(result.regularisationTotal > 0 ? '+' : '−', 'Régularisation (rattrapage d\'un mois précédent)', nb(Math.abs(result.regularisationTotal)), 'calc-ajust'));
+  if (result.ajustement) lignes.push(ligne(result.ajustement > 0 ? '+' : '−', 'Correction : ajustement du RH', nb(Math.abs(result.ajustement)), 'calc-ajust'));
+  lignes.push(ligne('=', result.nbTickets > 1 ? 'Tickets du mois' : 'Ticket du mois', nb(result.nbTickets), 'calc-total'));
   const valeur = Number(settings.ticketsValeurFaciale) || 0;
+  const montant = [
+    ligne('', result.nbTickets > 1 ? 'Nombre de tickets' : 'Nombre de ticket', nb(result.nbTickets)),
+    ligne('×', 'Valeur d\'un ticket', formatCurrencyFR(valeur)),
+    ligne('=', 'Montant total', formatCurrencyFR(result.montantTotal), 'calc-total'),
+    ligne('', 'dont pris en charge par l\'employeur', formatCurrencyFR(result.partEmployeur), 'calc-sous'),
+    ligne('', 'dont à votre charge', formatCurrencyFR(result.partSalarie), 'calc-sous')
+  ];
   return `
-    <div class="calc-eq" role="group" aria-label="Calcul du nombre de tickets">${etapes.join('')}</div>
-    <div class="calc-eq calc-eq-montant" role="group" aria-label="Calcul du montant">
-      ${terme(nb(result.nbTickets), result.nbTickets > 1 ? 'tickets' : 'ticket')}${op('×')}${terme(formatCurrencyFR(valeur), 'valeur du ticket')}${op('=')}${terme(formatCurrencyFR(result.montantTotal), 'montant total', 'calc-total')}
-      <span class="calc-repartition">dont <strong>${formatCurrencyFR(result.partEmployeur)}</strong> pris en charge par l'employeur et <strong>${formatCurrencyFR(result.partSalarie)}</strong> à votre charge</span>
+    <div class="calc-detail">
+      <div class="calc-releve" role="group" aria-label="Calcul du nombre de tickets"><p class="calc-titre">Nombre de tickets</p>${lignes.join('')}</div>
+      <div class="calc-releve calc-releve-montant" role="group" aria-label="Calcul du montant"><p class="calc-titre">Montant</p>${montant.join('')}</div>
     </div>`;
 }
 
