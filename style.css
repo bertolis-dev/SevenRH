@@ -6158,3 +6158,69 @@ h1, h2, h3 { letter-spacing: -0.01em; }
 #app-shell #view-root .kpi-grid > .kpi-card-hero { grid-column: span 2; }
 #app-shell #view-root .kpi-grid .kpi-value { font-size: clamp(22px, 1.9vw, 30px) !important; }
 #app-shell #view-root .kpi-grid .kpi-card { padding: 22px 20px !important; }
+
+/* Style éditorial (17/12/2026) : retour des polices de la marque (Fraunces pour les titres et chiffres clés, Manrope pour le texte), titres de page de 46 px soulignés d'un filet or, titres de cartes en serif, angles nets de 8 à 12 px à la place des gros arrondis, bordures fines plutôt qu'ombres douces, boutons pleins sans dégradé, onglets soulignés. Valable pour les deux thèmes (couleurs via variables). */
+:root:root :is(#app-shell, #modal-root, #quick-create-root) { --font-serif: 'Fraunces', Georgia, 'Times New Roman', serif; --radius-sm: 6px; --radius-md: 8px; --radius-lg: 12px; --shadow-sm: none; --shadow-md: none; }
+:root:root :is(#app-shell, #modal-root, #quick-create-root) .view-header { background: none !important; border: 0 !important; border-bottom: 1px solid var(--ap-line) !important; border-radius: 0 !important; box-shadow: none !important; padding: 0 0 22px !important; margin-bottom: 28px !important; position: relative; }
+:root:root :is(#app-shell, #modal-root, #quick-create-root) .view-header::after { content: ''; position: absolute; left: 0; bottom: -1px; width: 72px; height: 4px; background: #c99a54; }
+:root:root :is(#app-shell, #modal-root, #quick-create-root) .view-header h1,
+:root:root :is(#app-shell, #modal-root, #quick-create-root) .view-header h2 { font-family: var(--font-serif) !important; font-size: 46px !important; font-weight: 500 !important; line-height: 1.08 !important; letter-spacing: -0.02em !important; color: var(--ap-strong) !important; }
+:root:root :is(#app-shell, #modal-root, #quick-create-root) .view-header .view-subtitle { font-size: 16px !important; color: var(--ap-muted) !important; margin-top: 8px !important; max-width: 72ch; }
+:root:root :is(#app-shell, #modal-root, #quick-create-root) .dashboard-hero { background: #0e1a33 !important; border-bottom: 4px solid #c99a54 !important; border-radius: 10px !important; box-shadow: none !important; padding: 32px 36px !important; }
+:root:root :is(#app-shell, #modal-root, #quick-create-root) .dashboard-hero-text h1 { font-family: var(--font-serif) !important; font-size: 44px !important; font-weight: 500 !important; letter-spacing: -0.02em; color: #ffffff !important; }
+:root:root :is(#app-shell, #modal-root, #quick-create-root) .dashboard-hero-text p { font-size: 16px !important; color: #c3cfe6 !important; }
+:root:root :is(#app-shell, #modal-root, #quick-create-root) .card h2,
+:root:root :is(#app-shell, #modal-root, #quick-create-root) .table-card h2 { font-family: var(--font-serif) !important; font-size: 24px !important; font-weight: 500 !important; letter-spacing: -0.01em; color: var(--ap-strong) !important; margin: 0 0 16px !important; padding-bottom: 14px; position: relative; }
+:root:root :is(#app-shell, #modal-root, #quick-create-root) .card h2::after,
+:root:root :is(#app-shell, #modal-root, #quick-create-root) .table-card h2::after { content: ''; position: absolute; left: 0; bottom: 0; width: 36px; height: 3px; background: #c99a54; }
+:root:root :is(#app-shell, #modal-root, #quick-create-root) .card h3 { font-size: 17px; font-weight: 700; color: var(--ap-strong); }
+:root:root :is(#app-shell, #modal-root, #quick-create-root) .modal-header h2 { font-family: var(--font-serif) !important; font-size: 26px !important; font-weight: 500 !important; letter-spacing: -0.01em; }
+:root:root :is(#app-shell, #modal-root, #quick-create-root) .card,
+:root:root :is(#app-shell, #modal-root, #quick-create-root) .table-card,
+:root:root :is(#app-shell, #modal-root, #quick-create-root) .kpi-card { border: 1px solid var(--color-border) !important; border-radius: 12px !important; box-shadow: none !important; }
+:root:root :is(#app-shell, #modal-root, #quick-create-root) .kpi-card:not(.kpi-card-hero) { border-top: 3px solid #c99a54 !important; }
+:root:root :is(#app-shell, #modal-root, #quick-create-root) .kpi-value { font-family: var(--font-serif) !important; font-weight: 500 !important; letter-spacing: -0.01em !important; }
+:root:root :is(#app-shell, #modal-root, #quick-create-root) .kpi-label { text-transform: uppercase; letter-spacing: 0.06em; font-size: 11.5px !important; font-weight: 600; }
+:root:root :is(#app-shell, #modal-root, #quick-create-root) .btn { border-radius: 8px !important; font-weight: 700 !important; letter-spacing: 0 !important; }
+:root:root :is(#app-shell, #modal-root, #quick-create-root) .btn-primary { background: #c99a54 !important; color: #0e1a33 !important; }
+:root:root :is(#app-shell, #modal-root, #quick-create-root) .btn-primary:hover { background: #b98a46 !important; }
+:root:root :is(#app-shell, #modal-root, #quick-create-root) .btn-secondary { background: transparent !important; border: 1px solid var(--color-border) !important; color: var(--ap-strong) !important; }
+:root:root :is(#app-shell, #modal-root, #quick-create-root) .btn-secondary:hover { background: var(--ap-fill) !important; }
+:root:root :is(#app-shell, #modal-root, #quick-create-root) .view-header .btn-secondary,
+:root:root :is(#app-shell, #modal-root, #quick-create-root) .dashboard-hero-actions .btn-secondary { background: transparent !important; border: 1px solid var(--color-border) !important; color: var(--ap-strong) !important; }
+:root:root :is(#app-shell, #modal-root, #quick-create-root) .dashboard-hero-actions .btn-secondary { border-color: rgba(255, 255, 255, 0.4) !important; color: #ffffff !important; }
+:root:root :is(#app-shell, #modal-root, #quick-create-root) .input,
+:root:root :is(#app-shell, #modal-root, #quick-create-root) select,
+:root:root :is(#app-shell, #modal-root, #quick-create-root) .select,
+:root:root :is(#app-shell, #modal-root, #quick-create-root) input[type=text],
+:root:root :is(#app-shell, #modal-root, #quick-create-root) input[type=search],
+:root:root :is(#app-shell, #modal-root, #quick-create-root) input[type=date],
+:root:root :is(#app-shell, #modal-root, #quick-create-root) input[type=email],
+:root:root :is(#app-shell, #modal-root, #quick-create-root) input[type=number],
+:root:root :is(#app-shell, #modal-root, #quick-create-root) input[type=password],
+:root:root :is(#app-shell, #modal-root, #quick-create-root) textarea { background: var(--color-surface) !important; border: 1px solid var(--color-border) !important; border-radius: 8px !important; color: var(--ap-strong) !important; }
+:root:root :is(#app-shell, #modal-root, #quick-create-root) .input:focus,
+:root:root :is(#app-shell, #modal-root, #quick-create-root) select:focus,
+:root:root :is(#app-shell, #modal-root, #quick-create-root) input:focus,
+:root:root :is(#app-shell, #modal-root, #quick-create-root) textarea:focus { border-color: #c99a54 !important; outline: 2px solid rgba(201, 154, 84, 0.35); outline-offset: 0; }
+:root:root :is(#app-shell, #modal-root, #quick-create-root) .view-header select,
+:root:root :is(#app-shell, #modal-root, #quick-create-root) .view-header .input { background: var(--color-surface) !important; color: var(--ap-strong) !important; }
+:root:root :is(#app-shell, #modal-root, #quick-create-root) .topbar-search .input,
+:root:root :is(#app-shell, #modal-root, #quick-create-root) .topbar-search input { background: rgba(255, 255, 255, 0.12) !important; border: 0 !important; border-radius: 8px !important; color: #ffffff !important; }
+:root:root :is(#app-shell, #modal-root, #quick-create-root) .topbar-espaces { border-radius: 10px !important; }
+:root:root :is(#app-shell, #modal-root, #quick-create-root) .topbar-espaces .nav-espace-tab { border-radius: 8px !important; }
+:root:root :is(#app-shell, #modal-root, #quick-create-root) .nav-item { border-radius: 6px !important; }
+:root:root :is(#app-shell, #modal-root, #quick-create-root) .tabs { background: none !important; border-radius: 0 !important; padding: 0 !important; border: 0 !important; border-bottom: 1px solid var(--ap-line) !important; display: flex !important; gap: 4px !important; margin-bottom: 24px !important; }
+:root:root :is(#app-shell, #modal-root, #quick-create-root) .tab { background: none !important; border: 0 !important; border-bottom: 3px solid transparent !important; border-radius: 0 !important; padding: 12px 20px !important; margin: 0 0 -1px 0 !important; font-weight: 600 !important; color: var(--ap-muted) !important; }
+:root:root :is(#app-shell, #modal-root, #quick-create-root) .tab:hover { background: var(--ap-fill) !important; color: var(--ap-strong) !important; }
+:root:root :is(#app-shell, #modal-root, #quick-create-root) .tab.active { background: none !important; color: var(--ap-strong) !important; border-bottom-color: #c99a54 !important; box-shadow: none !important; font-weight: 700 !important; }
+:root:root :is(#app-shell, #modal-root, #quick-create-root) .table th { background: var(--ap-fill) !important; color: var(--ap-muted) !important; font-size: 11.5px !important; letter-spacing: 0.08em !important; border-bottom: 2px solid var(--color-border) !important; }
+:root:root :is(#app-shell, #modal-root, #quick-create-root) .badge { border-radius: 6px !important; font-weight: 700 !important; }
+:root:root :is(#app-shell, #modal-root, #quick-create-root) .action-center-item { background: transparent !important; border: 1px solid var(--color-border) !important; border-radius: 8px !important; }
+:root:root :is(#app-shell, #modal-root, #quick-create-root) .action-center-item:hover { background: var(--ap-fill) !important; }
+:root:root :is(#app-shell, #modal-root, #quick-create-root) .calc-releve { border-radius: 10px; }
+:root:root :is(#app-shell, #modal-root, #quick-create-root) .calc-ligne.calc-total { border-radius: 8px; }
+@media (max-width: 720px) {
+  :root:root :is(#app-shell, #modal-root, #quick-create-root) .view-header h1, :root:root :is(#app-shell, #modal-root, #quick-create-root) .view-header h2 { font-size: 32px !important; }
+  :root:root :is(#app-shell, #modal-root, #quick-create-root) .dashboard-hero-text h1 { font-size: 32px !important; }
+}
