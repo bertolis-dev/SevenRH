@@ -2820,13 +2820,14 @@ function openAboutModal() {
 /** Numéro de la version de l'application, affiché dans le menu du compte, le guide et les Nouveautés. À changer À CHAQUE mise en ligne,
  * en même temps que le ?v= d'index.html et la première entrée de CHANGELOG_ENTRIES : le test version-application-26-10 vérifie qu'ils
  * restent alignés. */
-const APP_VERSION = '2026.12.17.3';
+const APP_VERSION = '2026.12.17.4';
 
 const CHANGELOG_ENTRIES = [
   {
     date: 'Novembre 2026',
     version: APP_VERSION,
     items: [
+      "Couleurs plus équilibrées en thème clair : menu latéral blanc, fond plus clair, en-têtes de page blancs avec un filet or. La barre du haut et l'en-tête de l'accueil restent bleu marine.",
       "Application en bleu marine et or : barre du haut et menu latéral marine, bandeaux d'en-tête marine avec reflet or, fond bleu-gris plutôt que blanc, boutons principaux et onglet actif dorés. Le thème sombre passe en marine profond et or.",
       "Apparence Apple renforcée : plus d'air, grands titres, menu latéral allégé, cartes plates très arrondies, tableaux aérés, et thème sombre noir et gris dans le même esprit.",
       "Nouvelle apparence de l'application, inspirée d'apple.com : fond gris perle, cartes blanches très arrondies, grands titres, boutons en pilule, bleu d'accent. Thème clair uniquement : le thème sombre ne change pas.",
