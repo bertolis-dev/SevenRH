@@ -6248,3 +6248,46 @@ h1, h2, h3 { letter-spacing: -0.01em; }
 #app-shell #view-root .kpi-card .kpi-value { grid-area: value; }
 #app-shell .balance-autres .balance-card { padding: 8px 0 !important; }
 #app-shell .balance-autres .balance-card .balance-sub { font-size: 12px; margin-top: 0; }
+
+/* Une couleur par espace (retour du 17/12/2026) : Mon espace bleu, Équipe or, Entreprise vert émeraude. Le bouton actif du haut, l'élément actif du menu latéral, le filet sous les titres, le haut des cartes et des tableaux suivent la couleur de l'espace affiché. Les boutons d'action principaux restent dorés. */
+:root:root { --espace-personnel: #2f6fd6; --espace-equipe: #c99a54; --espace-administration: #178a78; --espace-parametres: #2f6fd6; }
+html:root[data-theme="dark"] { --espace-personnel: #4c8df0; --espace-equipe: #d9a85a; --espace-administration: #22a68f; --espace-parametres: #4c8df0; }
+@media (prefers-color-scheme: dark) { html:root:not([data-theme="light"]) { --espace-personnel: #4c8df0; --espace-equipe: #d9a85a; --espace-administration: #22a68f; --espace-parametres: #4c8df0; } }
+:root:root:root #topbar .topbar-espaces .nav-espace-tab.active { background: var(--espace-accent, #2f6fd6) !important; color: #ffffff !important; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28) !important; }
+:root:root:root #topbar .topbar-espaces .nav-espace-tab[data-espace="equipe"].active { color: #0e1a33 !important; }
+#topbar .topbar-espaces .nav-espace-tab:not(.active)::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--espace-accent, #9fb0cf); margin-right: 8px; opacity: 0.9; }
+#topbar .topbar-espaces .nav-espace-tab.active::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: currentColor; margin-right: 8px; opacity: 0.85; }
+#sidebar .nav-item.active { background: color-mix(in srgb, var(--espace-accent, #c99a54) 32%, transparent) !important; box-shadow: inset 3px 0 0 var(--espace-accent, #c99a54) !important; }
+#sidebar .nav-item.active .nav-icon, #sidebar .nav-espace-titre, #sidebar .nav-espace-icone { color: color-mix(in srgb, var(--espace-accent, #c99a54) 55%, #ffffff) !important; }
+#app-shell .view-header::after, #app-shell .card h2::after, #app-shell .table-card h2::after { background: var(--espace-accent, #c99a54) !important; }
+#app-shell #view-root .kpi-card:not(.kpi-card-hero), #app-shell #view-root .table-card { border-top-color: var(--espace-accent, #c99a54) !important; }
+#app-shell .tab.active { border-bottom-color: var(--espace-accent, #c99a54) !important; }
+
+/* Tour des écrans du 17/12/2026 : débordements corrigés (marges de page trop larges sur mobile, colonnes minimales plus larges que l'écran, tableaux sans zone de défilement, bouton à texte long). */
+@media (max-width: 1100px) { #app-shell #view-root { padding: 28px 28px 80px !important; } }
+@media (max-width: 720px) { #app-shell #view-root { padding: 20px 14px 84px !important; } }
+#app-shell .balance-grid { grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr)); }
+#app-shell .balance-autres .balance-grid { grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); }
+.calc-detail { grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); }
+.alacarte-builder > * { min-width: 0; }
+@media (max-width: 1180px) { .alacarte-builder { grid-template-columns: minmax(0, 1fr); } }
+#app-shell .card:has(> .table), #app-shell .card:has(> table) { overflow-x: auto; }
+@media (max-width: 720px) {
+  #app-shell .btn { max-width: 100%; white-space: normal; text-align: center; }
+  #app-shell #view-root .kpi-grid .kpi-value { white-space: normal; overflow-wrap: anywhere; font-size: 24px !important; }
+  #app-shell .balance-card .balance-value { font-size: 24px; }
+  .calc-ligne { font-size: 14px; }
+  .calc-libelle { white-space: normal; }
+  #app-shell .view-header h1, #app-shell .view-header h2 { font-size: 32px !important; }
+}
+.boussole-form .input { min-width: 0; }
+.boussole-form .btn { flex-shrink: 0; }
+@media (max-width: 720px) {
+  #app-shell #view-root .card { padding: 18px 16px !important; }
+  #app-shell #view-root .card h2, #app-shell #view-root .table-card h2 { font-size: 21px !important; }
+  #app-shell #view-root .dashboard-hero { padding: 22px 20px !important; }
+  #app-shell #view-root .table-card:has(td[data-label]) { padding: 0 !important; border: 0 !important; border-top: 0 !important; background: transparent !important; }
+  #app-shell .tabs { overflow-x: auto; flex-wrap: nowrap !important; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  #app-shell .tabs::-webkit-scrollbar { display: none; }
+  #app-shell .tab { white-space: nowrap; padding: 12px 14px !important; flex-shrink: 0; }
+}

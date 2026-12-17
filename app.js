@@ -2820,13 +2820,15 @@ function openAboutModal() {
 /** Numéro de la version de l'application, affiché dans le menu du compte, le guide et les Nouveautés. À changer À CHAQUE mise en ligne,
  * en même temps que le ?v= d'index.html et la première entrée de CHANGELOG_ENTRIES : le test version-application-26-10 vérifie qu'ils
  * restent alignés. */
-const APP_VERSION = '2026.12.17.8';
+const APP_VERSION = '2026.12.17.9';
 
 const CHANGELOG_ENTRIES = [
   {
     date: 'Novembre 2026',
     version: APP_VERSION,
     items: [
+      "Une couleur par espace : Mon espace en bleu, Équipe en or, Entreprise en vert émeraude (bouton du haut, menu latéral, filets sous les titres).",
+      "Corrections d'affichage : marges de page adaptées au mobile, soldes et calcul des tickets sans débordement, tableaux de la pointeuse défilables, formulaire de la Boussole, page Abonnement sur écran moyen, onglets défilables sur mobile.",
       "Accueil du salarié : le bloc « Voir les autres soldes » est retiré (les soldes rares restent sur la fiche du salarié).",
       "Mes soldes de congés plus clairs : une ligne par type avec l'icône et le nom côte à côte et le solde en grand à droite, sans cases ; les autres soldes forment une liste compacte. Sur les chiffres clés, l'icône est maintenant à côté du nom.",
       "Nouveau style éditorial : titres de page en grand serif soulignés d'un filet or, titres de cartes en serif, chiffres clés en serif, angles plus nets, bordures fines à la place des ombres, boutons pleins, onglets soulignés. Valable en thème clair et sombre.",
