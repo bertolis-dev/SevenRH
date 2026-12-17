@@ -2820,13 +2820,14 @@ function openAboutModal() {
 /** Numéro de la version de l'application, affiché dans le menu du compte, le guide et les Nouveautés. À changer À CHAQUE mise en ligne,
  * en même temps que le ?v= d'index.html et la première entrée de CHANGELOG_ENTRIES : le test version-application-26-10 vérifie qu'ils
  * restent alignés. */
-const APP_VERSION = '2026.12.17.7';
+const APP_VERSION = '2026.12.17.8';
 
 const CHANGELOG_ENTRIES = [
   {
     date: 'Novembre 2026',
     version: APP_VERSION,
     items: [
+      "Accueil du salarié : le bloc « Voir les autres soldes » est retiré (les soldes rares restent sur la fiche du salarié).",
       "Mes soldes de congés plus clairs : une ligne par type avec l'icône et le nom côte à côte et le solde en grand à droite, sans cases ; les autres soldes forment une liste compacte. Sur les chiffres clés, l'icône est maintenant à côté du nom.",
       "Nouveau style éditorial : titres de page en grand serif soulignés d'un filet or, titres de cartes en serif, chiffres clés en serif, angles plus nets, bordures fines à la place des ombres, boutons pleins, onglets soulignés. Valable en thème clair et sombre.",
       "Mes tickets restaurant : le détail du calcul devient un relevé clair (une ligne par étape, total mis en valeur) à la place des petits carrés ; les chiffres clés ne passent plus à la ligne. Le menu latéral redevient bleu marine.",
@@ -18300,13 +18301,10 @@ function renderEmployeeBalances(employee, canAdjust = false, compact = false) {
     };
     const principaux = types.filter(t => !secondaire(t));
     const autres = types.filter(secondaire);
+    // Retour du 17/12/2026 : le bloc « Voir les autres soldes » est retiré de l'accueil (les soldes rares restent visibles sur la fiche du salarié).
     if (principaux.length && autres.length) {
       return `
     <div class="balance-grid">${cartes(principaux)}</div>
-    <details class="balance-autres">
-      <summary>Voir les autres soldes (${autres.length})</summary>
-      <div class="balance-grid">${cartes(autres)}</div>
-    </details>
   `;
     }
   }

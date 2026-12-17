@@ -24,11 +24,9 @@ assert.ok(posBouton < accueil.indexOf('kpi-grid') && posBouton < accueil.indexOf
 const complet = sb.renderEmployeeBalances(salarie);
 const compact = sb.renderEmployeeBalances(salarie, false, true);
 assert.ok(!complet.includes('balance-autres'), 'la fiche (version complète) montre tous les soldes, sans bloc replié');
-assert.ok(compact.includes('<details class="balance-autres">') && /Voir les autres soldes \(\d+\)/.test(compact), 'les soldes rares sont repliés sur l\'accueil');
-const avantAutres = compact.slice(0, compact.indexOf('<details'));
-assert.ok(avantAutres.includes('Congés payés') && !avantAutres.includes('Mariage'), 'Congés payés reste visible, les événements familiaux sont dans le bloc replié');
-assert.ok(compact.includes('Mariage') && compact.includes('Décès'), 'rien n\'est perdu : ils restent accessibles');
-assert.strictEqual((complet.match(/class="balance-card"/g) || []).length, (compact.match(/class="balance-card"/g) || []).length, 'même nombre de cartes au total');
+assert.ok(!compact.includes('balance-autres') && !compact.includes('Voir les autres soldes'), 'le bloc « Voir les autres soldes » est retiré de l\'accueil (retour du 17/12/2026)');
+assert.ok(compact.includes('Congés payés') && !compact.includes('Mariage'), 'Congés payés reste visible, les événements familiaux ne sont plus listés sur l\'accueil');
+assert.ok(complet.includes('Mariage') && complet.includes('Décès'), 'rien n\'est perdu : la fiche du salarié les affiche tous');
 
 // Un salarié ayant déjà pris un congé d'un type « rare » le garde visible
 const mariage = DB.getLeaveTypes().find(t => /^Mariage \/ PACS/.test(t.nom));
@@ -36,7 +34,7 @@ const societe = DB.getCurrentCompany();
 societe.leaveRequests = [{ id: 'lr-mariage', employeeId: salarie.id, typeId: mariage.id, dateDebut: '2026-03-02', dateFin: '2026-03-03', nbJours: 2, statut: 'Validé', etapeIndex: 1, workflow: ['manager'], historique: [], demiJournee: null }];
 DB.saveCurrentCompany(societe);
 const avecPris = sb.renderEmployeeBalances(salarie, false, true);
-assert.ok(avecPris.slice(0, avecPris.indexOf('<details')).includes('Mariage / PACS'), 'un type dont des jours ont été pris reste affiché d\'emblée');
+assert.ok(avecPris.includes('Mariage / PACS'), 'un type dont des jours ont été pris reste affiché d\'emblée');
 societe.leaveRequests = [];
 DB.saveCurrentCompany(societe);
 
