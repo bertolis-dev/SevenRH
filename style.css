@@ -6224,3 +6224,27 @@ h1, h2, h3 { letter-spacing: -0.01em; }
   :root:root :is(#app-shell, #modal-root, #quick-create-root) .view-header h1, :root:root :is(#app-shell, #modal-root, #quick-create-root) .view-header h2 { font-size: 32px !important; }
   :root:root :is(#app-shell, #modal-root, #quick-create-root) .dashboard-hero-text h1 { font-size: 32px !important; }
 }
+
+/* Soldes de congés en liste claire (retour du 17/12/2026) : une ligne par type, l'icône et le nom côte à côte, le solde en grand à droite, les précisions sous le nom ; plus de cases. Les chiffres clés affichent aussi l'icône à côté du nom. */
+#app-shell .balance-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); column-gap: 56px; row-gap: 0; }
+#app-shell .balance-card { position: relative; display: grid; grid-template-columns: 34px 1fr auto; column-gap: 10px; row-gap: 0; align-items: baseline; border: 0 !important; border-bottom: 1px solid var(--color-border) !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; padding: 16px 0 !important; }
+#app-shell .balance-card > * { grid-column: 2; }
+#app-shell .balance-card .balance-icon { grid-column: 1; grid-row: 1; font-size: 22px; margin: 0; text-align: center; align-self: center; }
+#app-shell .balance-card .balance-name { grid-column: 2; grid-row: 1; font-size: 17px; font-weight: 700; color: var(--color-text-strong); }
+#app-shell .balance-card .balance-value { grid-column: 3; grid-row: 1 / span 20; align-self: start; margin: 0; font-family: var(--font-serif); font-size: 30px; font-weight: 500; line-height: 1.1; white-space: nowrap; text-align: right; color: var(--color-text-strong); }
+#app-shell .balance-card .balance-sub { font-size: 13.5px; margin-top: 3px; }
+#app-shell .balance-card .balance-adjust-btn { position: absolute; top: 12px; right: 0; grid-column: auto; }
+#app-shell .balance-autres { margin-top: 18px; }
+#app-shell .balance-autres > summary { font-size: 15px; }
+#app-shell .balance-autres .balance-grid { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); column-gap: 48px; }
+#app-shell .balance-autres .balance-card { padding: 11px 0 !important; }
+#app-shell .balance-autres .balance-card .balance-icon { font-size: 18px; }
+#app-shell .balance-autres .balance-card .balance-name { font-size: 15px; font-weight: 600; }
+#app-shell .balance-autres .balance-card .balance-value { font-family: var(--font-sans); font-size: 17px; font-weight: 700; }
+#app-shell #view-root .kpi-card { display: grid; grid-template-columns: auto 1fr; grid-template-areas: "icon label" "value value"; align-items: center; align-content: start; column-gap: 10px; row-gap: 12px; min-height: 0 !important; }
+#app-shell #view-root .kpi-card .kpi-icon { grid-area: icon; width: 22px !important; height: 22px !important; margin: 0 !important; background: transparent !important; font-size: 18px; }
+#app-shell #view-root .kpi-card .kpi-icon svg { width: 18px; height: 18px; }
+#app-shell #view-root .kpi-card .kpi-label { grid-area: label; margin: 0 !important; }
+#app-shell #view-root .kpi-card .kpi-value { grid-area: value; }
+#app-shell .balance-autres .balance-card { padding: 8px 0 !important; }
+#app-shell .balance-autres .balance-card .balance-sub { font-size: 12px; margin-top: 0; }
