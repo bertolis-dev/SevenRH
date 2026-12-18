@@ -6323,3 +6323,54 @@ html:root[data-theme="dark"][data-espace="administration"] #app-shell { --color-
   html:root:not([data-theme="light"])[data-espace="equipe"] #app-shell { --color-surface: #2a2112; --color-bg: #1d1810; --color-muted-soft: #352a16; --ap-card: #2a2112; --ap-bg: #1d1810; --ap-seg-active: #6b4c18; --ap-hero: #44300f; }
   html:root:not([data-theme="light"])[data-espace="administration"] #app-shell { --color-surface: #0f2c26; --color-bg: #0c1f1b; --color-muted-soft: #14382f; --ap-card: #0f2c26; --ap-bg: #0c1f1b; --ap-seg-active: #136152; --ap-hero: #0b3b32; }
 }
+
+/* Mobile (18/12/2026) : le flou d'arrière-plan hérité d'un ancien habillage emprisonnait le menu déroulant du téléphone dans un cadre de 1 pixel : le bouton « Menu » du bas n'ouvrait rien de visible. Les barres sont maintenant opaques, sans flou. */
+html:root:root #app-shell #sidebar, html:root:root #app-shell #topbar { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+/* Les marges de page du mobile n'étaient pas appliquées (règle de l'habillage plus prioritaire) : le contenu n'occupait que 277 px sur 390. */
+@media (max-width: 1100px) { html:root:root:root #app-shell #view-root { padding: 28px 40px 84px !important; } }
+@media (max-width: 720px) { html:root:root:root #app-shell #view-root { padding: 16px 14px 92px !important; } }
+
+/* ===== Téléphone (18/12/2026) : menu lisible, listes plus compactes, boutons faciles à toucher ===== */
+@media (max-width: 860px) {
+  /* Le menu déroulant du bas : fond de la couleur de l'espace, comme le menu latéral de l'ordinateur (texte clair sur fond clair était illisible). */
+  html:root:root #app-shell #sidebar-nav.open { background: linear-gradient(180deg, var(--esp-d2), var(--esp-d1)) !important; border-top: 1px solid rgba(227, 192, 138, 0.45) !important; box-shadow: 0 -12px 32px rgba(0, 0, 0, 0.35) !important; padding: 14px 12px 18px !important; }
+  html:root:root #app-shell #sidebar-nav .nav-item { color: #eaf0fb !important; background: rgba(255, 255, 255, 0.07) !important; border: 1px solid rgba(255, 255, 255, 0.10) !important; min-height: 48px; }
+  html:root:root #app-shell #sidebar-nav .nav-item .nav-icon { color: color-mix(in srgb, var(--espace-accent, #c99a54) 45%, #dbe4f5) !important; }
+  html:root:root #app-shell #sidebar-nav .nav-item.active { background: color-mix(in srgb, var(--espace-accent, #c99a54) 38%, transparent) !important; color: #ffffff !important; border-color: var(--espace-accent, #c99a54) !important; }
+  html:root:root #app-shell #sidebar-nav .nav-espaces { grid-column: 1 / -1; display: flex; gap: 8px; }
+  html:root:root #app-shell #sidebar-nav .nav-espace-tab { flex: 1; min-height: 46px; color: #dbe4f5 !important; background: rgba(255, 255, 255, 0.08) !important; border: 1px solid rgba(255, 255, 255, 0.12) !important; border-radius: 10px; font-weight: 600; box-shadow: none !important; }
+  html:root:root #app-shell #sidebar-nav .nav-espace-tab.active { background: var(--espace-accent, #2f6fd6) !important; color: #ffffff !important; border-color: transparent !important; }
+  html:root:root #app-shell #sidebar-nav .nav-espace-tab[data-espace="equipe"].active { color: #0e1a33 !important; }
+  html:root:root #app-shell #sidebar-nav .nav-espace-titre { grid-column: 1 / -1; color: #e3c08a !important; }
+  html:root:root #app-shell #sidebar-nav .sidebar-version { color: #9fb0cf !important; }
+}
+@media (max-width: 720px) {
+  /* Zoom : plus bloqué (voir index.html), et champs en 16 px pour que l'iPhone n'agrandisse pas la page à chaque saisie. */
+  html:root:root #app-shell input:not([type="checkbox"]):not([type="radio"]), html:root:root #app-shell select, html:root:root #app-shell textarea, html:root:root #modal-root input:not([type="checkbox"]):not([type="radio"]), html:root:root #modal-root select, html:root:root #modal-root textarea { font-size: 16px !important; min-height: 44px; }
+  html:root:root #app-shell .btn, html:root:root #modal-root .btn { min-height: 44px; }
+  html:root:root #app-shell .btn-sm, html:root:root #modal-root .btn-sm { min-height: 40px; padding: 8px 14px; }
+  /* Chiffres clés : deux par ligne. */
+  html:root:root #app-shell #view-root .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; }
+  html:root:root #app-shell #view-root .kpi-grid .kpi-card { padding: 16px 14px !important; }
+  /* Listes en cartes : champs côte à côte (deux colonnes) au lieu d'un champ par ligne, pour deux fois moins de défilement. */
+  html:root:root #app-shell .table.mobile-cards tr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 14px; margin: 10px 0; width: 100%; padding: 14px; background: var(--color-surface); }
+  html:root:root #app-shell .table.mobile-cards td { width: auto; min-width: 0; padding: 6px 0; }
+  html:root:root #app-shell .table.mobile-cards td.row-title, html:root:root #app-shell .table.mobile-cards td.table-actions, html:root:root #app-shell .table.mobile-cards td:not([data-label]) { grid-column: 1 / -1; }
+  html:root:root #app-shell .table.mobile-cards td.table-actions { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 12px; margin-top: 6px; border-top: 1px solid var(--color-border-soft) !important; white-space: normal; }
+  html:root:root #app-shell .table.mobile-cards td.table-actions .btn-link, html:root:root #app-shell .table.mobile-cards td.table-actions a, html:root:root #app-shell .table.mobile-cards td.table-actions button { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 8px 14px; border: 1px solid var(--color-border); border-radius: 8px; background: var(--color-muted-soft); text-decoration: none; font-weight: 600; font-size: 14px; }
+  /* Filtres : un champ par ligne, pleine largeur. */
+  html:root:root #app-shell #view-root .filters-bar, html:root:root #app-shell #view-root .filters-row, html:root:root #app-shell #view-root .card:has(> select), html:root:root #app-shell #view-root .card:has(> .input) { display: flex; flex-direction: column; align-items: stretch; gap: 10px; }
+  html:root:root #app-shell #view-root .card > select, html:root:root #app-shell #view-root .card > .input, html:root:root #app-shell #view-root .filters-bar > *, html:root:root #app-shell #view-root .filters-row > * { width: 100% !important; max-width: none !important; }
+  /* Titre d'une carte + bouton (Paramètres, listes) : le bouton passe dessous, le texte garde toute la largeur. */
+  html:root:root #app-shell .ref-card-head { flex-direction: column; align-items: stretch; gap: 12px; }
+  html:root:root #app-shell .ref-card-head > .btn { align-self: flex-start; }
+  html:root:root #app-shell .ref-card-title { min-width: 0; width: 100%; }
+  /* Fenêtres : boutons du bas pleine largeur, l'un sous l'autre (le principal en haut). */
+  html:root:root #modal-root .modal-footer { flex-direction: column-reverse; align-items: stretch; gap: 10px; padding: 14px 18px calc(14px + env(safe-area-inset-bottom)); }
+  html:root:root #modal-root .modal-footer .btn { width: 100%; white-space: normal; }
+}
+
+/* Corrections du 18/12/2026 : thème sombre sur Mon espace et Paramètres (le fond restait clair sous des titres blancs, donc illisibles) et icône de télétravail sans taille dans « Mes demandes en attente ». */
+html:root[data-theme="dark"][data-espace="personnel"], html:root[data-theme="dark"][data-espace="parametres"] { --esp-tint: #0b1426; }
+@media (prefers-color-scheme: dark) { html:root:not([data-theme="light"])[data-espace="personnel"], html:root:not([data-theme="light"])[data-espace="parametres"] { --esp-tint: #0b1426; } }
+#app-shell .mini-list-item svg { width: 18px; height: 18px; flex: none; vertical-align: -3px; }

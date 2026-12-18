@@ -2820,13 +2820,15 @@ function openAboutModal() {
 /** Numéro de la version de l'application, affiché dans le menu du compte, le guide et les Nouveautés. À changer À CHAQUE mise en ligne,
  * en même temps que le ?v= d'index.html et la première entrée de CHANGELOG_ENTRIES : le test version-application-26-10 vérifie qu'ils
  * restent alignés. */
-const APP_VERSION = '2026.12.17.11';
+const APP_VERSION = '2026.12.18.1';
 
 const CHANGELOG_ENTRIES = [
   {
     date: 'Novembre 2026',
     version: APP_VERSION,
     items: [
+      "Téléphone : le menu du bas s'ouvre enfin correctement (il restait invisible) et son texte est lisible ; le contenu occupe toute la largeur de l'écran ; les listes (congés, notes de frais...) sont plus compactes avec des boutons faciles à toucher ; chiffres clés en deux colonnes ; fenêtres avec boutons pleine largeur ; zoom autorisé et champs en 16 px.",
+      "Thème sombre : sur Mon espace et Paramètres, le fond de page redevient sombre (les titres blancs étaient illisibles sur fond clair).",
       "Un clic sur Mon espace, Équipe ou Entreprise change aussitôt la couleur de toute l'application, sans devoir ouvrir un écran de cet espace.",
       "Chaque espace prend toute sa couleur : Mon espace reste bleu marine, Équipe passe en bronze et or, Entreprise en vert émeraude (bandeau du haut, menu latéral, cartes d'accueil, liens, fond de page, thème clair et sombre).",
       "Une couleur par espace : Mon espace en bleu, Équipe en or, Entreprise en vert émeraude (bouton du haut, menu latéral, filets sous les titres).",
