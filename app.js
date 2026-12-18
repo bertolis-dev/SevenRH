@@ -2820,13 +2820,14 @@ function openAboutModal() {
 /** Numéro de la version de l'application, affiché dans le menu du compte, le guide et les Nouveautés. À changer À CHAQUE mise en ligne,
  * en même temps que le ?v= d'index.html et la première entrée de CHANGELOG_ENTRIES : le test version-application-26-10 vérifie qu'ils
  * restent alignés. */
-const APP_VERSION = '2026.12.18.4';
+const APP_VERSION = '2026.12.18.5';
 
 const CHANGELOG_ENTRIES = [
   {
     date: 'Novembre 2026',
     version: APP_VERSION,
     items: [
+      "Page d'accueil : les décors de Pâques, du 1er mai, du 14 juillet et d'Halloween sont refaits dans le même style soigné que Noël (guirlandes, branches fleuries, feux d'artifice, toile et lune).",
       "Page d'accueil : nouveau décor de Noël plus soigné (guirlande lumineuse, branches de sapin, sapins enneigés, flocons et étincelles dorées).",
       "Page d'accueil : thèmes de fêtes de saison (Noël et Nouvel An, Pâques, 1er mai, 14 juillet, Halloween) avec un petit chapeau sur le logo, et habillage plus soigné (titres en serif, cartes en relief, apparition douce au défilement).",
       "Page d'accueil : les captures d'écran sont refaites avec l'application actuelle (trois espaces colorés : bleu, or, vert).",
