@@ -6374,3 +6374,48 @@ html:root:root #app-shell #sidebar, html:root:root #app-shell #topbar { -webkit-
 html:root[data-theme="dark"][data-espace="personnel"], html:root[data-theme="dark"][data-espace="parametres"] { --esp-tint: #0b1426; }
 @media (prefers-color-scheme: dark) { html:root:not([data-theme="light"])[data-espace="personnel"], html:root:not([data-theme="light"])[data-espace="parametres"] { --esp-tint: #0b1426; } }
 #app-shell .mini-list-item svg { width: 18px; height: 18px; flex: none; vertical-align: -3px; }
+
+/* =====================================================================================================================
+ * Habillage soigné de la page d'accueil publique (18/12/2026) : titres de section en serif (Fraunces) avec filet doré, cartes en relief
+ * qui se soulèvent au survol, lueur derrière la capture d'écran, espacements plus généreux, apparition douce au défilement
+ * (navigateurs qui savent la faire, sinon rien ne change) et barre du haut propre sur téléphone. Seul #landing-root est concerné.
+ * ===================================================================================================================== */
+#landing-root .landing-hero-inner::before { content: ""; position: absolute; z-index: -1; left: 50%; top: 34%; width: min(1180px, 130%); height: 66%; transform: translateX(-50%); background: radial-gradient(closest-side at 32% 55%, rgba(79, 141, 247, 0.26), transparent 72%), radial-gradient(closest-side at 72% 40%, rgba(227, 177, 90, 0.2), transparent 72%); filter: blur(14px); pointer-events: none; }
+#landing-root .landing-hero-text h1 { letter-spacing: -0.032em; text-wrap: balance; }
+#landing-root .landing-hero-text p { text-wrap: pretty; }
+#landing-root .landing-hero-screenshot { box-shadow: 0 -10px 70px rgba(0, 0, 0, 0.5), 0 40px 90px -30px rgba(227, 177, 90, 0.32); }
+#landing-root .landing-section { padding-top: 112px; padding-bottom: 112px; }
+#landing-root .landing-section-head { margin-bottom: 64px; }
+#landing-root .landing-section-head h2, #landing-root .landing-cta-banner h2 { font-family: var(--font-serif); font-weight: 500; letter-spacing: -0.022em; line-height: 1.1; text-wrap: balance; }
+#landing-root .landing-section-head h2::after { content: ""; display: block; width: 72px; height: 3px; margin: 20px auto 0; border-radius: 3px; background: linear-gradient(90deg, transparent, var(--ap-gold) 22%, var(--ap-gold-light) 50%, var(--ap-gold) 78%, transparent); }
+#landing-root .landing-stat-tile strong, #landing-root .landing-gradient-number { font-family: var(--font-serif); font-weight: 500; }
+#landing-root .landing-stat-tile strong { font-size: clamp(34px, 4vw, 46px); line-height: 1.1; }
+#landing-root .landing-stat-tile .landing-stat-mot { font-size: clamp(20px, 2.3vw, 24px); line-height: 1.15; }
+#landing-root .landing-stat-tile { min-width: 0; overflow-wrap: anywhere; }
+#landing-root .landing-feature-group-head h3 { font-family: var(--font-serif); font-weight: 500; letter-spacing: -0.01em; }
+#landing-root .landing-feature-card, #landing-root .landing-step-card, #landing-root .landing-platform-card, #landing-root .alacarte-module { border-radius: 22px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), 0 2px 6px rgba(14, 26, 51, 0.05), 0 16px 36px -16px rgba(14, 26, 51, 0.18); transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.3s ease, border-color 0.3s ease; }
+#landing-root .landing-feature-card:hover { transform: translateY(-6px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), 0 4px 10px rgba(14, 26, 51, 0.06), 0 30px 54px -18px rgba(201, 154, 84, 0.45); }
+#landing-root .landing-feature-icon { box-shadow: 0 8px 18px -8px rgba(14, 26, 51, 0.5); }
+#landing-root .landing-faq-question:hover { color: var(--ap-link); }
+#landing-root .landing-cta-banner { padding-top: 112px; padding-bottom: 112px; }
+#landing-root .landing-footer { border-top: 0; box-shadow: inset 0 1px 0 rgba(227, 192, 138, 0.38); }
+@keyframes landing-rise { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    #landing-root :is(.landing-feature-card, .landing-step-card, .landing-platform-card, .landing-section-head, .landing-faq-item, .landing-stat-tile) { animation: landing-rise linear backwards; animation-timeline: view(); animation-range: entry 0% entry 40%; }
+    #landing-root :is(.landing-feature-card, .landing-step-card, .landing-platform-card, .landing-stat-tile):nth-child(3n + 2) { animation-range: entry 8% entry 46%; }
+    #landing-root :is(.landing-feature-card, .landing-step-card, .landing-platform-card, .landing-stat-tile):nth-child(3n + 3) { animation-range: entry 16% entry 52%; }
+  }
+}
+@media (max-width: 760px) {
+  #landing-root .landing-section { padding-top: 72px; padding-bottom: 72px; }
+  #landing-root .landing-section-head { margin-bottom: 40px; }
+  #landing-root .landing-cta-banner { padding-top: 72px; padding-bottom: 72px; }
+}
+@media (max-width: 560px) {
+  #landing-root .landing-topbar { flex-wrap: wrap; padding: 10px 14px; gap: 8px 10px; min-height: 0; }
+  #landing-root .landing-topbar-left { flex: 1 1 auto; gap: 10px; flex-wrap: nowrap; min-width: 0; }
+  #landing-root .landing-topbar-nav { flex: 0 0 auto; gap: 6px; }
+  #landing-root .landing-topbar .btn { padding: 8px 14px; font-size: 13px; white-space: nowrap; }
+  #landing-root .landing-topbar-cta { padding: 8px 14px; }
+}
